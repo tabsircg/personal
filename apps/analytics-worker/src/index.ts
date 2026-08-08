@@ -48,11 +48,17 @@ function browserRow(
   ipAddress: string,
   rawUserAgent: string,
 ): BrowserEventInput {
-  const { country, region, city, timestamp, userAgent } = getEventMetadata(
-    request,
-    ipAddress,
-    rawUserAgent,
-  );
+  const {
+    country,
+    region,
+    city,
+    latitude,
+    longitude,
+    asn,
+    asOrganization,
+    timestamp,
+    userAgent,
+  } = getEventMetadata(request, ipAddress, rawUserAgent);
   const { browser, os, device } = parseUA(userAgent);
 
   return {
@@ -70,6 +76,10 @@ function browserRow(
     country,
     region,
     city,
+    latitude,
+    longitude,
+    asn,
+    as_organization: asOrganization,
     browser,
     os,
     device,

@@ -52,9 +52,26 @@ export interface EventMetadata {
   country: string | undefined;
   region: string | undefined;
   city: string | undefined;
+  latitude: number | undefined;
+  longitude: number | undefined;
+  asn: number | undefined;
+  asOrganization: string | undefined;
   ipAddress: string;
   timestamp: number;
   userAgent: string;
+}
+
+function toCoordinate(value: unknown): number | undefined {
+  if (typeof value !== "string" && typeof value !== "number") return undefined;
+  const parsed = Number.parseFloat(String(value));
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function toAsn(value: unknown): number | undefined {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 && parsed <= 4294967295
+    ? parsed
+    : undefined;
 }
 
 export function getEventMetadata(
@@ -67,6 +84,10 @@ export function getEventMetadata(
     country: (cf.country as string) || undefined,
     region: (cf.region as string) || undefined,
     city: (cf.city as string) || undefined,
+    latitude: toCoordinate(cf.latitude),
+    longitude: toCoordinate(cf.longitude),
+    asn: toAsn(cf.asn),
+    asOrganization: (cf.asOrganization as string) || undefined,
     ipAddress: defaultIp,
     timestamp: Date.now(),
     userAgent: defaultUserAgent,

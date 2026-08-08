@@ -26,7 +26,11 @@ SCHEMA >
     screen_h UInt16 `json:$.screen_h` DEFAULT 0,
     session_number UInt16 `json:$.session_number` DEFAULT 0,
     revenue_cents Int64 `json:$.revenue_cents` DEFAULT 0,
-    timestamp Int64 `json:$.timestamp`
+    timestamp Int64 `json:$.timestamp`,
+    latitude Float32 `json:$.latitude` DEFAULT 0,
+    longitude Float32 `json:$.longitude` DEFAULT 0,
+    asn UInt32 `json:$.asn` DEFAULT 0,
+    as_organization String `json:$.as_organization` DEFAULT ''
 
 INDEXES >
     INDEX idx_visitor_id visitor_id TYPE bloom_filter(0.01) GRANULARITY 4

@@ -1,3 +1,5 @@
+import type { BotCategory } from '@tabsircg/schemas/analytics';
+
 export const CRAWLER_CATEGORIES = [
   'search_index',
   'answer_fetch',
@@ -9,7 +11,7 @@ export const CRAWLER_CATEGORIES = [
   'tooling',
   'archive',
   'generic',
-] as const;
+] as const satisfies readonly BotCategory[];
 
 export type CrawlerCategory = (typeof CRAWLER_CATEGORIES)[number];
 

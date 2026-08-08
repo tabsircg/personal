@@ -75,6 +75,10 @@ export const COLUMNS = {
   country: "country",
   region: "region",
   city: "city",
+  latitude: "latitude",
+  longitude: "longitude",
+  asn: "asn",
+  asOrganization: "as_organization",
   browser: "browser",
   os: "os",
   device: "device",
@@ -106,6 +110,10 @@ export interface AnalyticsEventRow {
   country: string;
   region: string;
   city: string;
+  latitude: number;
+  longitude: number;
+  asn: number;
+  as_organization: string;
   browser: string;
   os: string;
   device: string;
@@ -147,7 +155,18 @@ export type BrowserEventInput = Columns<
   | "screen_h"
   | "session_number"
 > &
-  Partial<Columns<"referrer" | "country" | "region" | "city">>;
+  Partial<
+    Columns<
+      | "referrer"
+      | "country"
+      | "region"
+      | "city"
+      | "latitude"
+      | "longitude"
+      | "asn"
+      | "as_organization"
+    >
+  >;
 
 export type CrawlEventInput = Columns<
   Identity | "type" | "domain" | "href" | "bot_category" | "bot_name" | "ip"

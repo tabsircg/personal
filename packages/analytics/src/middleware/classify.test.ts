@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import * as contract from '@tabsircg/schemas/analytics';
 import { classifyCrawler } from './classify';
+import { CRAWLER_CATEGORIES, CRAWLER_SIGNATURES } from './signatures';
 
 describe('classifyCrawler', () => {
   const named: Array<[string, string, string]> = [
@@ -108,5 +110,18 @@ describe('classifyCrawler', () => {
     expect(classifyCrawler('')).toBeNull();
     expect(classifyCrawler(null)).toBeNull();
     expect(classifyCrawler(undefined)).toBeNull();
+  });
+});
+
+describe('crawler categories match the shared contract', () => {
+  it('emits only categories the worker accepts, in the same order', () => {
+    expect([...CRAWLER_CATEGORIES]).toEqual([...contract.BOT_CATEGORY_NAMES]);
+  });
+
+  it('gives every signature a category the worker accepts', () => {
+    const unknown = CRAWLER_SIGNATURES.map((s) => s.category).filter(
+      (category) => !contract.BOT_CATEGORY_NAMES.includes(category),
+    );
+    expect(unknown).toEqual([]);
   });
 });
