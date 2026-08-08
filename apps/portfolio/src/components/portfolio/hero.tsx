@@ -95,13 +95,13 @@ export function Hero({ photo }: { photo: string }) {
               "hover:bg-transparent hover:text-accent",
             )}
           >
-            <span>See my work</span>
+            <span>See the work</span>
             <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
               →
             </span>
           </a>
-          <NavLink href="#services" underline className="max-lg:text-xxs">
-            How I work
+          <NavLink href="#contact" underline className="max-lg:text-xxs">
+            Start a project
           </NavLink>
         </div>
       </div>

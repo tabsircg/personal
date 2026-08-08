@@ -31,11 +31,11 @@ export async function Footer() {
   return (
     <footer
       id="contact"
-      className="page-shell flex flex-col gap-20 mb-0 pb-2 pt-10"
+      className="page-shell flex flex-col gap-12 mb-0 pb-2 pt-10"
     >
       <H2
         data-reveal
-        className="em-accent text-[clamp(6rem,12vw,12rem)] leading-[0.88]"
+        className="em-accent text-[clamp(3.25rem,7.5vw,6.5rem)] leading-[0.9]"
       >
         <span className="[-webkit-text-stroke:1px_var(--color-cream)] text-transparent">
           Got something
@@ -47,12 +47,17 @@ export async function Footer() {
         <em>breaking?</em>
       </H2>
       {email && (
-        <Button
-          href={`mailto:${email}`}
-          label={email}
-          data-reveal
-          className="max-w-fit py-4 uppercase"
-        />
+        <div data-reveal className="flex flex-wrap items-center gap-7">
+          <Button
+            variant="solid"
+            href={`mailto:${email}?subject=Project%20enquiry`}
+            label="Start a project"
+            className="max-w-fit px-6 py-4"
+          />
+          <NavLink href={`mailto:${email}`} underline>
+            {email}
+          </NavLink>
+        </div>
       )}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-10 pt-10 border-t border-line">
         <Column title="Studio">

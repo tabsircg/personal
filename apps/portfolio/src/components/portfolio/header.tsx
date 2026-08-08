@@ -42,7 +42,7 @@ export function Header({ resume }: { resume?: Resume }) {
 
           <div className="ml-auto flex flex-none items-center gap-3.5">
             {resume?.url && (
-              <span className="hidden lg:block">
+              <span className="hidden xl:block">
                 <Button
                   href={resume.url}
                   label="Download CV"
@@ -52,6 +52,10 @@ export function Header({ resume }: { resume?: Resume }) {
                 />
               </span>
             )}
+
+            <span className="hidden lg:block">
+              <Button variant="solid" href="#contact" label="Start a project" />
+            </span>
 
             <a
               className="hdr-shell__burger relative z-3 -mr-2 flex size-11 cursor-pointer flex-col items-center justify-center gap-1.5 lg:hidden"
@@ -100,8 +104,9 @@ export function Header({ resume }: { resume?: Resume }) {
               {label}
             </a>
           ))}
-          {resume?.url && (
-            <div className="hdr-shell__mactions mt-6 flex flex-wrap justify-center gap-3.5">
+          <div className="hdr-shell__mactions mt-6 flex flex-wrap justify-center gap-3.5">
+            <Button variant="solid" href="#contact" label="Start a project" />
+            {resume?.url && (
               <Button
                 href={resume.url}
                 label="Download CV"
@@ -109,8 +114,8 @@ export function Header({ resume }: { resume?: Resume }) {
                 rel="noopener noreferrer"
                 {...(resume.filename ? { download: resume.filename } : {})}
               />
-            </div>
-          )}
+            )}
+          </div>
         </nav>
       </div>
     </>

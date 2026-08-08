@@ -98,11 +98,11 @@ export default async function Home() {
 
       <Hero photo={pageData.profilePicture} />
       <Endorsement testimonial={endorsement} />
-      <About stats={activeStats} text={pageData.aboutText} />
-      <Stack groups={activeSkills} />
-      <Services services={activeServices} />
       <Work projects={activeProjects} />
       <Voices testimonial={voices} />
+      <Services services={activeServices} />
+      <About stats={activeStats} text={pageData.aboutText} />
+      <Stack groups={activeSkills} />
       <Writing posts={recent.items} />
     </>
   );

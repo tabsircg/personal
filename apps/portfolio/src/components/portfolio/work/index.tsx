@@ -28,9 +28,9 @@ export function Work({ projects }: { projects: Project[] }) {
       <WorkStateIsland />
 
       <span className="margin-note">
-        {projects.length} recent,
+        {projects.length} builds,
         <br />
-        many more to come.
+        all of them live.
       </span>
 
       <header data-reveal className="flex justify-between col-span-2 mb-8">
@@ -41,9 +41,9 @@ export function Work({ projects }: { projects: Project[] }) {
         </H2>
         <div className="flex flex-col gap-4 max-md:hidden">
           <p className="max-w-md leading-relaxed">
-            A production SaaS built for an agency, two developer tools I built
-            and published, and the site you&rsquo;re reading — shipped end to
-            end. Hover the index to look closer.
+            A production SaaS running for a client&rsquo;s agency, two developer
+            tools published to npm, and the site you&rsquo;re reading — every
+            one built solo, end to end. Pick one to look closer.
           </p>
           <NavLink href="https://github.com/Tabsir99" underline>
             More on GitHub
