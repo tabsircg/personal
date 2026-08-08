@@ -14,6 +14,7 @@ import { Button } from "premium-ds/button";
 import { Popover } from "premium-ds/popover";
 import { useRouter } from "next/navigation";
 import { BlogStatus } from "@tabsircg/schemas/blog";
+import { routes } from "@/config/routes";
 
 export default function BlogMenu({
   status,
@@ -36,7 +37,7 @@ export default function BlogMenu({
 }) {
   const openModal = useUIStore.getState().openModal;
   const router = useRouter();
-  const handleBlogEdit = () => router.push(`write-blog/${blogId}`);
+  const handleBlogEdit = () => router.push(routes.postEditor(blogId));
   const isDraft = status === "draft";
 
   return (

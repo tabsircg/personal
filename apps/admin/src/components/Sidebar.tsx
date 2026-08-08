@@ -6,7 +6,7 @@ import {
   ChartBar as ChartBarIcon,
   FileText,
   Briefcase,
-  Globe,
+  Gear,
   type Icon,
   List,
 } from "@phosphor-icons/react";
@@ -18,21 +18,55 @@ import Img from "./ui/image";
 import { Kbd } from "./ui/Kbd";
 import { clientEnv } from "@/config/env.client";
 import { logOutAction } from "@/actions/authActions";
+import { matchDeepestSection, routes } from "@/config/routes";
 
 interface NavItem {
   Icon: Icon;
-  menuName: string;
-  menuLink: string;
-  isActive: boolean;
+  label: string;
+  href: string;
+  section: string;
 }
 
-const DashBoardSidebar = ({
+const NAV_ITEMS: readonly NavItem[] = [
+  {
+    Icon: ChartBarIcon,
+    label: "Analytics",
+    href: routes.analytics,
+    section: routes.analytics,
+  },
+  {
+    Icon: FileText,
+    label: "Posts",
+    href: routes.posts,
+    section: routes.posts,
+  },
+  {
+    Icon: PencilSimple,
+    label: "Drafts",
+    href: routes.postDrafts,
+    section: routes.postDrafts,
+  },
+  {
+    Icon: Briefcase,
+    label: "Portfolio",
+    href: routes.portfolioSection("metadata"),
+    section: routes.portfolio,
+  },
+  {
+    Icon: Gear,
+    label: "Blog Settings",
+    href: routes.blogSettings,
+    section: routes.blogSettings,
+  },
+];
+
+const StudioSidebar = ({
   defaultExpanded = false,
 }: {
   defaultExpanded?: boolean;
 }) => {
-  const rootDashBoardUrl = "/analytics";
   const pathname = usePathname();
+  const activeItem = matchDeepestSection(pathname, NAV_ITEMS);
   const router = useRouter();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -74,39 +108,6 @@ const DashBoardSidebar = ({
       toggleExpanded(true);
     }
   };
-
-  const sidebarItems: NavItem[] = [
-    {
-      Icon: ChartBarIcon,
-      menuName: "Analytics",
-      menuLink: rootDashBoardUrl,
-      isActive: pathname === rootDashBoardUrl,
-    },
-    {
-      Icon: PencilSimple,
-      menuName: "Write Blog",
-      menuLink: `${rootDashBoardUrl}/write-blog`,
-      isActive: pathname.includes("/write-blog"),
-    },
-    {
-      Icon: FileText,
-      menuName: "Manage Posts",
-      menuLink: `${rootDashBoardUrl}/manage-posts`,
-      isActive: pathname.includes("/manage-posts"),
-    },
-    {
-      Icon: Briefcase,
-      menuName: "Portfolio",
-      menuLink: `${rootDashBoardUrl}/portfolio/metadata`,
-      isActive: pathname.includes("/portfolio"),
-    },
-    {
-      Icon: Globe,
-      menuName: "Blog Site",
-      menuLink: `${rootDashBoardUrl}/blog-site`,
-      isActive: pathname.includes("/blog-site"),
-    },
-  ];
 
   return (
     <aside
@@ -160,49 +161,54 @@ const DashBoardSidebar = ({
 
       <nav className="flex-1 overflow-y-auto px-2 py-3">
         <ul className="flex flex-col gap-0.5">
-          {sidebarItems.map((item) => (
-            <li key={item.menuLink}>
-              <Link
-                href={item.menuLink}
-                onClick={(e) => {
-                  e.stopPropagation();
-                }}
-                aria-current={item.isActive ? "page" : undefined}
-                title={!expanded ? item.menuName : undefined}
-                className={cn(
-                  "group relative flex h-10 items-center gap-3 overflow-hidden rounded-md text-sm font-medium transition-[padding,colors] duration-200 ease-out",
-                  expanded ? "px-3" : "pr-3 pl-5",
-                  item.isActive
-                    ? "bg-primary/6 text-foreground"
-                    : "text-muted-foreground hover:bg-foreground/4 hover:text-foreground",
-                )}
-              >
-                {item.isActive && (
-                  <span
-                    aria-hidden="true"
-                    data-active-rail="true"
-                    className="absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-primary"
-                  />
-                )}
-                <item.Icon
+          {NAV_ITEMS.map((item) => {
+            const isActive = item === activeItem;
+            return (
+              <li key={item.section}>
+                <Link
+                  href={item.href}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                  }}
+                  aria-current={isActive ? "page" : undefined}
+                  title={!expanded ? item.label : undefined}
                   className={cn(
-                    "size-4 shrink-0 transition-colors",
-                    item.isActive
-                      ? "text-primary"
-                      : "text-muted-foreground/70 group-hover:text-foreground",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "text-sm whitespace-nowrap transition-opacity duration-200 ease-out",
-                    expanded ? "opacity-100" : "pointer-events-none opacity-0",
+                    "group relative flex h-10 items-center gap-3 overflow-hidden rounded-md text-sm font-medium transition-[padding,colors] duration-200 ease-out",
+                    expanded ? "px-3" : "pr-3 pl-5",
+                    isActive
+                      ? "bg-primary/6 text-foreground"
+                      : "text-muted-foreground hover:bg-foreground/4 hover:text-foreground",
                   )}
                 >
-                  {item.menuName}
-                </span>
-              </Link>
-            </li>
-          ))}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      data-active-rail="true"
+                      className="absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-primary"
+                    />
+                  )}
+                  <item.Icon
+                    className={cn(
+                      "size-4 shrink-0 transition-colors",
+                      isActive
+                        ? "text-primary"
+                        : "text-muted-foreground/70 group-hover:text-foreground",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "text-sm whitespace-nowrap transition-opacity duration-200 ease-out",
+                      expanded
+                        ? "opacity-100"
+                        : "pointer-events-none opacity-0",
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </nav>
 
@@ -254,4 +260,4 @@ const DashBoardSidebar = ({
   );
 };
 
-export default DashBoardSidebar;
+export default StudioSidebar;

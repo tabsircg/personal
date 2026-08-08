@@ -19,6 +19,7 @@ import {
   BotPanel,
 } from "@/components/analytics/dashboard";
 import type { Period, Granularity } from "@/components/analytics/dashboard";
+import { routes } from "@/config/routes";
 
 const PERIOD_OPTIONS = [
   { value: "today", label: "Today" },
@@ -87,7 +88,7 @@ export default function WebsiteDetailPage() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push("/analytics")}
+          onClick={() => router.push(routes.analytics)}
           className="mt-4"
         >
           Back to websites
@@ -103,7 +104,7 @@ export default function WebsiteDetailPage() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => router.push("/analytics")}
+            onClick={() => router.push(routes.analytics)}
             aria-label="Back"
           >
             <ArrowLeft size={16} />

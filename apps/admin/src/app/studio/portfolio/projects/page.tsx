@@ -91,17 +91,11 @@ export default function Projects() {
                       No still uploaded
                     </div>
                   )}
-                  <Badge
-                    tone="neutral"
-                    className="absolute top-3 left-3"
-                  >
+                  <Badge tone="neutral" className="absolute top-3 left-3">
                     {p.type}
                   </Badge>
                   {p.tag && (
-                    <Badge
-                      tone="info"
-                      className="absolute top-3 right-3"
-                    >
+                    <Badge tone="info" className="absolute top-3 right-3">
                       {p.tag}
                     </Badge>
                   )}
@@ -125,7 +119,9 @@ export default function Projects() {
                         </Badge>
                       ))}
                       {p.skills.length > 4 && (
-                        <Badge tone="neutral" variant="outline">+{p.skills.length - 4}</Badge>
+                        <Badge tone="neutral" variant="outline">
+                          +{p.skills.length - 4}
+                        </Badge>
                       )}
                     </div>
                   )}
@@ -143,7 +139,8 @@ export default function Projects() {
                             rel="noopener noreferrer"
                             className={cn(
                               "inline-flex min-w-24 shrink-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent hover:text-foreground",
-                              isPrimary && "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
+                              isPrimary &&
+                                "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
                             )}
                           >
                             <Icon className="size-3" />
@@ -210,4 +207,3 @@ export default function Projects() {
     </div>
   );
 }
-

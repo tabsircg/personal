@@ -22,6 +22,7 @@ import type { AnalyticsWebsite } from "@/actions/analyticsActions";
 import { deleteAnalyticsWebsite } from "@/actions/analyticsActions";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { getFaviconUrl } from "../ui/favicon";
+import { routes } from "@/config/routes";
 
 interface WebsitePanelProps {
   site: AnalyticsWebsite;
@@ -105,7 +106,7 @@ init({ websiteId: '${site.id}', domain: '${domain}' })`;
             <Globe size={15} weight="duotone" />
           </div>
           <Link
-            href={`/analytics/${site.id}`}
+            href={routes.analyticsWebsite(site.id)}
             className="truncate text-sm font-semibold tracking-tight text-foreground underline decoration-foreground/20 underline-offset-2 transition-colors hover:decoration-foreground/60"
           >
             {site.name}

@@ -215,9 +215,7 @@ export default function PortfolioMetadata() {
                 id={`stat-value-${i}`}
                 label="Value"
                 value={stat.value}
-                onChange={(e) =>
-                  heroStat.update(i, { value: e.target.value })
-                }
+                onChange={(e) => heroStat.update(i, { value: e.target.value })}
                 className="font-mono text-sm"
                 placeholder="∼2"
               />
@@ -225,9 +223,7 @@ export default function PortfolioMetadata() {
                 id={`stat-label-${i}`}
                 label="Label"
                 value={stat.label}
-                onChange={(e) =>
-                  heroStat.update(i, { label: e.target.value })
-                }
+                onChange={(e) => heroStat.update(i, { label: e.target.value })}
                 placeholder="Years shipping"
               />
               <Button
@@ -281,4 +277,3 @@ export default function PortfolioMetadata() {
     </div>
   );
 }
-

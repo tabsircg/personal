@@ -4,6 +4,7 @@ import { Dialog } from "premium-ds/dialog";
 import { callWithToast } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { routes } from "@/config/routes";
 
 interface PublishBlogProps {
   isOpen: boolean;
@@ -27,7 +28,7 @@ export const PublishBlog = ({
       err: "Failed to publish",
     });
     if (result?.status === "success") {
-      router.push("/analytics/write-blog");
+      router.push(routes.postDrafts);
     } else {
       setIsPublishing(false);
       setIsOpen(false);
@@ -35,8 +36,8 @@ export const PublishBlog = ({
   };
 
   return (
-    <Dialog 
-      open={isOpen} 
+    <Dialog
+      open={isOpen}
       onOpenChange={setIsOpen}
       title="Publish Blog"
       description="This will save your draft and publish the blog. Are you sure you want to continue?"
@@ -49,9 +50,9 @@ export const PublishBlog = ({
           >
             Cancel
           </Button>
-          <Button 
+          <Button
             variant="primary"
-            onClick={handlePublish} 
+            onClick={handlePublish}
             disabled={isPublishing}
             loading={isPublishing}
           >
@@ -62,4 +63,3 @@ export const PublishBlog = ({
     />
   );
 };
-

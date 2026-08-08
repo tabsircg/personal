@@ -9,6 +9,7 @@ import { Kbd } from "@/components/ui/Kbd";
 import { startBlogWriting } from "@/actions/blogActions";
 import { useBlogEditorStore } from "@/stores/BlogEditorStore";
 import { callWithToast } from "@/lib/utils";
+import { routes } from "@/config/routes";
 
 export const CreateBlogModal = () => {
   const [newBlogTitle, setNewBlogTitle] = useState("");
@@ -31,7 +32,7 @@ export const CreateBlogModal = () => {
 
     if (result?.status === "success") {
       setBlogFormData(result.data);
-      router.push(`/analytics/write-blog/${result.data.blogId}`);
+      router.push(routes.postEditor(result.data.blogId));
     }
   };
 

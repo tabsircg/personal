@@ -8,7 +8,6 @@ import CredentialDialog from "@/components/portfolio/modals/Credential";
 import { AddCard } from "@/components/ui/add-card";
 import { ActionButtonGroup } from "@/components/ui/actionButtonGroup";
 
-
 export default function Credentials() {
   const credentials = usePortfolioStore(
     useShallow((state) => state.pageData.credentials),
@@ -107,4 +106,3 @@ export default function Credentials() {
     </div>
   );
 }
-

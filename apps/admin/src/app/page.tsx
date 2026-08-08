@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "premium-ds/toast";
 
 import { logInAction } from "@/actions/authActions";
+import { routes } from "@/config/routes";
 import { Button } from "premium-ds/button";
 import { TextField } from "premium-ds/text-field";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -24,7 +25,7 @@ export default function LogIn() {
     formData.set("password", password);
     const response = await logInAction(formData);
     if (response.status === "success") {
-      router.push("/analytics");
+      router.push(routes.analytics);
       return;
     }
     toast.error(response.message);

@@ -1,6 +1,5 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useShallow } from "zustand/react/shallow";
@@ -21,20 +20,33 @@ import { Kbd } from "@/components/ui/Kbd";
 import { usePortfolioStore } from "@/stores/PortfolioStore";
 import useUIStore from "@/stores/UIStore";
 import { cn } from "@/lib/utils";
+import { matchDeepestSection, routes } from "@/config/routes";
 
-interface Section {
+interface PortfolioSection {
   id: string;
   label: string;
   icon: PhosphorIcon;
+  section: string;
 }
 
-const SECTIONS: Section[] = [
-  { id: "metadata", label: "Metadata", icon: FileText },
-  { id: "services", label: "Services", icon: Package },
-  { id: "projects", label: "Projects", icon: Briefcase },
-  { id: "testimonials", label: "Testimonials", icon: ChatText },
-  { id: "skills", label: "Skills", icon: Code },
-  { id: "credentials", label: "Credentials", icon: Certificate },
+const toSection = (
+  id: string,
+  label: string,
+  icon: PhosphorIcon,
+): PortfolioSection => ({
+  id,
+  label,
+  icon,
+  section: routes.portfolioSection(id),
+});
+
+const SECTIONS: readonly PortfolioSection[] = [
+  toSection("metadata", "Metadata", FileText),
+  toSection("services", "Services", Package),
+  toSection("projects", "Projects", Briefcase),
+  toSection("testimonials", "Testimonials", ChatText),
+  toSection("skills", "Skills", Code),
+  toSection("credentials", "Credentials", Certificate),
 ];
 
 export default function PortfolioDashboard({
@@ -42,15 +54,11 @@ export default function PortfolioDashboard({
 }: {
   children: React.ReactNode;
 }) {
-  const [activeSection, setActiveSection] = useState("metadata");
   const pathname = usePathname();
+  const activeSection = matchDeepestSection(pathname, SECTIONS);
   const [saving, isDirty, loading] = usePortfolioStore(
     useShallow((s) => [s.saving, s.isDirty, s.loading]),
   );
-
-  useEffect(() => {
-    setActiveSection(pathname.split("/").pop() || "metadata");
-  }, [pathname]);
 
   useEffect(() => {
     usePortfolioStore
@@ -98,18 +106,21 @@ export default function PortfolioDashboard({
             {loading ? (
               <div className="flex flex-col gap-1">
                 {SECTIONS.map((s) => (
-                  <div key={s.id} className="h-9 w-full animate-pulse rounded-md bg-muted/50" />
+                  <div
+                    key={s.id}
+                    className="h-9 w-full animate-pulse rounded-md bg-muted/50"
+                  />
                 ))}
               </div>
             ) : (
               <ul className="flex flex-col gap-0.5">
                 {SECTIONS.map((section) => {
                   const Icon = section.icon;
-                  const isActive = activeSection === section.id;
+                  const isActive = section === activeSection;
                   return (
                     <li key={section.id}>
                       <Link
-                        href={`/analytics/portfolio/${section.id}`}
+                        href={section.section}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
                           "group/nav-item relative flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
@@ -178,7 +189,10 @@ export default function PortfolioDashboard({
           {loading ? (
             <div className="flex h-full items-center justify-center">
               <div className="flex flex-col items-center gap-3">
-                <CircleNotch size={28} className="animate-spin text-muted-foreground" />
+                <CircleNotch
+                  size={28}
+                  className="animate-spin text-muted-foreground"
+                />
                 <p className="text-sm text-muted-foreground">
                   Loading portfolio…
                 </p>
@@ -192,4 +206,3 @@ export default function PortfolioDashboard({
     </div>
   );
 }
-

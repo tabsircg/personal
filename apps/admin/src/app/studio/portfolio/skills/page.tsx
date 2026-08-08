@@ -102,9 +102,7 @@ export default function Skills() {
                 ]}
                 entityName="Skill Category"
               />
-              <div
-                className={cn("p-5", !category.isActive && "opacity-50")}
-              >
+              <div className={cn("p-5", !category.isActive && "opacity-50")}>
                 <div className="mb-4 flex items-center gap-3">
                   <span className="font-mono text-sm font-medium tracking-widest text-primary uppercase tabular-nums">
                     {String(categoryIndex + 1).padStart(2, "0")}
@@ -222,7 +220,9 @@ export default function Skills() {
                       </div>
                       <div className="space-y-1.5">
                         <div className="flex w-full items-center justify-between gap-2">
-                          <label className="text-sm leading-none font-medium">Proficiency</label>
+                          <label className="text-sm leading-none font-medium">
+                            Proficiency
+                          </label>
                           <span className="font-mono text-sm tracking-normal text-foreground/80 tabular-nums">
                             {newSkill.level}/5
                           </span>

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-
 import { Dialog } from "premium-ds/dialog";
 import { Button } from "premium-ds/button";
 import { Textarea } from "premium-ds/textarea";
@@ -13,6 +12,7 @@ import ConfigSingleSelect from "@/components/write-post/writeMetadata/ConfigSing
 import { generateBlogDraft } from "@/actions/aiActions";
 import { useBlogEditorStore } from "@/stores/BlogEditorStore";
 import { callWithToast } from "@/lib/utils";
+import { routes } from "@/config/routes";
 
 export const AiDraftBlogModal = () => {
   const router = useRouter();
@@ -49,7 +49,7 @@ export const AiDraftBlogModal = () => {
       setBlogFormData(result.data);
       reset();
       closeAiDraftDialog();
-      router.push(`/analytics/write-blog/${result.data.blogId}`);
+      router.push(routes.postEditor(result.data.blogId));
     }
   };
 

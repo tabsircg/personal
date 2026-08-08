@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 import { env } from "./config/env.server";
+import { routes } from "./config/routes";
 
 const isLoggedIn = async (token?: string) => {
   try {
@@ -68,7 +69,7 @@ export default async function middleware(request: NextRequest) {
 
   if (pathname === "/") {
     return userAuthenticated
-      ? NextResponse.redirect(`${env.ADMIN_ORIGIN}/analytics`)
+      ? NextResponse.redirect(`${env.ADMIN_ORIGIN}${routes.analytics}`)
       : NextResponse.next();
   }
 
@@ -77,5 +78,5 @@ export default async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/api/:path*", "/analytics/:path*"],
+  matcher: ["/", "/api/:path*", "/studio/:path*"],
 };

@@ -1,9 +1,9 @@
- 
 import Link from "next/link";
 import { Badge } from "premium-ds/badge";
 import { BlogFormData, BlogStatus } from "@tabsircg/schemas/blog";
 import BlogMenu from "./BlogMenu";
 import { getTimeSince } from "@/lib/appUtils";
+import { routes } from "@/config/routes";
 
 export default function DraftBlogCard({
   blog,
@@ -19,7 +19,7 @@ export default function DraftBlogCard({
   return (
     <Link
       draggable={false}
-      href={`write-blog/${blog.blogId}`}
+      href={routes.postEditor(blog.blogId ?? "")}
       className="group/draft-card block overflow-hidden rounded-xl border border-foreground/6 bg-card text-card-foreground shadow-card-rest tactile-lift"
     >
       <div className="px-6 pt-5 pb-3">
@@ -50,7 +50,9 @@ export default function DraftBlogCard({
               </Badge>
             ))}
             {overflowTags > 0 && (
-              <Badge tone="neutral" variant="outline">+{overflowTags}</Badge>
+              <Badge tone="neutral" variant="outline">
+                +{overflowTags}
+              </Badge>
             )}
           </div>
         )}
