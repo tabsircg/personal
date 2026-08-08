@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 
 @import "../components/portfolio/styles/atmosphere.css";
+@import "../components/portfolio/styles/cursor.css";
 
 @import "../components/portfolio/styles/terminal.css";
 @import "../components/portfolio/styles/services.css";

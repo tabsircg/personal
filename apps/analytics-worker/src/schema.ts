@@ -6,11 +6,13 @@ import {
   VISITOR_ID_MAX_LENGTH,
 } from "@tabsircg/schemas/analytics";
 
+const MAX_URL_LENGTH = 2000;
+
 const basePayloadSchema = z.object({
   websiteId: z.string().min(1).max(96),
   domain: z.string().min(1).max(253),
-  href: z.string().max(2000),
-  referrer: z.string().optional(),
+  href: z.string().max(MAX_URL_LENGTH),
+  referrer: z.string().max(MAX_URL_LENGTH).optional(),
   viewport: z.object({
     width: z.number(),
     height: z.number(),
@@ -58,8 +60,8 @@ export const browserPayloadSchema = z.intersection(
 export const crawlPayloadSchema = z.object({
   websiteId: z.string().min(1).max(96),
   domain: z.string().min(1).max(253),
-  href: z.string().max(2000),
-  referrer: z.string().optional(),
+  href: z.string().max(MAX_URL_LENGTH),
+  referrer: z.string().max(MAX_URL_LENGTH).optional(),
   type: z.literal("pageview"),
   bot: z.object({
     name: z.string().min(1).max(64),

@@ -90,6 +90,19 @@ export default function RootLayout({
   return (
     <html lang="en" style={fontVars} suppressHydrationWarning>
       <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/cursors/arrow.png"
+          imageSrcSet="/cursors/arrow.png 1x, /cursors/arrow@2x.png 2x"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="/cursors/hand.png"
+          imageSrcSet="/cursors/hand.png 1x, /cursors/hand@2x.png 2x"
+        />
+
         {/* {process.env.NODE_ENV === "development" && (
           <script
             src="https://unpkg.com/react-scan/dist/auto.global.js"

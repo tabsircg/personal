@@ -26,6 +26,22 @@ interface Env {
 }
 
 const INGEST_TOKEN_HEADER = "x-ingest-token";
+const MAX_BODY_BYTES = 16384;
+
+function payloadTooLarge(request: Request): Response {
+  return new Response(JSON.stringify({ error: "Payload too large" }), {
+    status: 413,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": request.headers.get("Origin") || "*",
+    },
+  });
+}
+
+function exceedsDeclaredSize(request: Request): boolean {
+  const declared = Number(request.headers.get("Content-Length"));
+  return Number.isFinite(declared) && declared > MAX_BODY_BYTES;
+}
 
 function crawlRow(payload: CrawlPayload, timestamp: number): CrawlEventInput {
   return {
@@ -103,8 +119,16 @@ export default {
       return new Response("Method Not Allowed", { status: 405 });
     }
 
+    if (exceedsDeclaredSize(request)) {
+      return payloadTooLarge(request);
+    }
+
     try {
       const rawBody = await request.text();
+
+      if (rawBody.length > MAX_BODY_BYTES) {
+        return payloadTooLarge(request);
+      }
 
       const validationResult = payloadSchema.safeParse(JSON.parse(rawBody));
 

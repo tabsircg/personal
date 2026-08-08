@@ -1,4 +1,5 @@
 import { Atmosphere } from "@/components/portfolio/atmosphere";
+import { ClickBurst } from "@/components/portfolio/click-burst";
 import { Hero } from "@/components/portfolio/hero";
 import { Endorsement } from "@/components/portfolio/endorsement";
 import { About } from "@/components/portfolio/about";
@@ -91,6 +92,7 @@ export default async function Home() {
 
       <Intro />
       <Atmosphere />
+      <ClickBurst />
 
       <Header resume={pageData.resume} />
 
