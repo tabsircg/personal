@@ -1,5 +1,4 @@
 import { Atmosphere } from "@/components/portfolio/atmosphere";
-import { CursorGlow } from "@/components/portfolio/cursor-glow";
 import { Hero } from "@/components/portfolio/hero";
 import { Endorsement } from "@/components/portfolio/endorsement";
 import { About } from "@/components/portfolio/about";
@@ -92,7 +91,6 @@ export default async function Home() {
 
       <Intro />
       <Atmosphere />
-      <CursorGlow />
 
       <Header resume={pageData.resume} />
 

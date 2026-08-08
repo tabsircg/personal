@@ -4,82 +4,6 @@ import { CoordOverlay } from "./coord-overlay";
 
 /* Taller than viewport so parallax never reveals an empty edge. */
 const PLANE = "absolute inset-x-0 top-[-20vh] h-[240vh] will-change-transform";
-const ORB =
-  "absolute rounded-full will-change-transform motion-reduce:animate-none";
-
-// size, position, hue, outer%, inner%, dx, dy, ds, duration(s), reverse?
-const ORBS = [
-  [
-    720,
-    "top-[4vh] left-[-160px]",
-    "var(--color-accent)",
-    17,
-    8,
-    40,
-    -30,
-    1.08,
-    28,
-    false,
-  ],
-  [
-    620,
-    "top-[60vh] right-[-120px]",
-    "var(--color-phosphor)",
-    6,
-    2,
-    -50,
-    40,
-    0.92,
-    34,
-    false,
-  ],
-  [
-    860,
-    "top-[130vh] left-[28vw]",
-    "var(--color-accent-2)",
-    8,
-    3,
-    30,
-    -50,
-    1.05,
-    40,
-    false,
-  ],
-  [
-    560,
-    "top-[195vh] right-[16vw]",
-    "var(--color-accent)",
-    9,
-    4,
-    40,
-    -30,
-    1.08,
-    32,
-    true,
-  ],
-] as const;
-
-const orbStyle = (
-  size: number,
-  hue: string,
-  outer: number,
-  inner: number,
-  dx: number,
-  dy: number,
-  ds: number,
-  dur: number,
-  reverse: boolean,
-): React.CSSProperties =>
-  ({
-    width: size,
-    height: size,
-    backgroundImage: `radial-gradient(circle,color-mix(in oklab,${hue} ${outer}%,transparent) 0%,color-mix(in oklab,${hue} ${inner}%,transparent) 30%,transparent 70%)`,
-    "--drift-x": `${dx}px`,
-    "--drift-y": `${dy}px`,
-    "--drift-s": ds,
-    animationDuration: `${dur}s`,
-    animationDirection: reverse ? "reverse" : undefined,
-  }) as React.CSSProperties;
 
 /* Parallax planes get their translate written by scroll-island.tsx;
    section tint is pure CSS off [data-active-section] on <html>. */
@@ -100,16 +24,6 @@ export function Atmosphere() {
       </div>
 
       <div className="atm-tint absolute inset-0"></div>
-
-      <div id="atm-mid" className={PLANE}>
-        {ORBS.map(([size, pos, hue, outer, inner, dx, dy, ds, dur, rev], i) => (
-          <div
-            key={i}
-            style={orbStyle(size, hue, outer, inner, dx, dy, ds, dur, rev)}
-            className={cn(ORB, pos, "animate-drift")}
-          ></div>
-        ))}
-      </div>
 
       <div className="atm-grain"></div>
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_55%,color-mix(in_oklab,black_35%,transparent)_100%),radial-gradient(ellipse_at_top,transparent_70%,color-mix(in_oklab,black_25%,transparent)_100%)]"></div>

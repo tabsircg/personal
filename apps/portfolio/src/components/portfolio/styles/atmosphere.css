@@ -10,18 +10,6 @@
   }
 }
 
-/* Each orb sets its own --drift-x / --drift-y / --drift-s. */
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(var(--drift-x, 0), var(--drift-y, 0))
-      scale(var(--drift-s, 1));
-  }
-}
-
 @layer components {
   .atm-tint {
     background-color: transparent;
@@ -33,14 +21,9 @@
     opacity: calc(1 - var(--atm-depth, 0) * 0.8);
   }
 
-  #atm-mid {
-    opacity: calc(1 - var(--atm-depth, 0) * 0.55);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     #atm-far,
-    #atm-near,
-    #atm-mid {
+    #atm-near {
       opacity: 0.35;
     }
   }
