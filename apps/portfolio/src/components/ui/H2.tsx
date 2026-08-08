@@ -7,7 +7,7 @@ export const H2 = ({ className, ...props }: HeadingBase) => (
   <h2
     {...props}
     className={cn(
-      "h-serif text-[clamp(3rem,7vw,5rem)] leading-[0.88] tracking-tight",
+      "h-serif text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[0.92] tracking-tight",
       "em-accent",
       className,
     )}

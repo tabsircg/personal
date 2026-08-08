@@ -6,23 +6,14 @@ const WAYPOINTS: Waypoint[] = [
   [92, 18, "dot"],
   [22, 34, "cross", "23° 14′"],
   [78, 46, "dot"],
-  [6, 58, "tick"],
   [88, 64, "cross"],
-  [14, 78, "dot"],
   [82, 86, "cross", "90° E"],
   [42, 22, "tick"],
-  [58, 72, "dot"],
-  [4, 92, "cross"],
   [96, 38, "tick"],
-  // Second tier — the layer is 220vh tall.
-  [12, 112, "cross", "47° N"],
+  [12, 112, "cross"],
   [82, 128, "dot"],
-  [28, 146, "tick"],
-  [76, 158, "cross"],
-  [10, 172, "dot"],
-  [90, 184, "cross"],
-  [44, 196, "tick"],
-  [18, 208, "cross", "06° W"],
+  [76, 158, "tick"],
+  [18, 208, "dot"],
 ];
 
 export function CoordOverlay() {
@@ -41,7 +32,13 @@ export function CoordOverlay() {
             <g key={i} className="stroke-cream/20" strokeWidth="0.08">
               <line x1={x - 0.7} y1={y} x2={x + 0.7} y2={y} />
               <line x1={x} y1={y - 0.7} x2={x} y2={y + 0.7} />
-              <circle cx={x} cy={y} r="0.15" className="fill-accent/60" stroke="none" />
+              <circle
+                cx={x}
+                cy={y}
+                r="0.15"
+                className="fill-accent/60"
+                stroke="none"
+              />
               {label && (
                 <text
                   x={x + 1.2}

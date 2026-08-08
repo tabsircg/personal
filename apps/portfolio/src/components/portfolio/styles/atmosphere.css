@@ -28,6 +28,23 @@
     transition: background-color 600ms ease;
   }
 
+  #atm-far,
+  #atm-near {
+    opacity: calc(1 - var(--atm-depth, 0) * 0.8);
+  }
+
+  #atm-mid {
+    opacity: calc(1 - var(--atm-depth, 0) * 0.55);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #atm-far,
+    #atm-near,
+    #atm-mid {
+      opacity: 0.35;
+    }
+  }
+
   /* SVG noise data-URI is too long to inline as a Tailwind arbitrary value. */
   .atm-grain {
     position: absolute;

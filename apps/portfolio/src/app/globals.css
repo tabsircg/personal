@@ -22,10 +22,10 @@ html {
   --color-ink-2: #1a1816;
   --color-ink-3: #26221e;
   --color-cream: #e8e3d8;
-  --color-cream-2: #d4cec0;
-  --color-muted: #807a6e;
-  --color-muted-2: #5c5750;
-  --color-line: #2b2620;
+  --color-cream-2: #d9d3c6;
+  --color-muted: #968f81;
+  --color-muted-2: #6e685e;
+  --color-line: #332d25;
   --color-accent: #e89455;
   --color-accent-2: #c5532e;
   --color-phosphor: #b8d89c;
@@ -127,6 +127,12 @@ html {
   initial-value: 0;
 }
 
+@property --atm-depth {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer base {
   html,
   body {
@@ -189,8 +195,8 @@ html {
 
 @utility page-shell {
   max-width: var(--max-w);
-  margin: 0 auto 5rem auto;
-  padding: 5vw;
+  margin: 0 auto 2.5rem auto;
+  padding: 3.25vw 5vw;
   position: relative;
 }
 
@@ -237,7 +243,7 @@ html {
     line-height: 1.35;
     max-width: 160px;
     pointer-events: none;
-    right: 0px;
+    right: max(0px, calc(1rem - (100vw - var(--max-w)) / 2));
     top: 5rem;
     text-align: right;
     z-index: 5;

@@ -11,16 +11,14 @@ export function Voices({ testimonial }: { testimonial?: Testimonial }) {
   return (
     <section id="voices" className="page-shell flex flex-col gap-12">
       <span className="margin-note">
-        one minute,
+        unscripted,
         <br />
-        one client.
+        unedited.
       </span>
 
       <header className="flex justify-between em-accent">
         <H2>
-          <em>In their</em>
-          <br />
-          own words.
+          <em>In their</em> own words.
         </H2>
       </header>
 

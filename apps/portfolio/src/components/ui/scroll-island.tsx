@@ -32,6 +32,7 @@ export function ScrollIsland() {
     }
     let raf = 0;
     let lastStep = -1;
+    const ATMOSPHERE_FALLOFF_VIEWPORTS = 2.25;
 
     function tick() {
       const r = pin?.getBoundingClientRect();
@@ -40,6 +41,14 @@ export function ScrollIsland() {
       for (const { el, factor } of planes) {
         el.style.transform = `translate3d(0,${y * factor}px,0)`;
       }
+      const depth = Math.min(
+        1,
+        y / (innerHeight * ATMOSPHERE_FALLOFF_VIEWPORTS),
+      );
+      document.documentElement.style.setProperty(
+        "--atm-depth",
+        depth.toFixed(3),
+      );
       if (pin && r) {
         const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
         const i = Math.min(pinSteps - 1, (p * pinSteps) | 0);

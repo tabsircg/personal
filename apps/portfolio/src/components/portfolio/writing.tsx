@@ -11,9 +11,7 @@ export function Writing({ posts }: { posts: PostMeta[] }) {
     <section id="writing" className="page-shell flex flex-col gap-10">
       <header className="flex justify-between em-accent">
         <H2>
-          <em>Notes</em>
-          <br />
-          from the keyboard.
+          <em>Notes</em> from the keyboard.
         </H2>
         <NavLink href="/blog" underline>
           Blog
