@@ -167,9 +167,3 @@
     transform: translate(-50%, -160%) scale(1);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .wave,
-  .is-pulsing .heart-svg {
-    animation: none;
-  }
-}

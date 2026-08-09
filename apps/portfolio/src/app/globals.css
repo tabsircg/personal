@@ -71,9 +71,13 @@ html {
   --spacing-section: 3.25vw;
   --spacing-section-sm: 2vw;
   --spacing-section-lg: 6vw;
-  --spacing-block: 2.5rem;
-  --spacing-stack: 1.5rem;
+
+  --spacing-hair: 0.25rem;
   --spacing-tight: 0.75rem;
+  --spacing-stack: 1.5rem;
+  --spacing-block: 2.5rem;
+  --spacing-group: 3.5rem;
+  --spacing-region: 6rem;
 
   --radius-plate: 3px;
   --radius-card: 10px;
@@ -345,16 +349,6 @@ html {
     animation: hero-rise 0.55s var(--ease-soft) both;
     animation-delay: calc(var(--i, 0) * 0.07s);
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-reveal],
-    [data-reveal-stagger] > *,
-    [data-reveal-words] .word {
-      animation: none;
-      opacity: 1;
-      transform: none;
-    }
-  }
 }
 
 @utility text-highlight {
@@ -383,6 +377,14 @@ html {
   background-repeat: no-repeat;
   background-size: 0% 100%;
   transition: background-size 600ms var(--ease-soft);
+}
+
+@utility wave-underline {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.26em;
 }
 
 @layer components {
@@ -443,10 +445,31 @@ html {
   .share-card-stamped:hover::before {
     border-color: color-mix(in srgb, var(--color-ink) 18%, transparent);
   }
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    .share-card {
-      transition: none;
-    }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal],
+  [data-reveal-stagger] > *,
+  [data-reveal-words] .word {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .svc-quote:hover {
+    transform: none !important;
   }
 }
