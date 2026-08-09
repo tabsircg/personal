@@ -20,10 +20,9 @@ import { cn } from "@/lib/utils";
 
 interface SkillDraft {
   name: string;
-  level: number;
 }
 
-const EMPTY_DRAFT: SkillDraft = { name: "", level: 3 };
+const EMPTY_DRAFT: SkillDraft = { name: "" };
 
 export default function Skills() {
   const [addingTo, setAddingTo] = useState<number | null>(null);
@@ -63,7 +62,7 @@ export default function Skills() {
           Technical stack
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Grouped categories with per-skill proficiency (1–5).
+          Grouped categories of tools and technologies.
         </p>
       </header>
 
@@ -131,22 +130,6 @@ export default function Skills() {
                           {skillItem.name}
                         </span>
                         <div className="flex shrink-0 items-center gap-3">
-                          <span
-                            className="flex items-center gap-1"
-                            aria-label={`Proficiency ${skillItem.level} of 5`}
-                          >
-                            {[0, 1, 2, 3, 4].map((k) => (
-                              <span
-                                key={k}
-                                className={cn(
-                                  "size-1.5 rounded-full transition-colors",
-                                  k < skillItem.level
-                                    ? "bg-primary"
-                                    : "bg-foreground/15",
-                                )}
-                              />
-                            ))}
-                          </span>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -217,43 +200,6 @@ export default function Skills() {
                             err: "Failed to create skill",
                           }}
                         />
-                      </div>
-                      <div className="space-y-1.5">
-                        <div className="flex w-full items-center justify-between gap-2">
-                          <label className="text-sm leading-none font-medium">
-                            Proficiency
-                          </label>
-                          <span className="font-mono text-sm tracking-normal text-foreground/80 tabular-nums">
-                            {newSkill.level}/5
-                          </span>
-                        </div>
-                        <div
-                          role="group"
-                          aria-label="Proficiency level"
-                          className="flex items-center gap-1.5"
-                        >
-                          {[1, 2, 3, 4, 5].map((lvl) => (
-                            <button
-                              key={lvl}
-                              type="button"
-                              onClick={() =>
-                                setNewSkill({ ...newSkill, level: lvl })
-                              }
-                              aria-label={`Set proficiency to ${lvl}`}
-                              aria-pressed={newSkill.level === lvl}
-                              className="group/dot flex h-7 flex-1 cursor-pointer items-center justify-center rounded-md border border-foreground/8 bg-foreground/2 transition-colors hover:border-primary/40 hover:bg-primary/5"
-                            >
-                              <span
-                                className={cn(
-                                  "size-2 rounded-full transition-colors",
-                                  lvl <= newSkill.level
-                                    ? "bg-primary"
-                                    : "bg-foreground/20 group-hover/dot:bg-primary/40",
-                                )}
-                              />
-                            </button>
-                          ))}
-                        </div>
                       </div>
                       <div className="flex items-center gap-1.5 pt-1">
                         <Button

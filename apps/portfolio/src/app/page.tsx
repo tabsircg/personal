@@ -23,7 +23,6 @@ export default async function Home() {
   ]);
 
   const activeProjects = pageData.projects.filter((p) => p.isActive);
-  const activeServices = pageData.services.filter((s) => s.isActive);
   const activeSkills = pageData.skills.filter((g) => g.isActive);
   const activeStats = pageData.heroStats
     .slice()
@@ -100,7 +99,7 @@ export default async function Home() {
       <Endorsement testimonial={endorsement} />
       <Work projects={activeProjects} />
       <Voices testimonial={voices} />
-      <Services services={activeServices} />
+      <Services />
       <About stats={activeStats} text={pageData.aboutText} />
       <Stack groups={activeSkills} />
       <Writing posts={recent.items} />

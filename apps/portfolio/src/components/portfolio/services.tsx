@@ -1,90 +1,124 @@
-import type { Service } from "@tabsircg/schemas/portfolio";
 import { H2, H3 } from "@/components/ui/H2";
-import { RichText } from "@/components/ui/rich-text";
-import { ServiceVisual } from "./service-visual";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-export function Services({ services }: { services: Service[] }) {
-  if (services.length === 0) return null;
+type Detail =
+  | { kind: "prose"; text: string }
+  | { kind: "parts"; items: string[] };
+
+type Scope = {
+  duration: string;
+  situation: string;
+  titleClass: string;
+  lengthRatio: number;
+  anchor: "top" | "center" | "bottom";
+  detail: Detail;
+};
+
+const SCOPES: Scope[] = [
+  {
+    duration: "Days to a few weeks",
+    situation: "Two systems that won't talk.",
+    titleClass: "text-[clamp(1.35rem,1.9vw,1.8rem)] max-lg:text-[1.4rem]",
+    lengthRatio: 0.34,
+    anchor: "top",
+    detail: {
+      kind: "parts",
+      items: ["Stripe", "Graph API", "Webhooks", "Automation", "Dashboards"],
+    },
+  },
+  {
+    duration: "2–8 weeks, part-time",
+    situation: "A codebase and no time.",
+    titleClass: "text-[clamp(1.6rem,2.5vw,2.4rem)] max-lg:text-[1.75rem]",
+    lengthRatio: 0.62,
+    anchor: "center",
+    detail: {
+      kind: "prose",
+      text: "I learn how it is built, then ship features. No rewrite as step one.",
+    },
+  },
+  {
+    duration: "6 weeks to 10 months",
+    situation: "An idea and an empty repo.",
+    titleClass: "text-[clamp(1.95rem,3.3vw,3.05rem)] max-lg:text-[2.1rem]",
+    lengthRatio: 1,
+    anchor: "bottom",
+    detail: {
+      kind: "prose",
+      text: "Schema, auth, payments, deploy. You end up owning something that runs.",
+    },
+  },
+];
+
+function ScopeDetail({ detail }: { detail: Detail }) {
+  if (detail.kind === "prose") {
+    return (
+      <p className="max-w-[34ch] text-[15.5px] leading-[1.65] text-cream-2/70">
+        {detail.text}
+      </p>
+    );
+  }
 
   return (
-    <section
-      id="services"
-      className="page-shell"
-      style={{ height: `${services.length * 150}vh` }}
-      data-pin-steps={services.length}
-    >
-      <div className="sticky top-0 h-screen overflow-hidden w-full grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] items-center gap-16">
-        <div data-reveal className="max-sm:hidden">
-          <div className="relative h-5 mb-6">
-            {services.map((s, i) => (
-              <div
-                key={s.title + i}
-                style={{ "--i": i } as React.CSSProperties}
-                className="svc-label absolute inset-0 font-mono text-xs tracking-widest text-muted"
-              >
-                <span className="text-accent">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="mx-1.5">/</span>
-                <span>{String(services.length).padStart(2, "0")}</span>
-                <span className="mx-2.5">—</span>
-                <span>
-                  <RichText text={s.label} />
-                </span>
+    <p className="scope-parts">
+      {detail.items.map((item) => (
+        <span key={item}>{item}</span>
+      ))}
+    </p>
+  );
+}
+
+export function Services() {
+  return (
+    <section id="services" className="page-shell flex flex-col gap-10">
+      <header className="flex items-end justify-between gap-10">
+        <H2>
+          What do you have <em>right now?</em>
+        </H2>
+        <span className="hidden shrink-0 pb-1 font-mono text-xs tracking-widest text-muted lg:block">
+          Left to right: days to months.
+        </span>
+      </header>
+
+      <div data-reveal className="scope-plate">
+        <div className="scope-grid">
+          {SCOPES.map((scope) => (
+            <article
+              key={scope.situation}
+              className="scope-pane"
+              data-anchor={scope.anchor}
+              style={
+                { "--length-ratio": scope.lengthRatio } as React.CSSProperties
+              }
+            >
+              <p className="scope-duration">{scope.duration}</p>
+              <span aria-hidden className="scope-gauge" />
+
+              <div className="scope-copy flex flex-col gap-4">
+                <H3
+                  variant="serif"
+                  className={cn("scope-title text-balance", scope.titleClass)}
+                >
+                  {scope.situation}
+                </H3>
+
+                <ScopeDetail detail={scope.detail} />
               </div>
-            ))}
-          </div>
-
-          <div className="relative mb-1 min-h-[clamp(130px,14vw,200px)]">
-            {services.map((s, i) => (
-              <H2
-                key={s.title + i}
-                style={{ "--i": i } as React.CSSProperties}
-                className="svc-title absolute top-0 left-0 whitespace-pre-line"
-              >
-                <RichText text={s.title} />
-              </H2>
-            ))}
-          </div>
-
-          <div className="relative mt-5 min-h-[120px]">
-            {services.map((s, i) => (
-              <p
-                key={s.title + i}
-                style={{ "--i": i } as React.CSSProperties}
-                className="svc-desc absolute inset-0 max-w-[460px] text-cream-2"
-              >
-                <RichText text={s.desc} />
-              </p>
-            ))}
-          </div>
+            </article>
+          ))}
         </div>
 
-        <div className="relative aspect-4/5 max-h-[70vh] overflow-hidden rounded-sm border border-line bg-ink-2 before:absolute before:inset-0 before:content-[''] before:opacity-40 before:bg-[linear-gradient(45deg,var(--color-ink-3)_25%,transparent_25%),linear-gradient(-45deg,var(--color-ink-3)_25%,transparent_25%)] before:bg-size-[12px_12px]">
-          {services.map((s, i) => (
-            <div
-              key={s.title + i}
-              style={{ "--i": i } as React.CSSProperties}
-              className="svc-frame absolute inset-0 flex flex-col justify-end p-7"
-            >
-              <ServiceVisual idx={i} />
-              <div className="relative z-2">
-                <H3 variant="serif" className="mb-3.5">
-                  <RichText text={s.frameTitle} />
-                </H3>
-                <ul className="list-none font-mono text-xs max-lg:text-xxs tracking-wider text-cream-2">
-                  {s.items.map((it, j) => (
-                    <li
-                      key={j}
-                      className="flex items-center gap-3 border-t border-line py-1.5 before:text-accent before:content-['→']"
-                    >
-                      <RichText text={it} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
+        <div className="scope-foot">
+          <p className="font-serif text-[15px] text-muted italic">
+            Most of these start as a two-line email.
+          </p>
+          <Button
+            variant="cta"
+            href="#contact"
+            label="Tell me what you have"
+            className="max-sm:w-full max-sm:justify-center"
+          />
         </div>
       </div>
     </section>

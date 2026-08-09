@@ -1,69 +1,146 @@
-/* scroll-island writes --pin-step (0..N-1) and --pin-sub (0..1) on the wrap;
-   each child declares --i. All cross-fades are pure CSS off those vars. */
-
 @layer components {
-  .svc-label,
-  .svc-title,
-  .svc-desc,
-  .svc-frame,
-  .svc-bar-fill {
-    --delta: calc(var(--i, 0) - var(--pin-step, 0));
-    --abs: max(var(--delta), calc(-1 * var(--delta)));
-    --active: clamp(0, calc(1 - var(--abs)), 1);
-    --past: clamp(0, calc(-1 * var(--delta)), 1);
+  .scope-plate {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--color-ink-2) 82%, var(--color-ink));
   }
 
-  .svc-label {
-    opacity: var(--active);
-    transition: opacity 220ms ease;
+  .scope-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr) minmax(0, 1.34fr);
+    min-height: clamp(16rem, 23vw, 22rem);
   }
 
-  /* Past = translated up 8px, future = down 14px, active = at rest. */
-  .svc-title,
-  .svc-desc {
-    opacity: var(--active);
-    translate: 0
-      calc(
-        14px * (1 - var(--active)) * (1 - var(--past)) - 8px * var(--past)
-      );
-    pointer-events: none;
-    transition:
-      opacity 320ms var(--ease-soft),
-      translate 360ms var(--ease-soft);
-  }
-  .svc-title {
-    transition-delay: 120ms;
-  }
-  .svc-desc {
-    transition-delay: 220ms;
+  .scope-pane {
+    --pane-pad: clamp(1.4rem, 2.4vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    padding: var(--pane-pad);
+    background: color-mix(
+      in oklab,
+      var(--color-cream) calc(var(--length-ratio) * 5.5%),
+      transparent
+    );
+    transition: background-color 500ms var(--ease-soft);
   }
 
-  .svc-frame {
-    opacity: var(--active);
-    pointer-events: none;
-    transition: opacity 600ms ease;
+  .scope-pane + .scope-pane {
+    border-left: 1px solid
+      color-mix(in oklab, var(--color-line) 75%, transparent);
   }
 
-  /* CSS trig keeps motion scroll-linked to --pin-sub.
-     Conversions: sub*2π → sub*1turn, sub*4π → sub*2turn, phase i → i*1rad. */
-
-  .svc-vis-0-row {
-    transform: translateX(
-      calc(sin(var(--pin-sub, 0) * 1turn + var(--i, 0) * 1rad) * 8px)
+  .scope-pane:hover {
+    background: color-mix(
+      in oklab,
+      var(--color-cream) calc(var(--length-ratio) * 5.5% + 1.6%),
+      transparent
     );
   }
 
-  /* `transform: translateY` instead of `y1`/`y2` — those CSS props on
-     <line> have inconsistent browser support; transform is universal. */
-  .svc-vis-1-main { opacity: calc(0.6 + var(--pin-sub, 0) * 0.4); }
-  .svc-vis-1-line {
-    transform: translateY(calc(var(--pin-sub, 0) * 100px));
+  .scope-duration {
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    transition: color 450ms var(--ease-soft);
   }
 
-  /* 2 cycles over sub=0..1 to match the original 4π frequency. */
-  .svc-vis-2-c {
-    r: calc(4px + sin(var(--pin-sub, 0) * 2turn + var(--i, 0) * 1rad) * 2px);
+  .scope-pane:hover .scope-duration {
+    color: var(--color-accent);
   }
 
-  .svc-vis-3-c { r: calc(var(--base, 0px) + var(--pin-sub, 0) * 8px); }
+  .scope-gauge {
+    position: relative;
+    display: block;
+    height: 2px;
+    margin-top: 1.05rem;
+    margin-inline: calc(var(--pane-pad) * -1);
+    background: color-mix(in oklab, var(--color-cream) 11%, transparent);
+  }
+
+  .scope-gauge::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--length-ratio) * 100%);
+    background: color-mix(in oklab, var(--color-accent) 45%, transparent);
+    transition: background-color 450ms var(--ease-soft);
+  }
+
+  .scope-pane:hover .scope-gauge::after {
+    background: var(--color-accent);
+  }
+
+  .scope-pane[data-anchor="top"] .scope-copy {
+    margin-block: clamp(1.75rem, 3vw, 3rem) auto;
+  }
+
+  .scope-pane[data-anchor="center"] .scope-copy {
+    margin-block: auto;
+  }
+
+  .scope-pane[data-anchor="bottom"] .scope-copy {
+    margin-block: auto 0;
+  }
+
+  .scope-title {
+    transition: color 450ms var(--ease-soft);
+  }
+
+  .scope-pane:hover .scope-title {
+    color: var(--color-accent);
+  }
+
+  .scope-parts {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 30ch;
+    row-gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.4;
+    color: color-mix(in oklab, var(--color-cream-2) 80%, transparent);
+  }
+
+  .scope-parts > span {
+    white-space: nowrap;
+  }
+
+  .scope-parts > span:not(:first-of-type)::before {
+    content: "·";
+    margin-inline: 0.75ch;
+    color: var(--color-muted-2);
+  }
+
+  .scope-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.15rem clamp(1.4rem, 2.4vw, 2.5rem);
+    border-top: 1px solid var(--color-line);
+    background: color-mix(in oklab, var(--color-ink) 55%, transparent);
+  }
+
+  @media (width < 64rem) {
+    .scope-grid {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .scope-pane + .scope-pane {
+      border-left: none;
+      border-top: 1px solid
+        color-mix(in oklab, var(--color-line) 75%, transparent);
+    }
+
+    .scope-pane[data-anchor] .scope-copy {
+      margin-block: 1.75rem 0;
+    }
+  }
 }

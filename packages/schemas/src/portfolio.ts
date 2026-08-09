@@ -101,14 +101,7 @@ export type Service = z.infer<typeof serviceSchema>;
 
 export const skillGroupSchema = z.object({
   title: z.string(),
-  skills: z
-    .array(
-      z.object({
-        name: z.string(),
-        level: z.number().min(1).max(5),
-      }),
-    )
-    .default([]),
+  skills: z.array(z.object({ name: z.string() })).default([]),
   isActive: z.boolean().default(true),
   order: z.number().default(0),
 });
