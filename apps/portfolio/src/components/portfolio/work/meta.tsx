@@ -28,7 +28,7 @@ export function WorkMeta({
             <div className="flex gap-2">
               {project.links.map((l, j) => {
                 const className = cn(
-                  "group/link inline-flex mt-6 items-center gap-2 px-4 py-2 max-lg:py-1.5 max-lg:px-2.5 max-lg:text-xxs border border-line rounded-xs font-mono text-xs tracking-widest uppercase text-cream-2 bg-transparent transition-all duration-250 ease-out hover:border-accent hover:text-accent hover:-translate-y-px",
+                  "group/link inline-flex mt-6 items-center gap-2 px-4 py-2 max-lg:py-1.5 max-lg:px-2.5 max-lg:text-nano border border-line rounded-plate font-mono text-xs tracking-widest uppercase text-cream-2 bg-transparent transition-all duration-250 ease-out hover:border-accent hover:text-accent hover:-translate-y-px",
                   LINK_BG[l.type],
                 );
                 const inner = (
@@ -53,7 +53,7 @@ export function WorkMeta({
             </div>
           </div>
 
-          <dl className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-x-10 gap-y-7 [&_dt]:font-mono [&_dt]:text-xxs [&_dt]:tracking-widest [&_dt]:uppercase [&_dt]:text-muted-2 [&_dt]:mb-2.5 [&_dd]:font-mono [&_dd]:text-sm/relaxed [&_dd]:text-muted [&_dd]:tracking-wide max-lg:gap-x-5 max-lg:gap-y-3 max-lg:[&_dd]:text-xs">
+          <dl className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-x-10 gap-y-7 [&_dt]:label [&_dt]:text-muted-2 [&_dt]:mb-2.5 [&_dd]:font-mono [&_dd]:text-sm/relaxed [&_dd]:text-muted [&_dd]:tracking-wide max-lg:gap-x-5 max-lg:gap-y-3 max-lg:[&_dd]:text-xs">
             <div className="pt-3.5">
               <dt>Role</dt>
               <dd>
@@ -66,7 +66,7 @@ export function WorkMeta({
                 {project.skills.map((skill, j) => (
                   <span
                     key={j}
-                    className="rounded-xs border border-line px-2.5 py-1 text-xs max-lg:text-xxs leading-none text-muted transition-colors hover:text-accent/70 hover:border-accent/50"
+                    className="rounded-plate border border-line px-2.5 py-1 text-xs max-lg:text-nano leading-none text-muted transition-colors hover:text-accent/70 hover:border-accent/50"
                   >
                     <RichText text={skill} />
                   </span>
@@ -82,7 +82,7 @@ export function WorkMeta({
                       <span className="font-serif text-3xl max-lg:text-2xl leading-none text-cream-2 opacity-80 tracking-tight">
                         <RichText text={m.value} />
                       </span>
-                      <span className="font-mono text-xxs tracking-widest uppercase text-muted-2">
+                      <span className="label text-muted-2">
                         <RichText text={m.label} />
                       </span>
                     </span>

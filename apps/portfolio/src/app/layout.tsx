@@ -8,11 +8,9 @@ import {
 } from "next/font/google";
 import { Footer } from "@/components/portfolio/footer";
 import { ScrollIsland } from "@/components/ui/scroll-island";
-import { INTRO_DURATION_MS } from "@/components/portfolio/intro-timing";
 import { getPageData } from "@/lib/pageData";
 
 const instrumentSansFont = Instrument_Sans({
-  weight: ["400", "700"],
   display: "swap",
   preload: true,
   subsets: ["latin"],
@@ -27,7 +25,6 @@ const instrumentSerifFont = Instrument_Serif({
 });
 
 const jetbrainsMonoFont = JetBrains_Mono({
-  weight: ["400", "500"],
   display: "swap",
   preload: true,
   subsets: ["latin"],
@@ -112,18 +109,6 @@ export default function RootLayout({
           ></script>
         )} */}
 
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{
-        var seenBefore = localStorage.getItem("intro-played") !== null;
-        var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var root = document.documentElement;
-        if (seenBefore || reducedMotion) { root.dataset.skipIntro = "1"; return; }
-        root.dataset.intro = "running";
-        root.style.setProperty("--intro-duration", "${INTRO_DURATION_MS}ms");
-      } catch(e){} })();`,
-          }}
-        />
       </head>
 
       <body>

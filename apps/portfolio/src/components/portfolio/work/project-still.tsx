@@ -36,7 +36,7 @@ export function ProjectStill({
         aria-hidden="true"
       ></div>
       <div
-        className="h-serif relative z-2 text-[clamp(64px,9vw,132px)] text-cream opacity-[0.08] tracking-tight italic text-center select-none"
+        className="face-serif relative z-2 text-display text-cream opacity-[0.08] tracking-tight italic text-center select-none"
         aria-hidden="true"
       >
         <RichText text={project.title} />
@@ -76,7 +76,7 @@ export function ProjectStill({
         <div
           key={j}
           style={{ "--i": j } as React.CSSProperties}
-          className="work-still-meta absolute top-[18px] right-[50px] z-3 font-mono text-xxs tracking-widest uppercase text-cream-2 flex gap-2 items-center"
+          className="work-still-meta absolute top-[18px] right-[50px] z-3 label text-cream-2 flex gap-2 items-center"
         >
           <span>
             <RichText text={s.label} />
@@ -96,7 +96,7 @@ export function ProjectStill({
               <span className="relative z-1 text-3xl text-accent [text-shadow:0_0_24px_color-mix(in_oklab,var(--color-accent)_60%,transparent)]">
                 ▶
               </span>
-              <span className="relative z-1 font-mono text-xxs tracking-[0.24em] text-accent mt-9">
+              <span className="relative z-1 label text-accent mt-9">
                 PREVIEW
               </span>
             </div>

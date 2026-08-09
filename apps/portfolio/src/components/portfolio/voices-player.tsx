@@ -50,7 +50,7 @@ export function VoicesPlayer({
   return (
     <div
       className={cn(
-        "group relative w-full h-full bg-black border border-line rounded-sm overflow-hidden",
+        "group relative w-full h-full bg-ink border border-line rounded-plate overflow-hidden",
         className,
       )}
     >
@@ -142,7 +142,7 @@ export function VoicesPlayer({
 
           <span
             ref={time}
-            className="shrink-0 font-mono text-[11px] tabular-nums text-cream-2"
+            className="shrink-0 font-mono text-micro tabular-nums text-cream-2"
           >
             00:00
           </span>
@@ -161,7 +161,7 @@ export function VoicesPlayer({
             className="flex-1 voices-seek"
           />
 
-          <span className="shrink-0 font-mono text-xxs tabular-nums">
+          <span className="shrink-0 font-mono text-nano tabular-nums">
             {fmt(dur)}
           </span>
 

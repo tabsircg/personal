@@ -27,7 +27,7 @@ export function BlockQuote({
       cite={sourceUrl}
       className={`relative pl-[clamp(24px,3vw,48px)] border-l border-line ${className}`}
     >
-      <p className="font-serif italic text-cream text-[clamp(28px,3vw,40px)] leading-tight">
+      <p className="font-serif italic text-cream text-h3">
         <span
           className="absolute text-accent leading-none pointer-events-none left-[clamp(24px,3vw,48px)] ml-[-0.55em] mt-[-0.15em] text-[1.6em] opacity-50"
           aria-hidden="true"
@@ -38,7 +38,7 @@ export function BlockQuote({
       </p>
 
       {hasFooter && (
-        <footer className="flex items-center flex-wrap gap-4 mt-[clamp(28px,3vw,40px)] font-mono text-xs tracking-widest uppercase text-muted">
+        <footer className="flex items-center flex-wrap gap-4 mt-[clamp(28px,3vw,40px)] label text-muted">
           {(author || authorAvatar) && (
             <span className="flex items-center gap-3">
               {authorAvatar && (

@@ -20,7 +20,7 @@ function MetadataRow({
 }) {
   return (
     <div className="flex items-center gap-3 m-0">
-      <dt className="uppercase tracking-widest text-xxs after:content-['_›'] after:opacity-50">
+      <dt className="uppercase tracking-widest text-nano after:content-['_›'] after:opacity-50">
         {label}
       </dt>
       <dd
@@ -56,18 +56,18 @@ export default function PostHeader({ post }: { post: PostMeta }) {
         </time>
       </div>
 
-      <h1 className="text-[clamp(60px,10vw,120px)] leading-[1.1] tracking-tighter font-serif mb-6">
+      <h1 className="text-display tracking-tighter font-serif mb-6">
         {post.title}
       </h1>
 
-      <p className="text-[clamp(18px,1.6vw,22px)] leading-[1.45] text-cream-2 max-w-[56ch] m-0 mb-9 font-light text-pretty">
+      <p className="text-lead text-cream-2 max-w-[56ch] m-0 mb-9 font-normal text-pretty">
         {post.dek}
       </p>
 
       <dl className="font-mono flex flex-wrap gap-7 m-0 text-xs text-muted">
         <MetadataRow label="read">
           <span
-            className="inline-block w-[60px] h-[3px] rounded-xs bg-cream/8 overflow-hidden"
+            className="inline-block w-[60px] h-[3px] rounded-plate bg-cream/8 overflow-hidden"
             aria-hidden="true"
           >
             <span

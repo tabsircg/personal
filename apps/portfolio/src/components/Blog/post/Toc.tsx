@@ -2,7 +2,7 @@ import type { TocItem } from "@open-notion/serializers";
 import { H3 } from "@/components/ui/H2";
 
 const ITEM_ANCHOR =
-  "relative flex items-baseline gap-2.5 py-1.5 pl-1.5 pr-0 no-underline rounded-[3px] text-muted transition-colors hover:text-cream [&.is-active]:text-cream [&.is-active]:font-bold";
+  "relative flex items-baseline gap-2.5 py-1.5 pl-1.5 pr-0 no-underline rounded-plate text-muted transition-colors hover:text-cream [&.is-active]:text-cream [&.is-active]:font-bold";
 const BULLET =
   "shrink-0 w-1.5 h-1.5 rounded-full -translate-y-px bg-cream/8 transition-[background-color,transform,box-shadow] [.is-active_&]:bg-accent [.is-active_&]:scale-[1.2] [.is-active_&]:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_22%,transparent)]";
 
@@ -32,7 +32,7 @@ export default function Toc({ items }: { items: TocItem[] }) {
 
   return (
     <>
-      <details className="group md:hidden bg-ink-2 border border-line rounded-2xl text-sm ">
+      <details className="group md:hidden bg-ink-2 border border-line rounded-panel text-sm ">
         <summary className="flex items-center gap-2.5 px-4 py-3 cursor-pointer text-cream font-mono text-xs tracking-wide select-none list-none [&::-webkit-details-marker]:hidden">
           <span className="w-1.5 h-1.5 rounded-full bg-accent" />
           on this page

@@ -19,7 +19,7 @@ const SCOPES: Scope[] = [
   {
     duration: "Days to a few weeks",
     situation: "Two systems that won't talk.",
-    titleClass: "text-[clamp(1.35rem,1.9vw,1.8rem)] max-lg:text-[1.4rem]",
+    titleClass: "text-h4",
     lengthRatio: 0.34,
     anchor: "top",
     detail: {
@@ -30,7 +30,7 @@ const SCOPES: Scope[] = [
   {
     duration: "2–8 weeks, part-time",
     situation: "A codebase and no time.",
-    titleClass: "text-[clamp(1.6rem,2.5vw,2.4rem)] max-lg:text-[1.75rem]",
+    titleClass: "text-h4",
     lengthRatio: 0.62,
     anchor: "center",
     detail: {
@@ -41,7 +41,7 @@ const SCOPES: Scope[] = [
   {
     duration: "6 weeks to 10 months",
     situation: "An idea and an empty repo.",
-    titleClass: "text-[clamp(1.95rem,3.3vw,3.05rem)] max-lg:text-[2.1rem]",
+    titleClass: "text-h2 max-lg:text-h3",
     lengthRatio: 1,
     anchor: "bottom",
     detail: {
@@ -54,7 +54,7 @@ const SCOPES: Scope[] = [
 function ScopeDetail({ detail }: { detail: Detail }) {
   if (detail.kind === "prose") {
     return (
-      <p className="max-w-[34ch] text-[15.5px] leading-[1.65] text-cream-2/70">
+      <p className="max-w-[34ch] text-sm leading-prose text-cream-2/70">
         {detail.text}
       </p>
     );
@@ -110,7 +110,7 @@ export function Services() {
         </div>
 
         <div className="scope-foot">
-          <p className="font-serif text-[15px] text-muted italic">
+          <p className="font-serif text-sm text-muted italic">
             Most of these start as a two-line email.
           </p>
           <Button

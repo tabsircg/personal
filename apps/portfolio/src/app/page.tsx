@@ -1,4 +1,3 @@
-import { Atmosphere } from "@/components/portfolio/atmosphere";
 import { ClickBurst } from "@/components/portfolio/click-burst";
 import { Hero } from "@/components/portfolio/hero";
 import { Endorsement } from "@/components/portfolio/endorsement";
@@ -10,7 +9,6 @@ import { Voices } from "@/components/portfolio/voices";
 import { Writing } from "@/components/portfolio/writing";
 import { getPageData } from "@/lib/pageData";
 import { getRecentBlogs } from "@/lib/posts";
-import { Intro } from "@/components/portfolio/intro";
 import { Header } from "@/components/portfolio/header";
 
 const SITE_URL = "https://tabsircg.com";
@@ -89,8 +87,6 @@ export default async function Home() {
         }}
       />
 
-      <Intro />
-      <Atmosphere />
       <ClickBurst />
 
       <Header resume={pageData.resume} />

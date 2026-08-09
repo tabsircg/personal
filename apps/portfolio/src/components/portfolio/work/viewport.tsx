@@ -5,7 +5,7 @@ import { ProjectStill } from "./project-still";
    the asset; the thumb switcher stacks in its own row below — no overlap. */
 export function WorkViewport({ projects }: { projects: Project[] }) {
   return (
-    <div className="work-frame group/frame relative self-start bg-ink-2 border border-line w-full overflow-hidden rounded-sm">
+    <div className="work-frame group/frame relative self-start bg-ink-2 border border-line w-full overflow-hidden rounded-plate">
       <div className="work-stage relative aspect-video">
         {projects.map((p, i) => (
           <ProjectStill key={p.title + i} project={p} idx={i} />
@@ -15,7 +15,7 @@ export function WorkViewport({ projects }: { projects: Project[] }) {
           type="button"
           data-work-fullscreen
           aria-label="View larger"
-          className="absolute top-2.5 right-2.5 z-10 grid size-7 place-items-center rounded-sm border border-line bg-ink/50 text-cream-2 opacity-0 backdrop-blur-sm transition hover:text-accent group-hover/frame:opacity-100 focus-visible:opacity-100"
+          className="absolute top-2.5 right-2.5 z-10 grid size-7 place-items-center rounded-plate border border-line bg-ink/50 text-cream-2 opacity-0 backdrop-blur-sm transition hover:text-accent group-hover/frame:opacity-100 focus-visible:opacity-100"
         >
           <svg
             viewBox="0 0 24 24"
@@ -47,7 +47,7 @@ export function WorkViewport({ projects }: { projects: Project[] }) {
                   data-work-thumb-idx={j}
                   style={{ "--i": j } as React.CSSProperties}
                   aria-label={s.label}
-                  className="work-thumb relative flex flex-1 items-center justify-center gap-1 h-5 max-sm:h-4 border font-mono text-xxs tracking-widest cursor-pointer"
+                  className="work-thumb relative flex flex-1 items-center justify-center gap-1 h-5 max-sm:h-4 border font-mono text-nano tracking-widest cursor-pointer"
                 >
                   <span className="font-medium">
                     {String(j + 1).padStart(2, "0")}

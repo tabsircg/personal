@@ -14,7 +14,7 @@ export default function PageTitle({
         crumbs={[{ label: "tabsircg.com", href: "/" }, { label: "blog" }]}
       />
 
-      <h1 className="text-[clamp(40px,18vw,360px)] leading-[0.85] tracking-tighter font-bold font-serif">
+      <h1 className="text-ghost leading-[0.85] font-serif">
         <span
           className="inline-block opacity-0 translate-y-10 animate-rise-in"
           style={{ animationDelay: "80ms" }}
@@ -26,7 +26,7 @@ export default function PageTitle({
         </span>
       </h1>
       <p
-        className="text-[clamp(18px,1.6vw,22px)] leading-[1.45] text-cream-2 max-w-[56ch] mt-7 mb-0 font-light opacity-0 translate-y-5 animate-rise-in"
+        className="text-lead text-cream-2 max-w-[56ch] mt-7 mb-0 font-normal opacity-0 translate-y-5 animate-rise-in"
         style={{ animationDelay: "320ms" }}
       >
         {tagline}

@@ -30,7 +30,7 @@ export function Hero({ photo }: { photo: string }) {
       <div className="min-w-0">
         <h1
           data-hero-rise
-          className="h-serif m-0 mb-7 text-cream text-[clamp(3rem,10vw,7rem)] leading-[0.9]"
+          className="face-serif m-0 mb-7 text-cream text-display"
         >
           {headlineLines.map((line, li) => (
             <span
@@ -54,8 +54,7 @@ export function Hero({ photo }: { photo: string }) {
         <p
           data-reveal-words
           className={cn(
-            "text-[clamp(16px,1.5vw,22px)] leading-[1.45]",
-            "text-cream-2 mt-9 mb-11 max-w-[52ch]",
+            "text-body text-cream-2 mt-9 mb-11 max-w-[52ch]",
           )}
         >
           {splitAccent(desc).flatMap((seg) =>
@@ -83,13 +82,13 @@ export function Hero({ photo }: { photo: string }) {
 
         <div
           className="flex flex-wrap items-center  gap-7 opacity-0 animate-fade-in"
-          style={{ animationDelay: "calc(var(--hero-stagger) + 400ms)" }}
+          style={{ animationDelay: "400ms" }}
         >
           <a
             href="#work"
             className={cn(
-              "group inline-flex items-center gap-3 px-6 py-4 max-lg:px-4 max-lg:text-xxs max-lg:py-3",
-              "bg-accent text-ink border border-accent rounded-xs",
+              "group inline-flex items-center gap-3 px-6 py-4 max-lg:px-4 max-lg:text-nano max-lg:py-3",
+              "bg-accent text-ink border border-accent rounded-plate",
               "font-mono text-xs tracking-widest uppercase",
               "transition-[background,color] duration-300",
               "hover:bg-transparent hover:text-accent",
@@ -100,7 +99,7 @@ export function Hero({ photo }: { photo: string }) {
               →
             </span>
           </a>
-          <NavLink href="#contact" underline className="max-lg:text-xxs">
+          <NavLink href="#contact" underline className="max-lg:text-nano">
             Start a project
           </NavLink>
         </div>
@@ -108,7 +107,7 @@ export function Hero({ photo }: { photo: string }) {
 
       <div
         className="relative w-full opacity-0 animate-rise-in duration-1000"
-        style={{ animationDelay: "calc(var(--hero-stagger) + 300ms)" }}
+        style={{ animationDelay: "300ms" }}
       >
         <div className="relative aspect-square">
           {photo && (

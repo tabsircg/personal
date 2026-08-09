@@ -20,15 +20,9 @@ export function Endorsement({
       aria-label={`Client testimonial from ${testimonial.name}${testimonial.company ? ` at ${testimonial.company}` : ""}`}
     >
       <aside className="flex flex-col gap-6 pt-2">
-        <div className="eyebrow">
-          {testimonial.period
-            ? `Repeat client · ${testimonial.period}`
-            : "Repeat client"}
-        </div>
-
         <div className="flex items-center gap-4">
           <div
-            className="inline-flex gap-1.5 text-accent text-[32px] leading-none text-shadow-accent text-shadow-md"
+            className="inline-flex gap-1.5 text-accent text-h4 leading-none text-shadow-accent text-shadow-md"
             aria-hidden="true"
           >
             {Array.from({ length: 5 }).map((_, i) => (
@@ -38,17 +32,17 @@ export function Endorsement({
             ))}
           </div>
           <div className="inline-flex items-baseline gap-2 font-serif text-cream">
-            <span className="text-[clamp(24px,2vw,48px)] italic tracking-tight leading-none">
+            <span className="text-h3 italic tracking-tight leading-none">
               {testimonial.rating.toFixed(1)}
             </span>
-            <span className="font-mono text-xs tracking-widest uppercase text-muted">
+            <span className="label text-muted">
               / 5.0
             </span>
           </div>
         </div>
 
         <NavLink href="https://www.upwork.com/freelancers/tabsircg" underline>
-          <Check className="size-4 self-baseline-last bg-green-500 rounded-full p-1 text-black" />
+          <Check className="size-4 self-baseline-last bg-phosphor rounded-full p-1 text-ink" />
           <span>Verified on Upwork</span>
         </NavLink>
       </aside>

@@ -45,15 +45,7 @@ export function Terminal({
       return t;
     };
 
-    const skipIntro =
-      typeof document !== "undefined" &&
-      document.documentElement.dataset.skipIntro === "1";
-    const initialWait =
-      step === 0
-        ? skipIntro
-          ? 300
-          : startDelay
-        : line.delayBefore || 300;
+    const initialWait = step === 0 ? startDelay : line.delayBefore || 300;
     after(initialWait, () => {
       if (cancelled) return;
       if (typedRef.current) typedRef.current.textContent = "";
@@ -101,24 +93,23 @@ export function Terminal({
   return (
     <div
       aria-hidden="true"
-      style={{ animationDelay: "var(--hero-stagger)" }}
-      className="relative overflow-hidden rounded-lg border border-phosphor/10 font-mono
+      className="relative overflow-hidden rounded-card border border-phosphor/10 font-mono
       opacity-0 translate-y-4 animate-rise-in
       shadow-md shadow-phosphor/10"
     >
-      <div className="flex items-center justify-between px-[14px] py-[10px] border-b border-phosphor/15 bg-black/20">
+      <div className="flex items-center justify-between px-[14px] py-[10px] border-b border-phosphor/15 bg-ink/20">
         <div className="flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-accent/80"></span>
           <span className="size-2 rounded-full bg-field-gray/40"></span>
           <span className="size-2 rounded-full bg-phosphor/85"></span>
         </div>
-        <div className="text-xxs tracking-[0.22em] uppercase text-muted/75">
+        <div className="label text-muted/75">
           {title}
         </div>
-        <div className="text-xxs tracking-[0.22em] text-muted/40">v0.4</div>
+        <div className="label text-muted/40">v0.4</div>
       </div>
 
-      <div className="relative min-h-[232px] px-5 pt-4 pb-5 text-xs leading-[1.7]">
+      <div className="relative min-h-[232px] px-5 pt-4 pb-5 text-xs leading-prose">
         <div className="relative z-1">
           <div className="text-muted/65">
             {PROMPT_PREFIX}
@@ -128,7 +119,7 @@ export function Terminal({
 
           <pre
             ref={respRef}
-            className="mt-1.5 whitespace-pre-wrap text-cream/85 font-mono text-xs leading-[1.7] empty:hidden"
+            className="mt-1.5 whitespace-pre-wrap text-cream/85 font-mono text-xs leading-prose empty:hidden"
           />
 
           {phase === "idle" && (

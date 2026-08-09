@@ -1,7 +1,6 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { BACKGROUND_PLANES } from "@/components/portfolio/sections-data";
 import { loadVideoSources } from "@/lib/utils";
 
 export function ScrollIsland() {
@@ -25,30 +24,12 @@ export function ScrollIsland() {
 
     const pin = document.querySelector<HTMLElement>("[data-pin-steps]");
     const pinSteps = pin ? Number(pin.dataset.pinSteps) : 0;
-    const planes: { el: HTMLElement; factor: number }[] = [];
-    for (const [id, factor] of Object.entries(BACKGROUND_PLANES)) {
-      const el = document.getElementById(id);
-      if (el) planes.push({ el, factor });
-    }
     let raf = 0;
     let lastStep = -1;
-    const ATMOSPHERE_FALLOFF_VIEWPORTS = 2.25;
 
     function tick() {
       const r = pin?.getBoundingClientRect();
       raf = 0;
-      const y = scrollY;
-      for (const { el, factor } of planes) {
-        el.style.transform = `translate3d(0,${y * factor}px,0)`;
-      }
-      const depth = Math.min(
-        1,
-        y / (innerHeight * ATMOSPHERE_FALLOFF_VIEWPORTS),
-      );
-      document.documentElement.style.setProperty(
-        "--atm-depth",
-        depth.toFixed(3),
-      );
       if (pin && r) {
         const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
         const i = Math.min(pinSteps - 1, (p * pinSteps) | 0);

@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@import "../components/portfolio/styles/atmosphere.css";
 @import "../components/portfolio/styles/cursor.css";
 
 @import "../components/portfolio/styles/terminal.css";
@@ -9,16 +8,12 @@
 @import "../components/portfolio/styles/work.css";
 @import "../components/portfolio/styles/player.css";
 
-/* Loads last so stage-driven rules win. */
-@import "../components/portfolio/styles/intro.css";
-
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(20% - 2px);
 }
 
 @theme {
-  /* Each --color-* auto-generates bg-*, text-*, border-*, ring-*, etc. */
   --color-ink: #0f0e0c;
   --color-ink-2: #1a1816;
   --color-ink-3: #26221e;
@@ -33,7 +28,56 @@ html {
   --color-field-gray: #a8a18b;
   --color-bg: color-mix(in oklab, var(--color-ink-2) 40%, var(--color-ink));
 
-  --text-xxs: 10px;
+  --text-nano: 10px;
+
+  --text-display: clamp(3rem, 9vw, 7rem);
+  --text-display--line-height: 0.9;
+  --text-display--letter-spacing: -0.03em;
+
+  --text-h1: clamp(2.75rem, 6.5vw, 5rem);
+  --text-h1--line-height: 0.94;
+  --text-h1--letter-spacing: -0.025em;
+
+  --text-h2: clamp(2.25rem, 4.4vw, 3.5rem);
+  --text-h2--line-height: 0.92;
+  --text-h2--letter-spacing: -0.02em;
+
+  --text-h3: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-h3--line-height: 1.04;
+  --text-h3--letter-spacing: -0.015em;
+
+  --text-h4: clamp(1.35rem, 2vw, 1.75rem);
+  --text-h4--line-height: 1.15;
+
+  --text-lead: clamp(1.25rem, 2vw, 1.75rem);
+  --text-lead--line-height: 1.45;
+
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.45;
+
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.35;
+
+  --text-ghost: clamp(40px, 18vw, 360px);
+  --text-ghost--line-height: 0.8;
+
+  --leading-prose: 1.65;
+  --leading-airy: 2;
+
+  --spacing-gutter: 5vw;
+  --spacing-section: 3.25vw;
+  --spacing-section-sm: 2vw;
+  --spacing-section-lg: 6vw;
+  --spacing-block: 2.5rem;
+  --spacing-stack: 1.5rem;
+  --spacing-tight: 0.75rem;
+
+  --radius-plate: 3px;
+  --radius-card: 10px;
+  --radius-panel: 18px;
 
   --max-w: 1600px;
 
@@ -44,13 +88,11 @@ html {
   --animate-rise-in: rise-in 0.9s var(--ease-soft) forwards;
   --animate-blink: blink 1s steps(2) infinite;
   --animate-scan: scan 4.4s linear infinite;
-  --animate-breathe: breathe 22s var(--ease-soft) infinite;
   --animate-expand-pulse: expand-pulse 2.4s var(--ease-soft) infinite;
   --animate-wipe: wipe 620ms var(--ease-soft);
   --animate-bounce: bounce 2.4s 1.4s cubic-bezier(0.5, 1.6, 0.4, 1) infinite;
   --animate-fill: fill 1.2s 0.2s var(--ease-soft) both;
 
-  /* Trough at 0.3; override via --pulse-min. */
   @keyframes pulse {
     0%,
     100% {
@@ -67,8 +109,6 @@ html {
     }
   }
 
-  /* Animates the `translate:` longhand (not `transform:`) so it composes
-     with Tailwind's translate-* utilities, which v4 emits to `translate:`. */
   @keyframes rise-in {
     to {
       opacity: 1;
@@ -107,15 +147,11 @@ html {
 }
 
 @theme inline {
-  /* Inline mode resolves at the use site, so per-request font swap from
-     layout.tsx (next/font on <html>) takes effect. */
   --font-sans: var(--sans);
   --font-serif: var(--serif);
   --font-mono: var(--mono);
 }
 
-/* @property gives these vars typed values so calc() over them is cheap.
-   Written onto the services wrap element by scroll-island.tsx. */
 @property --pin-step {
   syntax: "<integer>";
   inherits: true;
@@ -127,21 +163,15 @@ html {
   initial-value: 0;
 }
 
-@property --atm-depth {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
 @layer base {
   html,
   body {
     background: var(--color-bg);
     color: var(--color-cream);
     font-family: var(--sans);
-    font-weight: 300;
-    line-height: 1.6;
-    font-size: 18px;
+    font-weight: 400;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     text-rendering: optimizeLegibility;
   }
 
@@ -176,8 +206,6 @@ html {
     cursor: pointer;
   }
 
-  /* #services and #now opt out because their sticky children must paint
-     across the full wrap, which `content-visibility: auto` would clip. */
   #hero,
   #endorsement,
   #about,
@@ -195,37 +223,38 @@ html {
 
 @utility page-shell {
   max-width: var(--max-w);
-  margin: 0 auto 2.5rem auto;
-  padding: 3.25vw 5vw;
+  margin: 0 auto var(--spacing-block) auto;
+  padding: var(--spacing-section) var(--spacing-gutter);
   position: relative;
 }
 
+@utility label {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
 @layer components {
-  .h-serif {
+  .face-serif {
     font-family: var(--serif);
     font-weight: 400;
-    line-height: 0.96;
-    letter-spacing: -0.025em;
     font-feature-settings: "liga", "kern";
     text-rendering: optimizeLegibility;
   }
 
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-family: var(--mono);
-    font-size: clamp(14px, 1.5vw, 18px);
-    line-height: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--color-muted);
+  .face-sans {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-feature-settings: "liga", "kern";
   }
-  .eyebrow::before {
-    content: "";
-    width: 1.5rem;
-    height: 1px;
-    background: var(--color-muted);
+
+  .face-mono {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-variant-ligatures: none;
   }
 
   .em-accent em {
@@ -233,14 +262,12 @@ html {
     color: var(--color-accent);
   }
 
-  /* Right margin only — left would collide with the rail labels. */
   .margin-note {
     position: absolute;
-    font-family: var(--serif);
-    font-size: 14px;
+    font-size: var(--text-meta);
     color: var(--color-accent);
     opacity: 0.75;
-    line-height: 1.35;
+    line-height: var(--text-meta--line-height);
     max-width: 160px;
     pointer-events: none;
     right: max(0px, calc(1rem - (100vw - var(--max-w)) / 2));
@@ -258,8 +285,6 @@ html {
     margin: 0 0 8px auto;
   }
 
-  /* Uses `animation` (not transition) and `transform` (not `translate`)
-     so Tailwind utility hovers on children aren't silently overridden. */
   @keyframes reveal-in {
     to {
       opacity: 1;
@@ -274,8 +299,6 @@ html {
     animation: reveal-in 0.9s var(--ease-soft) forwards;
   }
 
-  /* Each child carries inline style="--i: N" — flip is simultaneous;
-     animation-delay cascades them. */
   [data-reveal-stagger] > * {
     opacity: 0;
     transform: translateY(20px);
@@ -285,7 +308,6 @@ html {
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
-  /* Each .word carries inline style="--word-i: N" for cascaded delay. */
   @keyframes word-on {
     from {
       opacity: 0.15;
@@ -304,9 +326,6 @@ html {
     animation-delay: calc(300ms + var(--word-i, 0) * 25ms);
   }
 
-  /* Hero headline: each word rises out of an overflow-hidden mask on mount.
-     Gated on --hero-stagger so it plays as the intro clears (0ms when
-     skipped), matching the subtext/CTA cascade. Each word carries --i. */
   @keyframes hero-rise {
     from {
       transform: translateY(100%);
@@ -319,19 +338,12 @@ html {
     display: inline-block;
     overflow: hidden;
     margin-right: 0.16em;
-    /* Clip room so the accent line's slanted italic glyphs aren't shaved off. */
     padding-right: 0.06em;
   }
   [data-hero-rise] .word > span {
     display: inline-block;
     animation: hero-rise 0.55s var(--ease-soft) both;
-    animation-delay: calc(var(--hero-stagger, 0ms) + var(--i, 0) * 0.07s);
-  }
-
-  /* Hero subtext reuses About's reveal-words wave (see about.tsx), but gated on
-     --hero-stagger so it arrives with the headline once the intro clears. */
-  #hero [data-reveal-words] .word {
-    animation-delay: calc(var(--hero-stagger, 0ms) + var(--word-i, 0) * 25ms);
+    animation-delay: calc(var(--i, 0) * 0.07s);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -345,7 +357,6 @@ html {
   }
 }
 
-/* Override per-instance via --text-highlight-color. */
 @utility text-highlight {
   background-image: linear-gradient(
     transparent 78%,
@@ -362,7 +373,6 @@ html {
   );
 }
 
-/* Color via --marker-color. Toggle via bg-[length:100%_100%] on hover. */
 @utility blog-marker {
   background-image: linear-gradient(
     transparent 65%,
@@ -376,8 +386,6 @@ html {
 }
 
 @layer components {
-  /* Editorial double-rule share cards. Inner ghost rule, dot-grid backdrop,
-     hover lift, accent fill on copy success. No text inside. */
   .share-card {
     background-image: radial-gradient(
       circle at 1px 1px,
@@ -398,7 +406,7 @@ html {
     position: absolute;
     inset: 4px;
     border: 1px solid color-mix(in srgb, var(--color-cream) 5%, transparent);
-    border-radius: 2px;
+    border-radius: var(--radius-plate);
     pointer-events: none;
     transition: border-color 220ms ease;
   }

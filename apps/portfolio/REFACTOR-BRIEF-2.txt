@@ -1,0 +1,376 @@
+================================================================================
+PORTFOLIO REFACTOR — PHASE 2
+Font faces in the type system + every remaining inconsistency
+================================================================================
+
+Phase 1 (REFACTOR-BRIEF.txt) is DONE and visually verified. Do not redo it.
+It shipped: --text-* / --spacing-* / --radius-* tokens, removed eyebrows,
+removed the parallax background, removed the intro. All line numbers below are
+against the CURRENT working tree.
+
+
+--------------------------------------------------------------------------------
+GROUND RULES
+--------------------------------------------------------------------------------
+
+- Repo: /home/tabsir/ap/reactp/personal   App: apps/portfolio
+- WRITE ZERO COMMENTS. No //, no /* */, no JSDoc, no section banners.
+- DO NOT COMMIT and DO NOT `git add`.
+- Use pnpm, never npm.
+- Verify with: cd apps/portfolio && pnpm tc, then pnpm build.
+  There is NO eslint or prettier script in this app. Do not invent one.
+- After each task, run `git status --porcelain -uall`.
+- If a task's premise turns out to be wrong when you open the file, STOP and
+  report it. Do not improvise a different change.
+
+
+================================================================================
+THE CORE PROBLEM THIS PHASE FIXES
+================================================================================
+
+The --text-* tokens own size + line-height + letter-spacing. The .h-serif class
+ALSO sets line-height and letter-spacing. .h-serif lives in @layer components;
+text-h2 is a utility. In Tailwind v4 utilities beat components, so .h-serif's
+line-height: 0.96 and letter-spacing: -0.025em are DEAD whenever a text-* token
+is applied — which is every current usage. Two sources for one decision, one of
+them silently ignored.
+
+The fix is two orthogonal axes with exactly one owner each:
+
+    METRICS  (font-size, line-height, letter-spacing)  -> --text-* tokens only
+    FACE     (font-family, font-weight, font-features) -> face classes only
+
+Nothing else may set either. That is the rule the rest of this brief enforces.
+
+
+================================================================================
+TASK 1 — SPLIT FACE FROM METRICS
+================================================================================
+
+In src/app/globals.css, REPLACE the .h-serif block (currently lines 239-246)
+with three face classes inside the same @layer components. Strip line-height and
+letter-spacing entirely — the tokens own those now.
+
+    .face-serif {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-feature-settings: "liga", "kern";
+      text-rendering: optimizeLegibility;
+    }
+
+    .face-sans {
+      font-family: var(--sans);
+      font-weight: 400;
+      font-feature-settings: "liga", "kern";
+    }
+
+    .face-mono {
+      font-family: var(--mono);
+      font-weight: 400;
+      font-variant-ligatures: none;
+    }
+
+Then rename every `h-serif` usage to `face-serif`. There are 5 sites; find them
+with `grep -rn "h-serif" src`. Do NOT introduce face-sans/face-mono usages
+mechanically — `font-sans` / `font-mono` utilities already exist and are used
+correctly in ~30 files. face-sans and face-mono exist so Task 4's label
+primitive and future components have one place to change weight. Leave existing
+font-mono / font-serif utility usage alone.
+
+RULE FROM HERE ON: if an element has a text-* token, it must NOT also carry
+leading-*, tracking-*, or a raw line-height/letter-spacing. Tasks 3 enforces it.
+
+
+================================================================================
+TASK 2 — FIX THE UNREACHABLE FONT WEIGHTS   (real rendering defect)
+================================================================================
+
+src/app/layout.tsx loads these weights and no others:
+
+    Instrument Sans   400, 700
+    Instrument Serif  400 only          (normal + italic)
+    JetBrains Mono    400, 500
+
+The codebase asks for weights that were never loaded. The browser silently snaps
+to the nearest loaded weight or synthesizes a fake one. Confirmed offenders:
+
+  globals.css:177        font-weight: 300 on html,body
+                         -> 300 is not loaded for Instrument Sans. The entire
+                            site's base weight is a lie; it renders as 400.
+
+  Blog/PageTitle.tsx:17  font-bold + font-serif
+                         -> Instrument Serif ships 400 only. This is faux-bold,
+                            a smeared synthetic weight. Most visible defect here.
+
+  Blog/BlogArchive.tsx:19   font-thin      (100 — not loaded anywhere)
+  Blog/PageTitle.tsx:29     font-light     (300 — not loaded anywhere)
+  Blog/post/PostHeader.tsx:63 font-light   (300 — not loaded anywhere)
+  ui/legal-layout.tsx:25    font-semibold  (600 — not loaded anywhere)
+
+  font-medium (500) is loaded ONLY for JetBrains Mono. Check each of the 4 sites
+  (work/viewport.tsx:52, ui/BlockQuote.tsx:54, Blog/Filters.tsx:5,
+  Blog/post/FeltMeter.tsx:59) — on Filters.tsx it sits beside font-mono and is
+  legitimate; the others are on sans and are not.
+
+  HeartButton/style.css:149  font-weight: 700 on .plus-one — check which family
+  that element resolves to and report.
+
+CHOOSE ONE FIX AND APPLY IT CONSISTENTLY:
+
+  Option A (preferred) — widen what's loaded.
+    Instrument Sans and JetBrains Mono are variable fonts on Google Fonts.
+    Omitting the `weight` option in next/font loads the full variable range.
+    Instrument Serif is NOT variable — it has a single 400 weight, so font-bold
+    on serif must go regardless. VERIFY the variable ranges at fonts.google.com
+    before changing layout.tsx; do not assume.
+
+  Option B — restrict the vocabulary to what's loaded.
+    Allowed: font-normal (400) and font-bold (700) on sans; font-normal and
+    font-medium (500) on mono; font-normal only on serif. Rewrite every
+    offender above to the nearest allowed value.
+
+Either way:
+  - globals.css:177 `font-weight: 300` must become a weight that actually loads.
+  - PageTitle.tsx:17 must stop pairing font-bold with font-serif.
+  - Report which option you chose and every site you changed.
+
+
+================================================================================
+TASK 3 — DELETE THE METRIC CONFLICTS
+================================================================================
+
+3a. tracking-* fighting a token's letter-spacing.
+    Where an element has a text-* token that already sets letter-spacing
+    (display, h1, h2, h3), a tracking-* utility on the same element is a second
+    conflicting source. Remove the tracking utility, keep the token.
+
+      ui/H2.tsx        "face-serif text-h2 tracking-tight"        -> drop tracking-tight
+      ui/H2.tsx        editorial: "... text-h3 tracking-tight"    -> drop tracking-tight
+      Blog/PageTitle.tsx:17  "text-ghost ... tracking-tighter"    -> drop tracking-tighter
+
+    If a site genuinely needs different tracking than its step, that is a signal
+    the step is wrong — report it instead of overriding.
+
+3b. Remaining arbitrary leading-[...] — 11 sites. Resolve each:
+
+      Blog/PageTitle.tsx:17          leading-[0.85]  on text-ghost
+      Blog/post/Toc.tsx:49           leading-[1.45]
+      portfolio/writing.tsx:41       leading-[1.2]   on text-2xl
+      portfolio/services.tsx:57      leading-[1.65]  on text-sm
+      portfolio/terminal.tsx:112     leading-[1.7]   on text-xs
+      portfolio/terminal.tsx:122     leading-[1.7]   on text-xs
+      portfolio/stack.tsx:57         leading-[0.8]   on text-h2
+      portfolio/stack.tsx:69         leading-[2]     on text-sm
+      portfolio/stack.tsx:81         leading-[1.65]  on text-sm
+      portfolio/stack.tsx:96         leading-[2.1]   on text-xs
+      portfolio/stack.tsx:116        leading-[1.6]   on text-sm
+
+    Two legitimate clusters exist — a prose/relaxed one (1.6-1.7) and an airy
+    list one (2-2.1). Add exactly two tokens to @theme and use them:
+
+        --leading-prose: 1.65;
+        --leading-airy: 2;
+
+    Tailwind v4 generates leading-prose and leading-airy from --leading-*.
+    Map: 1.6 / 1.65 / 1.7 -> leading-prose.  2 / 2.1 -> leading-airy.
+    The three that sit on a text-* token (PageTitle 0.85, stack.tsx:57 0.8,
+    writing.tsx:41 1.2) are per-instance display overrides — leave them as
+    arbitrary values and report them, OR fold them into the step if they reveal
+    the step's line-height is wrong.
+
+3c. Remaining arbitrary tracking-[...] — tracking-[0.22em] x2,
+    tracking-[0.24em] x1. These are the uppercase-mono label pattern. Task 4
+    absorbs them; delete them there rather than tokenizing separately.
+
+3d. Deferred from phase 1 — resolve now:
+      text-[8px]   -> report where it is and what it's for; likely -> text-xxs
+      text-[1.6em] -> em-relative on purpose? If yes leave and say so.
+
+
+================================================================================
+TASK 4 — ONE LABEL PRIMITIVE  (the pattern repeats 14x)
+================================================================================
+
+`font-mono` + small size + `uppercase` + `tracking-widest` + a muted colour
+appears 14 times across the app in slightly different combinations
+(text-xxs vs text-xs, text-muted vs text-muted-2, tracking-widest vs
+tracking-wider). This is the de-facto replacement for the eyebrow that phase 1
+deleted, and it has no single definition.
+
+Add ONE utility to globals.css:
+
+    @utility label {
+      font-family: var(--mono);
+      font-weight: 400;
+      font-size: var(--text-micro);
+      line-height: var(--text-micro--line-height);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+Colour stays a separate utility at the call site (text-muted / text-muted-2 /
+text-cream-2) — it varies meaningfully and must not be baked in.
+
+Then convert the sites. Find them with:
+    grep -rnE 'font-mono[^"]*uppercase|uppercase[^"]*font-mono' src
+
+Convert only the ones that are genuinely a small tracked label. Do NOT convert:
+  - ui/button/index.tsx — a button, not a label; leave it
+  - Blog/Filters.tsx:5 — lowercase pill, different pattern
+  - Anything where the size is deliberately larger than micro
+
+Report the count converted and the ones you skipped with a reason.
+The H3 "column" and "widget" variants in ui/H2.tsx are this pattern — convert
+them too.
+
+
+================================================================================
+TASK 5 — TOKEN NAMING AND DUPLICATED SOURCES
+================================================================================
+
+5a. --text-xxs (10px) and --text-micro (11px) are adjacent steps in two
+    different naming schemes. Rename --text-xxs to --text-nano and update all
+    19 call sites, so the small end reads nano < micro < meta < sm.
+    Mechanical rename; verify zero `text-xxs` hits afterwards.
+
+5b. globals.css:177-179 duplicates the body token:
+
+        font-weight: 300;      <- Task 2 fixes the value
+        line-height: 1.6;
+        font-size: 18px;
+
+    --text-body is 1.125rem (= 18px) and --text-body--line-height is 1.6. Two
+    sources for one decision. Point the base at the token:
+
+        font-size: var(--text-body);
+        line-height: var(--text-body--line-height);
+
+5c. .margin-note (globals.css:254-267) hardcodes font-size: 14px and
+    line-height: 1.35 and its own font-family, bypassing the scale entirely.
+    Convert to var(--text-meta) / var(--text-meta--line-height) and the
+    .face-serif family reference. If 14px vs 13px is a visible regression,
+    report it rather than adding a new token for one element.
+
+
+================================================================================
+TASK 6 — RADIUS: PICK ONE SYSTEM
+================================================================================
+
+Phase 1 added --radius-plate/card/panel. They are used exactly once each. The
+Tailwind defaults still dominate: rounded-full 17, rounded-sm 7, rounded-xs 5,
+rounded-md 4, rounded-lg 2, rounded-2xl 1, rounded-none 1.
+
+Decide and apply:
+  - rounded-full is a distinct intent (pills, dots). KEEP it as-is, all 17.
+  - Every other default (xs/sm/md/lg/2xl) maps onto plate (3px) / card (10px) /
+    panel (18px) by nearest value. Convert them.
+  - globals.css:409 `.share-card::before { border-radius: 2px }` -> var(--radius-plate)
+
+If any conversion moves a corner by more than ~4px, report it instead.
+
+
+================================================================================
+TASK 7 — OFF-PALETTE COLOURS
+================================================================================
+
+11 usages sit outside the 13-token palette. Convert each to the nearest token:
+
+    ui/legal-layout.tsx:16   from-white via-zinc-100 to-zinc-400
+    ui/legal-layout.tsx:19   text-zinc-600
+    ui/legal-layout.tsx:25   text-zinc-200
+    ui/legal-layout.tsx:31   text-zinc-400
+    ui/legal-layout.tsx:37   text-zinc-400
+    portfolio/voices-player.tsx:53  bg-black
+    portfolio/terminal.tsx:100      bg-black/20
+    portfolio/endorsement.tsx:45    bg-green-500  text-black
+
+Mapping: zinc-100/200 -> cream · zinc-400 -> cream-2 or muted · zinc-600 ->
+muted-2 · white -> cream · black -> ink.
+
+bg-green-500 at endorsement.tsx:45 is a live/verified status dot. --color-phosphor
+(#b8d89c) is the palette's green and is already used for exactly this kind of
+signal in terminal.tsx. Use it. If the contrast fails against its background,
+report it — do not reintroduce green-500.
+
+The legal pages use a light-on-gradient treatment that may have been designed
+against a different background. Screenshot /privacy, /terms and /refund-policy
+before and after.
+
+
+================================================================================
+TASK 8 — REMOVE THE COMMENTS FROM globals.css
+================================================================================
+
+globals.css has 14 comment blocks. The project rule is zero. The file is already
+modified in this branch, so it is in scope.
+
+Delete all of them. Three carry information that must not be lost — move these
+to /home/tabsir/ap/reactp/personal/CLAUDE.md under "## Portfolio", then delete
+the comments:
+
+  1. The rise-in keyframe animates the `translate:` longhand rather than
+     `transform:` so it composes with Tailwind's translate-* utilities, which
+     v4 emits to `translate:`.
+  2. #services and #now are excluded from the content-visibility list because
+     their sticky children must paint across the full wrap, which
+     `content-visibility: auto` would clip.
+  3. @theme inline is required for --font-sans/serif/mono so next/font's
+     per-request values resolve at the use site.
+
+The rest (restating what a line does, labelling a section) just go.
+Do the same sweep on any other .css file you touch in this phase.
+
+
+================================================================================
+TASK 9 — SPACING TOKENS: DECIDE, DON'T BLINDLY ADOPT
+================================================================================
+
+Phase 1 added --spacing-gutter/section/section-sm/section-lg/block/stack/tight.
+Current adoption:
+
+    p-gutter, px-gutter, py-section, gap-block, gap-stack, gap-tight  -> 0 uses
+
+They are referenced only inside the page-shell utility. Meanwhile the app uses
+14 distinct raw gap-* values.
+
+DO NOT mass-convert gap-* to gap-stack/gap-tight. That is a design decision
+about vertical rhythm, and it belongs to the "long-page monotony" item in
+TASK.md, not to this cleanup.
+
+What to do here instead:
+  - Confirm --spacing-section-sm and --spacing-section-lg are unused. If so,
+    leave them defined — they are staged for the monotony pass — and note in
+    TASK.md that they exist and are unused.
+  - Do nothing else with spacing. Report the 14 distinct gap values as input to
+    that future pass.
+
+
+================================================================================
+VERIFICATION — REQUIRED BEFORE REPORTING DONE
+================================================================================
+
+1. cd apps/portfolio && pnpm tc     -> clean
+2. pnpm build                       -> clean (hits the live admin API; a failure
+                                       there is real, do not work around it)
+3. grep -rn "h-serif\|text-xxs" src              -> zero hits
+4. grep -rnE '(text|leading|tracking)-\[' src    -> only the sites you explicitly
+                                                    reported and justified
+5. grep -c '/\*' src/app/globals.css             -> 0
+6. grep -rnE '\b(text|bg|border|from|via|to)-(zinc|gray|slate|neutral|stone|green|white|black)\b' src
+                                                 -> zero hits
+7. grep -rnE '\bfont-(thin|extralight|light|semibold|extrabold|black)\b' src
+                                                 -> zero hits
+8. git status --porcelain -uall     -> everything accounted for, nothing stray
+9. VISUAL CHECK. `CLOAKB_PORT=9412 cloakb`, load http://localhost:3001.
+   Screenshot at 1440px and 390px: hero, work, services, about, stack, writing,
+   plus /blog, /blog/<any post>, and /privacy.
+   Look specifically for: headline weight shifts (Task 2 changes real rendering),
+   label sizing after Task 4, legal-page contrast after Task 7.
+   KILL THE BROWSER PROCESS IN THE SAME TURN YOU FINISH WITH IT.
+
+REPORT AT THE END:
+  - Which weight option (A or B) you chose in Task 2 and every site changed.
+  - Every leading/tracking value you kept as arbitrary, with the reason.
+  - Label conversions: count done, list skipped with reasons.
+  - Any radius that moved more than ~4px.
+  - The 14 distinct gap-* values, as input to the future monotony pass.

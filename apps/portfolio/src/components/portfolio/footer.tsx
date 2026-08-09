@@ -35,7 +35,7 @@ export async function Footer() {
     >
       <H2
         data-reveal
-        className="em-accent text-[clamp(3.25rem,7.5vw,6.5rem)] leading-[0.9]"
+        className="em-accent text-display"
       >
         <span className="[-webkit-text-stroke:1px_var(--color-cream)] text-transparent">
           Got something
@@ -87,7 +87,7 @@ export async function Footer() {
         </Column>
       </div>
       <div className="py-8 border-t border-line flex justify-between items-center">
-        <span className="font-mono text-xxs tracking-widest text-muted-2">
+        <span className="font-mono text-nano tracking-widest text-muted-2">
           © 2026 · Tabsir CG · v2.6 · No cookies, no third-parties
         </span>
         <NavLink href="#hero">↑ back to top</NavLink>

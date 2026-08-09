@@ -10,7 +10,7 @@ export function Voices({ testimonial }: { testimonial?: Testimonial }) {
 
   return (
     <section id="voices" className="page-shell flex flex-col gap-12">
-      <span className="margin-note">
+      <span className="margin-note face-serif">
         unscripted,
         <br />
         unedited.

@@ -54,7 +54,7 @@ export function Stack({ groups }: { groups: SkillGroup[] }) {
           >
             <span
               aria-hidden
-              className="h-serif -mb-1 select-none text-[clamp(2.5rem,3.6vw,3.5rem)] leading-[0.8] text-cream/15 tabular-nums transition-colors duration-500 group-hover:text-accent/40 lg:mb-0"
+              className="face-serif -mb-1 select-none text-h2 leading-[0.8] text-cream/15 tabular-nums transition-colors duration-500 group-hover:text-accent/40 lg:mb-0"
             >
               {String(i + 1).padStart(2, "0")}
             </span>
@@ -66,7 +66,7 @@ export function Stack({ groups }: { groups: SkillGroup[] }) {
               <RichText text={cat.title} />
             </H3>
 
-            <ul className="font-mono text-[15px] leading-[2] text-cream-2 max-lg:text-[13px] lg:col-span-2 lg:col-start-2 lg:row-start-2">
+            <ul className="font-mono text-sm leading-airy text-cream-2 max-lg:text-meta lg:col-span-2 lg:col-start-2 lg:row-start-2">
               {cat.skills.map(({ name }, j) => (
                 <Fragment key={name + j}>
                   <li className="inline whitespace-nowrap transition-colors duration-300 after:ml-2.5 after:text-muted-2 after:content-['·'] last:after:content-none hover:text-accent">
@@ -78,7 +78,7 @@ export function Stack({ groups }: { groups: SkillGroup[] }) {
             </ul>
 
             {GROUP_NOTES[cat.title] && (
-              <p className="max-w-[46ch] text-[clamp(14.5px,1.05vw,16.5px)] leading-[1.65] text-muted lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:justify-self-end">
+              <p className="max-w-[46ch] text-sm leading-prose text-muted lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:justify-self-end">
                 {GROUP_NOTES[cat.title]}
               </p>
             )}
@@ -93,7 +93,7 @@ export function Stack({ groups }: { groups: SkillGroup[] }) {
           <span className="h-px w-24 bg-linear-to-l from-transparent to-muted-2/45" />
         </span>
 
-        <p className="max-w-[104ch] text-center font-mono text-xs leading-[2.1] tracking-wide text-muted-2 max-lg:text-xxs">
+        <p className="max-w-[104ch] text-center font-mono text-xs leading-airy tracking-wide text-muted-2 max-lg:text-nano">
           <span className="mr-2.5 tracking-widest text-muted uppercase">
             Also on hand
           </span>
@@ -113,7 +113,7 @@ export function Stack({ groups }: { groups: SkillGroup[] }) {
           ))}
         </p>
 
-        <p className="max-w-[60ch] text-center font-serif text-[15px] leading-[1.6] text-balance text-muted-2 italic max-lg:text-sm">
+        <p className="max-w-[60ch] text-center font-serif text-sm leading-prose text-balance text-muted-2 italic max-lg:text-sm">
           This page is set in Instrument Serif and JetBrains Mono, built with
           Next.js, and deployed on Vercel.
         </p>

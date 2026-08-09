@@ -27,7 +27,7 @@ export function Work({ projects }: { projects: Project[] }) {
     >
       <WorkStateIsland />
 
-      <span className="margin-note">
+      <span className="margin-note face-serif">
         {projects.length} builds,
         <br />
         all of them live.
@@ -74,7 +74,7 @@ export function Work({ projects }: { projects: Project[] }) {
             <H3 className="row-title" variant="serif">
               <RichText text={p.title} />
             </H3>
-            <span className="row-meta inline-flex items-center gap-2 font-mono text-xxs tracking-widest uppercase text-muted-2 whitespace-nowrap">
+            <span className="row-meta inline-flex items-center gap-2 label text-muted-2 whitespace-nowrap">
               <span>
                 <RichText text={p.type} />
               </span>

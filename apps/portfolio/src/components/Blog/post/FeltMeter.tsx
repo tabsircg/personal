@@ -56,11 +56,11 @@ export default function FeltMeter({ slug }: { slug: string }) {
       <div className="flex flex-col gap-1" aria-live="polite">
         <span className="font-serif italic text-sm leading-none text-cream-2">
           felt by{" "}
-          <span className="not-italic font-medium tabular-nums text-accent">
+          <span className="not-italic font-normal tabular-nums text-accent">
             {loading ? "—" : score}
           </span>
         </span>
-        <span className="font-mono text-xxs uppercase tracking-widest text-muted-2">
+        <span className="label text-muted-2">
           [<span className="tabular-nums">{loading ? "—" : mine}</span>/{MAX}]
         </span>
       </div>

@@ -8,7 +8,7 @@ export default function FeaturedCard({ post }: { post: PostMeta }) {
   return (
     <article
       data-reveal
-      className="relative bg-ink-2 border border-line rounded-[18px] overflow-hidden grid grid-cols-2 max-xl:grid-cols-1 w-full mb-20 transition-transform hover:-translate-y-1.5"
+      className="relative bg-ink-2 border border-line rounded-panel overflow-hidden grid grid-cols-2 max-xl:grid-cols-1 w-full mb-20 transition-transform hover:-translate-y-1.5"
     >
       <div
         className="relative text-cream p-8 min-h-[380px] flex flex-col justify-between overflow-hidden before:pointer-events-none"

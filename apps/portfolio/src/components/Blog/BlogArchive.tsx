@@ -16,7 +16,7 @@ export default function BlogArchive({
       <Filters tags={tags} active={active} count={posts.length} />
       {posts.length === 0 ? (
         <div className="py-20 text-center text-muted grid gap-4 place-items-center">
-          <div className="text-[96px] leading-none text-cream/8 font-thin">
+          <div className="text-display leading-none text-cream/8 font-normal">
             ∅
           </div>
           <div>

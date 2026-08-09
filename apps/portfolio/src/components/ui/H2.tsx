@@ -7,7 +7,7 @@ export const H2 = ({ className, ...props }: HeadingBase) => (
   <h2
     {...props}
     className={cn(
-      "h-serif text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[0.92] tracking-tight",
+      "face-serif text-h2",
       "em-accent",
       className,
     )}
@@ -17,11 +17,10 @@ export const H2 = ({ className, ...props }: HeadingBase) => (
 type H3Variant = "column" | "widget" | "serif" | "editorial";
 
 const H3_CLASSES: Record<H3Variant, string> = {
-  column: "font-mono text-xs tracking-widest uppercase text-muted mb-2",
+  column: "label text-muted mb-2",
   widget: "font-mono text-xs text-muted tracking-wider m-0",
-  serif: "h-serif text-3xl max-lg:text-2xl leading-[1.1]",
-  editorial:
-    "m-0 font-serif italic text-[clamp(28px,3.5vw,46px)] leading-[1.04] tracking-tight",
+  serif: "face-serif text-h3",
+  editorial: "m-0 font-serif italic text-h3",
 };
 
 export const H3 = ({

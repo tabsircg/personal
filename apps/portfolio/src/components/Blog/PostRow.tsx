@@ -52,7 +52,7 @@ export default function PostRow({
           ))}
         </div>
         <div className="ml-auto flex items-center gap-2.5 text-xs text-muted font-mono">
-          <span className="inline-block w-[60px] h-[3px] rounded-xs bg-cream/8 overflow-hidden">
+          <span className="inline-block w-[60px] h-[3px] rounded-plate bg-cream/8 overflow-hidden">
             <span
               className="block h-full bg-cream origin-left"
               style={{ width: `${Math.min(100, post.readTime * 4)}%` }}

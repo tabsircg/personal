@@ -2,7 +2,7 @@ import { H3 } from "@/components/ui/H2";
 import { CopyShareLink } from "./Copy";
 
 export const CARD =
-  "share-card group/sc relative inline-flex size-16 items-center justify-center rounded-sm border border-line bg-ink-2 text-cream-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "share-card group/sc relative inline-flex size-16 items-center justify-center rounded-plate border border-line bg-ink-2 text-cream-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export default function Share({ url, title }: { url: string; title: string }) {
   const intent = encodeURIComponent(`${title} — ${url}`);

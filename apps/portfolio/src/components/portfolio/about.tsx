@@ -12,15 +12,13 @@ export function About({ stats, text }: { stats: HeroStat[]; text: string }) {
       className="page-shell grid grid-cols-[1fr_1.6fr] gap-10 items-start max-md:grid-cols-1"
     >
       <div data-reveal className="grid grid-cols-2 gap-x-10 gap-y-7 pt-10">
-        <div className="eyebrow col-span-2 border-b border-line pb-10">
-          A short note
-        </div>
+        <div className="col-span-2 border-b border-line pb-10" aria-hidden />
         {stats.map((s, i) => (
           <div key={s.label + i} className="flex flex-col gap-1.5">
             <span className="font-serif text-4xl max-lg:text-3xl leading-none">
               <RichText text={s.value} />
             </span>
-            <span className="font-mono text-xxs uppercase tracking-widest text-muted">
+            <span className="label text-muted">
               <RichText text={s.label} />
             </span>
           </div>
@@ -29,7 +27,7 @@ export function About({ stats, text }: { stats: HeroStat[]; text: string }) {
 
       <div
         data-reveal-words
-        className="text-[clamp(21px,2vw,32px)] leading-[1.45] max-w-[42ch]"
+        className="text-lead max-w-[42ch]"
       >
         {lines.map((line, li) =>
           line.trim() === "" ? (
