@@ -4,17 +4,6 @@ import { H2, H3 } from "../ui/H2";
 import { RichText } from "../ui/rich-text";
 import { cn } from "@/lib/utils";
 
-const GROUP_NOTES: Record<string, string> = {
-  Frontend:
-    "Components that survive contact with real data — App Router, server components, and CSS I can still read six months later.",
-  Backend:
-    "REST that stays boring. Auth I have written enough times to distrust, and schemas that reject bad input long before it reaches a database.",
-  "Data & Infra":
-    "Postgres when the shape is known, Mongo when it isn't. Redis for what shouldn't be recomputed twice, Docker so it runs the same on your machine.",
-  "Integrations & AI":
-    "Stripe billing, the Facebook Graph API, LLM calls that fail gracefully. Most of the work is the seam between two systems never built to meet.",
-};
-
 const ALSO_ON_HAND = [
   "Tiptap",
   "ProseMirror",
@@ -45,43 +34,53 @@ export function Stack({ groups }: { groups: SkillGroup[] }) {
         </span>
       </header>
 
-      <div data-reveal-stagger className="border-t border-line">
+      <div
+        data-reveal-stagger
+        className="grid grid-cols-2 gap-x-10 border-t border-line"
+      >
         {groups.map((cat, i) => (
           <article
             key={cat.title + i}
             style={{ "--i": i } as React.CSSProperties}
-            className="group grid gap-x-10 gap-y-5 border-b border-line py-8 transition-colors duration-500 hover:bg-accent/2 lg:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,0.92fr)] lg:items-baseline lg:py-10"
+            className="stack-group group relative flex flex-col gap-5 border-b border-line py-8 lg:py-10"
           >
-            <span
-              aria-hidden
-              className="face-serif -mb-1 select-none text-h2 leading-[0.8] text-cream/15 tabular-nums transition-colors duration-500 group-hover:text-accent/40 lg:mb-0"
-            >
-              {String(i + 1).padStart(2, "0")}
-            </span>
+            <div className="flex items-baseline gap-4">
+              <span
+                aria-hidden
+                className="stack-no face-serif select-none text-h2 leading-[0.8] tabular-nums"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
 
-            <H3
-              variant="serif"
-              className="transition-colors duration-500 group-hover:text-accent"
-            >
-              <RichText text={cat.title} />
-            </H3>
+              <H3
+                variant="serif"
+                className="transition-colors duration-500 group-hover:text-accent"
+              >
+                <RichText text={cat.title} />
+              </H3>
+            </div>
 
-            <ul className="font-mono text-sm leading-airy text-cream-2 max-lg:text-meta lg:col-span-2 lg:col-start-2 lg:row-start-2">
-              {cat.skills.map(({ name }, j) => (
-                <Fragment key={name + j}>
-                  <li className="inline whitespace-nowrap transition-colors duration-300 after:ml-2.5 after:text-muted-2 after:content-['·'] last:after:content-none hover:text-accent">
-                    <RichText text={name} />
-                  </li>
-                  {j < cat.skills.length - 1 ? " " : null}
-                </Fragment>
+            <ul className="flex flex-wrap gap-2.5">
+              {cat.skills.map(({ name, icon }, j) => (
+                <li
+                  key={name + j}
+                  className="inline-flex items-center gap-2 rounded-plate border border-line px-3 py-1.5 font-mono text-micro whitespace-nowrap text-cream-2 transition-colors duration-300 hover:border-accent/45 hover:text-accent"
+                >
+                  {icon && (
+                    <img
+                      src={icon}
+                      alt=""
+                      width={16}
+                      height={16}
+                      loading="lazy"
+                      decoding="async"
+                      className="size-4 shrink-0 object-contain"
+                    />
+                  )}
+                  <RichText text={name} />
+                </li>
               ))}
             </ul>
-
-            {GROUP_NOTES[cat.title] && (
-              <p className="max-w-[46ch] text-sm leading-prose text-muted lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:justify-self-end">
-                {GROUP_NOTES[cat.title]}
-              </p>
-            )}
           </article>
         ))}
       </div>
@@ -111,11 +110,6 @@ export function Stack({ groups }: { groups: SkillGroup[] }) {
               {i < ALSO_ON_HAND.length - 1 ? " " : null}
             </Fragment>
           ))}
-        </p>
-
-        <p className="max-w-[60ch] text-center font-serif text-sm leading-prose text-balance text-muted-2 italic max-lg:text-sm">
-          This page is set in Instrument Serif and JetBrains Mono, built with
-          Next.js, and deployed on Vercel.
         </p>
       </div>
     </section>
