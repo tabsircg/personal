@@ -1,0 +1,25 @@
+@layer components {
+  .hero-rail {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--spacing-stack);
+    flex-wrap: wrap;
+  }
+
+  .hero-lede {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-block) var(--spacing-group);
+  }
+}
+
+@layer utilities {
+  .hero-title {
+    font-size: clamp(2.5rem, min(11vw, 17vh), 11rem);
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+  }
+}

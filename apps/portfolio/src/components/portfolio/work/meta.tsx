@@ -73,7 +73,7 @@ export function WorkMeta({
             </ul>
 
             {project.metrics.length > 0 && (
-              <ul className="work-metrics border-t border-line pt-6 max-lg:pt-5">
+              <ul className="metric-band border-t border-line pt-6 max-lg:pt-5">
                 {project.metrics.map((m, j) => {
                   const [, prefix, figure, suffix] =
                     m.value.match(FIGURE) ?? [];

@@ -130,34 +130,34 @@
     transition: width 500ms var(--ease-soft);
   }
 
-  .work-metrics {
+  .metric-band {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     row-gap: var(--spacing-stack);
   }
 
-  .work-metrics > * {
+  .metric-band > * {
     padding-inline: var(--spacing-block);
     border-left: 1px solid var(--color-line);
   }
 
-  .work-metrics > *:nth-child(3n + 1) {
+  .metric-band > *:nth-child(3n + 1) {
     padding-inline-start: 0;
     border-left: 0;
   }
 
   @media (width < 64rem) {
-    .work-metrics {
+    .metric-band {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .work-metrics > * {
+    .metric-band > * {
       padding-inline: var(--spacing-stack);
       border-left: 1px solid var(--color-line);
       padding-inline-start: var(--spacing-stack);
     }
 
-    .work-metrics > *:nth-child(2n + 1) {
+    .metric-band > *:nth-child(2n + 1) {
       padding-inline-start: 0;
       border-left: 0;
     }
