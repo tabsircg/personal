@@ -69,11 +69,12 @@ export function Work({ projects }: { projects: Project[] }) {
               <span>
                 <RichText text={p.type} />
               </span>
-              <span className="text-line">·</span>
+              <span aria-hidden="true" className="text-line">
+                ·
+              </span>
               <span>
                 <RichText text={p.year} />
               </span>
-              <span className="text-line">·</span>
             </span>
             <span className="row-rule absolute -bottom-px left-0 h-px bg-accent"></span>
           </li>

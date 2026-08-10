@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 import { RichText } from "@/components/ui/rich-text";
 import { LINK_BG, LINK_ICONS } from "./glyphs";
 
+const FIGURE = /^([^\d]*)([\d][\d.,]*)(.*)$/;
+
 export function WorkMeta({
   projects,
   className,
@@ -22,10 +24,15 @@ export function WorkMeta({
         >
           <div>
             <p className="text-lg max-lg:text-base text-cream-2 opacity-85 text-pretty pr-3 border-l border-accent pl-6 max-lg:pl-0 max-lg:pr-0 max-lg:border-none">
+              <span className="mb-3 flex items-baseline gap-1.5 font-mono text-xl tracking-[0.06em] text-cream max-lg:text-lg">
+                <span aria-hidden="true">&lt;</span>
+                <RichText text={project.role} />
+                <span aria-hidden="true">&gt;</span>
+              </span>
               <RichText text={project.dek} />
             </p>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {project.links.map((l, j) => {
                 const className = cn(
                   "group/link inline-flex mt-6 items-center gap-2 px-4 py-2 max-lg:py-1.5 max-lg:px-2.5 max-lg:text-nano border border-line rounded-plate font-mono text-xs tracking-widest uppercase text-cream-2 bg-transparent transition-all duration-250 ease-out hover:border-accent hover:text-accent hover:-translate-y-px",
@@ -53,44 +60,57 @@ export function WorkMeta({
             </div>
           </div>
 
-          <dl className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-x-10 gap-y-7 [&_dt]:label [&_dt]:text-muted-2 [&_dt]:mb-2.5 [&_dd]:font-mono [&_dd]:text-sm/relaxed [&_dd]:text-muted [&_dd]:tracking-wide max-lg:gap-x-5 max-lg:gap-y-3 max-lg:[&_dd]:text-xs">
-            <div className="pt-3.5">
-              <dt>Role</dt>
-              <dd>
-                <RichText text={project.role} />
-              </dd>
-            </div>
-            <div className="pt-3.5">
-              <dt>Stack</dt>
-              <dd className="flex flex-wrap gap-2">
-                {project.skills.map((skill, j) => (
-                  <span
-                    key={j}
-                    className="rounded-plate border border-line px-2.5 py-1 text-xs max-lg:text-nano leading-none text-muted transition-colors hover:text-accent/70 hover:border-accent/50"
-                  >
-                    <RichText text={skill} />
-                  </span>
-                ))}
-              </dd>
-            </div>
+          <div className="flex flex-col gap-7 pt-3.5 max-lg:gap-5">
+            <ul className="flex flex-wrap gap-2 font-mono">
+              {project.skills.map((skill, j) => (
+                <li
+                  key={j}
+                  className="rounded-plate border border-line px-2.5 py-1 text-xs max-lg:text-nano leading-none text-muted transition-colors hover:text-accent/70 hover:border-accent/50"
+                >
+                  <RichText text={skill} />
+                </li>
+              ))}
+            </ul>
+
             {project.metrics.length > 0 && (
-              <div className="border-t border-line pt-6 col-span-full">
-                <dt>Metrics</dt>
-                <dd className="flex flex-wrap gap-8 mt-4">
-                  {project.metrics.map((m, j) => (
-                    <span className="flex flex-col gap-2 min-w-[140px]" key={j}>
-                      <span className="font-serif text-3xl max-lg:text-2xl leading-none text-cream-2 opacity-80 tracking-tight">
-                        <RichText text={m.value} />
+              <ul className="flex flex-wrap border-t border-line pt-6 max-lg:pt-5">
+                {project.metrics.map((m, j) => {
+                  const [, prefix, figure, suffix] =
+                    m.value.match(FIGURE) ?? [];
+
+                  return (
+                    <li
+                      key={j}
+                      className="flex flex-col gap-2 border-l border-line px-7 first:border-l-0 first:pl-0 max-lg:px-5"
+                    >
+                      <span className="font-serif text-h3 leading-none tracking-tight text-cream tabular-nums">
+                        {figure ? (
+                          <>
+                            {prefix && (
+                              <span className="text-[0.55em] text-muted">
+                                {prefix}
+                              </span>
+                            )}
+                            {figure}
+                            {suffix && (
+                              <span className="text-[0.55em] text-muted">
+                                {suffix}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <RichText text={m.value} />
+                        )}
                       </span>
                       <span className="label text-muted-2">
                         <RichText text={m.label} />
                       </span>
-                    </span>
-                  ))}
-                </dd>
-              </div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
-          </dl>
+          </div>
         </div>
       ))}
     </div>
