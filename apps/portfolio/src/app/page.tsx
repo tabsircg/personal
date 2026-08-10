@@ -22,10 +22,6 @@ export default async function Home() {
 
   const activeProjects = pageData.projects.filter((p) => p.isActive);
   const activeSkills = pageData.skills.filter((g) => g.isActive);
-  const activeStats = pageData.heroStats
-    .slice()
-    .sort((a, b) => a.order - b.order);
-
   const endorsement = pageData.testimonials.find(
     (t) => t.isActive && t.displaySlot === "endorsement",
   );
@@ -96,7 +92,7 @@ export default async function Home() {
       <Work projects={activeProjects} />
       <Voices testimonial={voices} />
       <Services />
-      <About stats={activeStats} text={pageData.aboutText} />
+      <About text={pageData.aboutText} photo={pageData.profilePicture} />
       <Stack groups={activeSkills} />
       <Writing posts={recent.items} />
     </>

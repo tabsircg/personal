@@ -1,63 +1,71 @@
-import type { HeroStat } from "@tabsircg/schemas/portfolio";
-import { RichText, splitAccent } from "@/components/ui/rich-text";
+import { splitAccent } from "@/components/ui/rich-text";
 
-export function About({ stats, text }: { stats: HeroStat[]; text: string }) {
-  if (!text && stats.length === 0) return null;
-  const lines = text.split("\n");
-  let w = 0; // continuous word index so the staggered reveal flows across lines
+export function About({ text, photo }: { text: string; photo: string }) {
+  if (!text) return null;
+
+  const paragraphs = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (paragraphs.length === 0) return null;
+
+  const [lead, ...body] = paragraphs;
+  let w = 0;
 
   return (
-    <section
-      id="about"
-      className="page-shell grid grid-cols-[1fr_1.6fr] gap-10 items-start max-md:grid-cols-1"
-    >
-      <div data-reveal className="grid grid-cols-2 gap-x-10 gap-y-7 pt-10">
-        <div className="col-span-2 border-b border-line pb-10" aria-hidden />
-        {stats.map((s, i) => (
-          <div key={s.label + i} className="flex flex-col gap-1.5">
-            <span className="font-serif text-4xl max-lg:text-3xl leading-none">
-              <RichText text={s.value} />
-            </span>
-            <span className="label text-muted">
-              <RichText text={s.label} />
-            </span>
+    <section id="about" className="page-shell">
+      <div className="about-panel">
+        {photo && (
+          <div data-reveal className="about-portrait">
+            <img src={photo} alt="" loading="lazy" decoding="async" />
           </div>
-        ))}
-      </div>
-
-      <div
-        data-reveal-words
-        className="text-lead max-w-[42ch]"
-      >
-        {lines.map((line, li) =>
-          line.trim() === "" ? (
-            <span key={li} className="block h-[0.5em]" aria-hidden />
-          ) : (
-            <span key={li} className="block">
-              {splitAccent(line).flatMap((seg) =>
-                seg.text
-                  .split(" ")
-                  .filter(Boolean)
-                  .map((word) => {
-                    const i = w++;
-                    return (
-                      <span
-                        key={i}
-                        className="word"
-                        style={{ "--word-i": i } as React.CSSProperties}
-                      >
-                        {seg.accent ? (
-                          <em className="text-accent italic">{word}</em>
-                        ) : (
-                          word
-                        )}
-                      </span>
-                    );
-                  }),
-              )}
-            </span>
-          ),
         )}
+
+        <p
+          data-reveal-words
+          className="face-serif mb-8 text-h3 leading-tight text-pretty"
+        >
+          {splitAccent(lead).flatMap((seg) =>
+            seg.text
+              .split(" ")
+              .filter(Boolean)
+              .map((word) => {
+                const i = w++;
+                return (
+                  <span
+                    key={i}
+                    className="word"
+                    style={{ "--word-i": i } as React.CSSProperties}
+                  >
+                    {seg.accent ? (
+                      <em className="text-accent italic">{word}</em>
+                    ) : (
+                      word
+                    )}
+                  </span>
+                );
+              }),
+          )}
+        </p>
+
+        {body.map((paragraph, i) => (
+          <p
+            key={i}
+            data-reveal
+            className="about-body mb-[1.1em] text-body leading-prose text-cream-2 last:mb-0"
+          >
+            {splitAccent(paragraph).map((seg, j) =>
+              seg.accent ? (
+                <em key={j} className="text-accent italic">
+                  {seg.text}
+                </em>
+              ) : (
+                seg.text
+              ),
+            )}
+          </p>
+        ))}
       </div>
     </section>
   );
