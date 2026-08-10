@@ -45,7 +45,7 @@ html {
   --text-h2--line-height: 0.92;
   --text-h2--letter-spacing: -0.02em;
 
-  --text-h3: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-h3: clamp(1.75rem, 3.2vw, 2.6rem);
   --text-h3--line-height: 1.04;
   --text-h3--letter-spacing: -0.015em;
 
@@ -86,7 +86,7 @@ html {
   --radius-card: 10px;
   --radius-panel: 18px;
 
-  --max-w: 1600px;
+  --max-w: 1700px;
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 

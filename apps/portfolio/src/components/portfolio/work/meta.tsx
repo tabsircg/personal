@@ -23,8 +23,8 @@ export function WorkMeta({
           className="work-meta grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-10 max-lg:gap-5 items-start"
         >
           <div>
-            <p className="text-lg max-lg:text-base text-cream-2 opacity-85 text-pretty pr-3 border-l border-accent pl-6 max-lg:pl-0 max-lg:pr-0 max-lg:border-none">
-              <span className="mb-3 flex items-baseline gap-1.5 font-mono text-xl tracking-[0.06em] text-cream max-lg:text-lg">
+            <p className="text-body text-cream-2 opacity-85 text-pretty pr-3 border-l border-accent pl-6 max-lg:pl-0 max-lg:pr-0 max-lg:border-none">
+              <span className="mb-3 flex items-baseline gap-1.5 font-mono text-body tracking-[0.06em] text-cream">
                 <span aria-hidden="true">&lt;</span>
                 <RichText text={project.role} />
                 <span aria-hidden="true">&gt;</span>
@@ -73,16 +73,13 @@ export function WorkMeta({
             </ul>
 
             {project.metrics.length > 0 && (
-              <ul className="flex flex-wrap border-t border-line pt-6 max-lg:pt-5">
+              <ul className="work-metrics border-t border-line pt-6 max-lg:pt-5">
                 {project.metrics.map((m, j) => {
                   const [, prefix, figure, suffix] =
                     m.value.match(FIGURE) ?? [];
 
                   return (
-                    <li
-                      key={j}
-                      className="flex flex-col gap-2 border-l border-line px-7 first:border-l-0 first:pl-0 max-lg:px-5"
-                    >
+                    <li key={j} className="flex flex-col gap-2">
                       <span className="font-serif text-h3 leading-none tracking-tight text-cream tabular-nums">
                         {figure ? (
                           <>

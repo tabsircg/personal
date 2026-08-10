@@ -130,6 +130,39 @@
     transition: width 500ms var(--ease-soft);
   }
 
+  .work-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: var(--spacing-stack);
+  }
+
+  .work-metrics > * {
+    padding-inline: var(--spacing-block);
+    border-left: 1px solid var(--color-line);
+  }
+
+  .work-metrics > *:nth-child(3n + 1) {
+    padding-inline-start: 0;
+    border-left: 0;
+  }
+
+  @media (width < 64rem) {
+    .work-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .work-metrics > * {
+      padding-inline: var(--spacing-stack);
+      border-left: 1px solid var(--color-line);
+      padding-inline-start: var(--spacing-stack);
+    }
+
+    .work-metrics > *:nth-child(2n + 1) {
+      padding-inline-start: 0;
+      border-left: 0;
+    }
+  }
+
   /* font-style can't be calc'd, and synthesized oblique looks wrong. */
   [data-work-active="0"] .work-row[data-work-row-idx="0"] .row-title,
   [data-work-active="1"] .work-row[data-work-row-idx="1"] .row-title,

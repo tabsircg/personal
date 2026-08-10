@@ -27,7 +27,7 @@ export function BlockQuote({
       cite={sourceUrl}
       className={`relative pl-[clamp(24px,3vw,48px)] border-l border-line ${className}`}
     >
-      <p className="font-serif italic text-cream text-h3">
+      <p className="font-serif italic text-cream text-h3 leading-tight text-pretty">
         <span
           className="absolute text-accent leading-none pointer-events-none left-[clamp(24px,3vw,48px)] ml-[-0.55em] mt-[-0.15em] text-[1.6em] opacity-50"
           aria-hidden="true"

@@ -65,7 +65,7 @@ export function Work({ projects }: { projects: Project[] }) {
             <H3 className="row-title text-h4" variant="serif">
               <RichText text={p.title} />
             </H3>
-            <span className="row-meta inline-flex items-center gap-2 label text-muted-2 whitespace-nowrap">
+            <span className="row-meta inline-flex items-center justify-self-end gap-2 label text-muted-2 whitespace-nowrap">
               <span>
                 <RichText text={p.type} />
               </span>
