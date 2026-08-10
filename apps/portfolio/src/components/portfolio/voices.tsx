@@ -10,12 +10,6 @@ export function Voices({ testimonial }: { testimonial?: Testimonial }) {
 
   return (
     <section id="voices" className="page-shell flex flex-col gap-12">
-      <span className="margin-note face-serif">
-        unscripted,
-        <br />
-        unedited.
-      </span>
-
       <header className="flex justify-between em-accent">
         <H2>
           <em>In their</em> own words.
@@ -29,7 +23,7 @@ export function Voices({ testimonial }: { testimonial?: Testimonial }) {
             ? `${testimonial.name} · ${testimonial.company}`
             : testimonial.name
         }
-        className="aspect-video h-auto"
+        className="aspect-video h-auto w-[90%] self-center"
       />
 
       <BlockQuote

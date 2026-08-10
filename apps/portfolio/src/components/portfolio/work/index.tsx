@@ -23,15 +23,9 @@ export function Work({ projects }: { projects: Project[] }) {
           "--work-still": 0,
         } as React.CSSProperties
       }
-      className="page-shell grid grid-cols-[0.75fr_1.25fr] max-lg:flex flex-col gap-8"
+      className="page-shell grid grid-cols-[0.95fr_1.05fr] max-lg:flex flex-col gap-8"
     >
       <WorkStateIsland />
-
-      <span className="margin-note face-serif">
-        {projects.length} builds,
-        <br />
-        all of them live.
-      </span>
 
       <header data-reveal className="flex justify-between col-span-2 mb-8">
         <H2>
@@ -39,16 +33,13 @@ export function Work({ projects }: { projects: Project[] }) {
           <br />
           work.
         </H2>
-        <div className="flex flex-col gap-4 max-md:hidden">
-          <p className="max-w-md leading-relaxed">
-            A production SaaS running for a client&rsquo;s agency, two developer
-            tools published to npm, and the site you&rsquo;re reading — every
-            one built solo, end to end. Pick one to look closer.
-          </p>
-          <NavLink href="https://github.com/Tabsir99" underline>
-            More on GitHub
-          </NavLink>
-        </div>
+        <NavLink
+          href="https://github.com/Tabsir99"
+          underline
+          className="self-end max-md:hidden"
+        >
+          More on GitHub
+        </NavLink>
       </header>
 
       <ol
@@ -71,7 +62,7 @@ export function Work({ projects }: { projects: Project[] }) {
             >
               {glyphFor(p.tag, i)}
             </span>
-            <H3 className="row-title" variant="serif">
+            <H3 className="row-title text-h4" variant="serif">
               <RichText text={p.title} />
             </H3>
             <span className="row-meta inline-flex items-center gap-2 label text-muted-2 whitespace-nowrap">

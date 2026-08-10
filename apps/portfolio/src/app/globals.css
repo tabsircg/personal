@@ -267,29 +267,6 @@ html {
     color: var(--color-accent);
   }
 
-  .margin-note {
-    position: absolute;
-    font-size: var(--text-meta);
-    color: var(--color-accent);
-    opacity: 0.75;
-    line-height: var(--text-meta--line-height);
-    max-width: 160px;
-    pointer-events: none;
-    right: max(0px, calc(1rem - (100vw - var(--max-w)) / 2));
-    top: 5rem;
-    text-align: right;
-    z-index: 5;
-  }
-  .margin-note::before {
-    content: "";
-    display: block;
-    width: 14px;
-    height: 1px;
-    background: var(--color-accent);
-    opacity: 0.45;
-    margin: 0 0 8px auto;
-  }
-
   @keyframes reveal-in {
     to {
       opacity: 1;
