@@ -1,0 +1,82 @@
+"use client";
+
+import { mountSkillsCrates, skills } from "@/toys/skills-crates";
+import { useToy } from "@/toys/use-toy";
+import "./skills.css";
+
+const TIER_CLASS: Record<string, string> = {
+  "DAILY DRIVER": "crate--daily",
+  "REGULAR ROTATION": "crate--regular",
+  "WHEN THE JOB ASKS": "crate--light",
+};
+
+export function Skills() {
+  const rootRef = useToy(mountSkillsCrates, {});
+
+  return (
+    <section id="skills" className="plate artboard skills" ref={rootRef}>
+      <div className="artboard__stage skills__yard" data-ref="yard">
+        <div className="skills__head">
+          <div className="label">CAPABILITY — WORKING SET, LIVE PHYSICS</div>
+          <div className="skills__title">
+            <span>CARRIED,</span>{" "}
+            <span className="skills__title-ghost">NOT LISTED.</span>
+          </div>
+          <p className="skills__dek body">
+            Every tool is sized by how often I actually reach for it — the heavy
+            ones earn their keep daily. Nothing here is décor: grab a crate,
+            throw it, read its weight.
+          </p>
+        </div>
+
+        <div className="skills__controls">
+          <div className="skills__legend label">
+            <span>
+              <span className="skills__swatch skills__swatch--daily" />
+              DAILY
+            </span>
+            <span>
+              <span className="skills__swatch skills__swatch--regular" />
+              REGULAR
+            </span>
+            <span>
+              <span className="skills__swatch skills__swatch--light" />
+              OCCASIONAL
+            </span>
+          </div>
+
+          <div className="skills__actions">
+            <button className="cta cta--ghost" data-action="reshuffle">
+              DROP AGAIN ↺
+            </button>
+            <a className="cta" href="mailto:hello@tabsircg.com">
+              PUT IT TO WORK →
+            </a>
+          </div>
+        </div>
+
+        {skills.map((skill) => (
+          <div
+            key={skill.name}
+            data-crate
+            className={`crate ${TIER_CLASS[skill.tierLabel]}`}
+          >
+            {skill.name}
+          </div>
+        ))}
+
+        <div className="skills__floor" />
+
+        <div className="skills__scale label">
+          <div className="skills__scale-line">
+            <span className="skills__scale-key">SCALE&nbsp;—&nbsp;</span>
+            <span className="skills__readout" data-ref="readout">
+              14 UNITS ON IT — GRAB ONE TO WEIGH IT
+            </span>
+          </div>
+          <div className="skills__hint">( GRAB · THROW · READ )</div>
+        </div>
+      </div>
+    </section>
+  );
+}
