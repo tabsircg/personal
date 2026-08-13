@@ -1,0 +1,47 @@
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--size-cta);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+  padding: var(--space-2) var(--space-4);
+  transition:
+    background var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+
+.cta:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.cta--quiet {
+  border: 0;
+  border-bottom: 1px solid var(--accent-line);
+  padding: 0 0 var(--space-1);
+}
+
+.cta--quiet:hover {
+  background: none;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.cta--ghost {
+  border: 0;
+  padding: 0;
+  color: var(--ink-3);
+}
+
+.cta--ghost:hover {
+  background: none;
+  color: var(--ink-1);
+}

@@ -1,0 +1,23 @@
+.tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.tile:hover {
+  border-color: var(--accent-line);
+  background: var(--ink-wash);
+}
+
+.tile--accent {
+  border-color: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+.tile--accent:hover {
+  border-color: var(--accent);
+}

@@ -1,0 +1,42 @@
+:root {
+  --void: #07080a;
+  --body: #11151b;
+  --face: #0a0d11;
+  --sunk: #040507;
+
+  --ink: 230 236 234;
+  --ink-1: rgb(var(--ink));
+  --ink-2: rgb(var(--ink) / 0.78);
+  --ink-3: rgb(var(--ink) / 0.62);
+  --ink-4: rgb(var(--ink) / 0.5);
+  --ink-5: rgb(var(--ink) / 0.38);
+
+  --ink-wash: rgb(255 255 255 / 0.02);
+
+  --line-strong: rgb(255 255 255 / 0.14);
+  --line: rgb(255 255 255 / 0.09);
+  --line-faint: rgb(255 255 255 / 0.025);
+
+  --scrim: rgb(0 0 0 / 0.44);
+  --shadow-1: 0 22px 44px -20px rgb(0 0 0 / 0.6);
+  --shadow-2: 0 44px 96px rgb(0 0 0 / 0.62);
+  --shadow-drop: drop-shadow(-10px 12px 18px rgb(0 0 0 / 0.5));
+
+  --accent: #59ffa0;
+  --accent-ink: var(--void);
+  --accent-line: color-mix(in oklab, var(--accent) 45%, transparent);
+  --accent-wash: color-mix(in oklab, var(--accent) 6%, transparent);
+  --accent-wash-soft: color-mix(in oklab, var(--accent) 4%, transparent);
+}
+
+[data-accent="cyan"] {
+  --accent: #5fd8ff;
+}
+
+[data-accent="amber"] {
+  --accent: #ffd23f;
+}
+
+[data-accent="coral"] {
+  --accent: #ff6b6b;
+}

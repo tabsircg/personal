@@ -1,0 +1,14 @@
+:root {
+  --font-display: var(--anton), "Arial Narrow", sans-serif;
+  --font-sans: var(--grotesk), system-ui, sans-serif;
+  --font-mono: var(--jetbrains), ui-monospace, monospace;
+
+  --size-display: clamp(40px, 5.9cqw, 112px);
+  --size-title: clamp(24px, 2.2cqw, 42px);
+  --size-statement: clamp(21px, 2.3cqw, 44px);
+  --size-name: clamp(22px, 1.7cqw, 32px);
+  --size-body: clamp(15px, 1cqw, 19px);
+  --size-value: clamp(12px, 0.8cqw, 15px);
+  --size-cta: clamp(10.5px, 0.68cqw, 12.5px);
+  --size-label: clamp(9.5px, 0.6cqw, 11px);
+}

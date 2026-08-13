@@ -8,11 +8,13 @@
     "start": "next start",
     "clean:pnpm": "rm -rf .next node_modules .next out package-lock.json && pnpm install",
     "dev:clean": "rm -rf .next .vercel dist out && pnpm dev",
-    "tc": "tsc --noEmit"
+    "tc": "tsc --noEmit",
+    "ds:check": "node scripts/ds-check.mjs"
   },
   "dependencies": {
     "@open-notion/assets": "^1.4.3",
     "@open-notion/serializers": "^1.6.3",
+    "@phosphor-icons/react": "catalog:",
     "@tabsircg/schemas": "workspace:*",
     "clsx": "catalog:",
     "lucide-react": "^0.544.0",
@@ -20,7 +22,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "tailwind-merge": "catalog:",
-    "@phosphor-icons/react": "catalog:"
+    "three": "0.184.0"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "catalog:",
@@ -28,6 +30,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@types/three": "^0.185.4",
     "tailwindcss": "catalog:",
     "tw-animate-css": "catalog:",
     "typescript": "catalog:"

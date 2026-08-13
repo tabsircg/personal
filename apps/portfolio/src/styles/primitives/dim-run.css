@@ -1,0 +1,50 @@
+.dim-run {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dim-run::before,
+.dim-run::after {
+  content: "";
+  flex: none;
+  width: 1px;
+  height: 11px;
+  background: var(--ink-5);
+}
+
+.dim-run__span {
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.dim-run__reading {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: var(--size-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+
+.dim-run--vertical {
+  flex-direction: column;
+}
+
+.dim-run--vertical::before,
+.dim-run--vertical::after {
+  width: 11px;
+  height: 1px;
+}
+
+.dim-run--vertical .dim-run__span {
+  width: 1px;
+  height: auto;
+  flex: 1;
+}
+
+.dim-run--vertical .dim-run__reading {
+  writing-mode: vertical-rl;
+}
