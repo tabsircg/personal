@@ -74,6 +74,8 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   const accent = readAccent(root);
   let dead = false;
   let raf: number | null = null;
+  let offscreen = false;
+  let loop: ((now: number) => void) | null = null;
   let drag: Drag | null = null;
   let st: State[] = [];
 
@@ -265,7 +267,8 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
       raf = requestAnimationFrame(tick);
     };
 
-    raf = requestAnimationFrame(tick);
+    loop = tick;
+    if (!offscreen) raf = requestAnimationFrame(tick);
   };
 
   const handleCratePointerDown = (e: PointerEvent, s: State) => {
@@ -295,6 +298,17 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   boot();
 
   return {
+    pause() {
+      offscreen = true;
+      if (raf !== null) {
+        cancelAnimationFrame(raf);
+        raf = null;
+      }
+    },
+    resume() {
+      offscreen = false;
+      if (loop && raf === null && !dead) raf = requestAnimationFrame(loop);
+    },
     destroy() {
       dead = true;
       if (raf !== null) cancelAnimationFrame(raf);

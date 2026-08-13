@@ -188,6 +188,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   let activeI = 0;
 
   let alive = true;
+  let offscreen = false;
   let heroIdx = [0, 0, 0, 0];
 
   let dockedI: number | null = null;
@@ -980,7 +981,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       if (!alive) return;
       build();
 
-      if (renderer) {
+      if (renderer && !offscreen) {
         renderer.setAnimationLoop(tick);
       }
     });
@@ -1725,6 +1726,14 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   mount();
 
   return {
+    pause() {
+      offscreen = true;
+      if (renderer) renderer.setAnimationLoop(null);
+    },
+    resume() {
+      offscreen = false;
+      if (renderer && alive) renderer.setAnimationLoop(tick);
+    },
     destroy() {
       alive = false;
 

@@ -718,6 +718,18 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
   }
 
   return {
+    pause() {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    },
+    resume() {
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    },
     destroy() {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onPointerMove);

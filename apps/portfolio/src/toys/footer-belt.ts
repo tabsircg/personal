@@ -123,6 +123,7 @@ export const mountFooterBelt: ToyMount<Props> = (root, props) => {
   let canvas: HTMLCanvasElement | null = null;
   let ctx: CanvasRenderingContext2D | null = null;
   let raf = 0;
+  let offscreen = false;
   let last = 0;
   let beltPos = 0;
   let scan: Scan | null = null;
@@ -819,7 +820,7 @@ export const mountFooterBelt: ToyMount<Props> = (root, props) => {
     ro.observe(canvas);
     fit();
     const start = () => {
-      if (!raf && canvas) {
+      if (!raf && canvas && !offscreen) {
         last = performance.now();
         raf = requestAnimationFrame(loop);
       }
@@ -837,6 +838,20 @@ export const mountFooterBelt: ToyMount<Props> = (root, props) => {
   mount();
 
   return {
+    pause() {
+      offscreen = true;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    },
+    resume() {
+      offscreen = false;
+      if (!raf && canvas) {
+        last = performance.now();
+        raf = requestAnimationFrame(loop);
+      }
+    },
     destroy() {
       teardown();
     },

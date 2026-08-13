@@ -7,6 +7,8 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
   const accent = readAccent(root);
   let dead = false;
   let raf: number | null = null;
+  let offscreen = false;
+  let loop: ((t: number) => void) | null = null;
   const fm = { x: -9000, y: -9000 };
 
   const cleanup = () => {
@@ -166,7 +168,8 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
       raf = requestAnimationFrame(tick);
     };
 
-    raf = requestAnimationFrame(tick);
+    loop = tick;
+    if (!offscreen) raf = requestAnimationFrame(tick);
   };
 
   const move = (e: MouseEvent) => {
@@ -219,6 +222,14 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
   mount();
 
   return {
+    pause() {
+      offscreen = true;
+      cleanup();
+    },
+    resume() {
+      offscreen = false;
+      if (loop && raf === null && !dead) raf = requestAnimationFrame(loop);
+    },
     destroy() {
       dead = true;
       cleanup();

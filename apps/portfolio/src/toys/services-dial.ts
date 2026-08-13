@@ -604,6 +604,15 @@ export const mountServicesDial: ToyMount<Props> = (root, props) => {
   raf = requestAnimationFrame(tick);
 
   return {
+    pause() {
+      if (raf !== undefined) {
+        cancelAnimationFrame(raf);
+        raf = undefined;
+      }
+    },
+    resume() {
+      if (raf === undefined && !dead) raf = requestAnimationFrame(tick);
+    },
     destroy() {
       dead = true;
       if (raf !== undefined) cancelAnimationFrame(raf);
