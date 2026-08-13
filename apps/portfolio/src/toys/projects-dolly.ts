@@ -105,6 +105,17 @@ const VOID = 0x06070a;
 const BODY = 0x1a2029;
 const FACE = "#0C1015";
 
+const PLACEHOLDER_W = 512;
+const PLACEHOLDER_H = 320;
+const PLACEHOLDER_MARGIN = 16;
+const PLACEHOLDER_TICK = 12;
+const PLACEHOLDER_LINE = 2;
+const PLACEHOLDER_STROKE = "rgba(242,245,244,.09)";
+const BLINK_SIZE = 6;
+const BLINK_GAP = 8;
+const BLINK_PERIOD = 800;
+const BLINK_COLOR = "rgba(242,245,244,.4)";
+
 const FLAT_MAX = 3;
 const HERO_POST = { x: 0, y: 0, z: 0, r: 0, s: 1 };
 const FLAT_POSTS = [
@@ -139,7 +150,8 @@ interface Take {
   mesh: THREE.Mesh;
   video?: HTMLVideoElement;
   vtex?: THREE.VideoTexture;
-  _tc?: number;
+  imgTex?: THREE.Texture;
+  _blink?: number;
 }
 
 interface Station {
@@ -312,24 +324,19 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     }
   };
 
-  function phTex(
-    si: number,
-    ti: number,
-    m: { k: string; src: string | null },
-  ): PlaceholderTexture {
-    const W = 1440;
-    const H = 900;
+  function phTex(): PlaceholderTexture {
+    const W = PLACEHOLDER_W;
+    const H = PLACEHOLDER_H;
     const c = document.createElement("canvas");
-    c.width = W * 2;
-    c.height = H * 2;
+    c.width = W;
+    c.height = H;
     const x = c.getContext("2d")!;
-    x.scale(2, 2);
     x.fillStyle = FACE;
     x.fillRect(0, 0, W, H);
-    x.strokeStyle = "rgba(242,245,244,.09)";
-    x.lineWidth = 2;
-    const mg = 44;
-    const t = 34;
+    x.strokeStyle = PLACEHOLDER_STROKE;
+    x.lineWidth = PLACEHOLDER_LINE;
+    const mg = PLACEHOLDER_MARGIN;
+    const t = PLACEHOLDER_TICK;
     [
       [mg, mg, 1, 1],
       [W - mg, mg, -1, 1],
@@ -342,23 +349,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       x.lineTo(cx, cy + sy * t);
       x.stroke();
     });
-    x.fillStyle = "rgba(242,245,244,.34)";
-    x.font = '28px "JetBrains Mono", monospace';
-    try {
-      x.letterSpacing = "6px";
-    } catch (e) {}
-    x.textAlign = "left";
-    x.textBaseline = "alphabetic";
-    x.fillText(
-      "SHOT " +
-        String(si + 1).padStart(2, "0") +
-        " · TAKE " +
-        String(ti + 1).padStart(2, "0") +
-        " — PENDING 1440×900 · " +
-        (m.k === "vid" ? "MP4" : "PNG"),
-      mg + 4,
-      H - mg - 6,
-    );
     const tex = new THREE.CanvasTexture(c);
     tex.anisotropy = renderer!.capabilities.getMaxAnisotropy();
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -367,27 +357,12 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     return { c, x, tex, W, H };
   }
 
-  function drawTC(en: Take, now: number) {
+  function drawBlink(en: Take, lit: boolean) {
     const { x, tex, W } = en.ph;
-    x.fillStyle = FACE;
-    x.fillRect(W - 390, 32, 350, 56);
-    x.font = '26px "JetBrains Mono", monospace';
-    try {
-      x.letterSpacing = "4px";
-    } catch (e) {}
-    x.textAlign = "right";
-    x.textBaseline = "middle";
-    x.fillStyle = "rgba(242,245,244,.4)";
-    const fr = Math.floor((now / 1000) * 24) % 24;
-    const s = Math.floor(now / 1000) % 60;
-    const mn = Math.floor(now / 60000) % 60;
-    const pad2 = (n: number) => String(n).padStart(2, "0");
-    x.fillText(
-      "TC 00:" + pad2(mn) + ":" + pad2(s) + ":" + pad2(fr),
-      W - 48,
-      60,
-    );
-    if (Math.floor(now / 800) % 2) x.fillRect(W - 322, 54, 10, 10);
+    const bx = W - PLACEHOLDER_MARGIN - BLINK_SIZE;
+    const by = PLACEHOLDER_MARGIN + PLACEHOLDER_TICK + BLINK_GAP;
+    x.fillStyle = lit ? BLINK_COLOR : FACE;
+    x.fillRect(bx, by, BLINK_SIZE, BLINK_SIZE);
     tex.needsUpdate = true;
   }
 
@@ -1052,6 +1027,12 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
     slabGeo = new THREE.BoxGeometry(30, 18.75, 0.8);
 
+    const bitmapLoader = new THREE.ImageBitmapLoader();
+    bitmapLoader.setOptions({
+      imageOrientation: "flipY",
+      premultiplyAlpha: "none",
+    });
+
     pickables = [];
     stations = D.map((p, i) => {
       const g = new THREE.Group();
@@ -1059,7 +1040,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
       const sideMat = new THREE.MeshBasicMaterial({ color: BODY });
       const takes = p.media.map((m, ti) => {
-        const ph = phTex(i, ti, m);
+        const ph = phTex();
         const front = new THREE.MeshBasicMaterial({
           map: ph.tex,
           toneMapped: false,
@@ -1089,13 +1070,18 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
           mesh,
         };
 
-        if (m.k === "vid" && m.src === null) drawTC(en, 0);
-
         if (m.k === "img" && m.src) {
-          new THREE.TextureLoader().load(m.src as string, (tx) => {
+          bitmapLoader.load(m.src as string, (bitmap) => {
+            if (!alive) {
+              bitmap.close();
+              return;
+            }
+            const tx = new THREE.Texture(bitmap);
             tx.colorSpace = THREE.SRGBColorSpace;
             tx.anisotropy = 8;
-            if (tx.image) crop(tx, tx.image.width, tx.image.height);
+            tx.needsUpdate = true;
+            crop(tx, bitmap.width, bitmap.height);
+            en.imgTex = tx;
             en.front.map = tx;
           });
         }
@@ -1377,9 +1363,12 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
     if (dockedI != null) {
       const en = stations[dockedI].takes[heroIdx[dockedI]];
-      if (en && en.k === "vid" && !en.src && now - (en._tc || 0) > 160) {
-        en._tc = now;
-        drawTC(en, now);
+      if (en && en.k === "vid" && !en.src) {
+        const phase = Math.floor(now / BLINK_PERIOD) % 2;
+        if (phase !== en._blink) {
+          en._blink = phase;
+          drawBlink(en, phase === 1);
+        }
       }
     }
 
@@ -1776,6 +1765,11 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
           if (en.ph.tex) en.ph.tex.dispose();
           if (en.front) en.front.dispose();
           if (en.vtex) en.vtex.dispose();
+          if (en.imgTex) {
+            const bitmap = en.imgTex.image;
+            en.imgTex.dispose();
+            if (bitmap instanceof ImageBitmap) bitmap.close();
+          }
           if (en.ph.c) en.ph.c.remove?.();
         });
         st.textFade.forEach((m) => {
