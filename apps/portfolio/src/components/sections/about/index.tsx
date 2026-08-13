@@ -101,7 +101,14 @@ export function About() {
 
       <div className="about__plateau">
         <div className="about__frame">
-          <img src="/headshot.webp" alt="Tabsir Ahammed" />
+          <img
+            src="/headshot.webp"
+            alt="Tabsir Ahammed"
+            width={800}
+            height={800}
+            loading="lazy"
+            decoding="async"
+          />
         </div>
         <div className="about__caption label">
           <span>TABSIR — FULL-STACK DEVELOPER</span>
@@ -114,11 +121,11 @@ export function About() {
       ))}
 
       <div className="about__base">
-        <p className="about__statement statement">
+        <h2 className="about__statement statement">
           Six years in, the job stopped being about code. I build the whole
           thing — interface to database to deploy — and I stay until it{" "}
           <span className="about__mark">survives real users</span>.
-        </p>
+        </h2>
 
         <div className="about__sidebar">
           <a className="cta" href="mailto:hello@tabsircg.com">
