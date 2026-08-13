@@ -1,34 +1,13 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { mountProjectsDolly, projectsData } from "@/toys/projects-dolly";
-import { useToy } from "@/toys/use-toy";
+import { projectsData } from "@/content/projects";
+import { ProjectsIsland } from "./island";
 import "./projects.css";
 
+const maxMedia = Math.max(...projectsData.map((p) => p.media.length));
+const hintCount = Math.min(3, maxMedia - 1);
+
 export function Projects() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  useToy(
-    mountProjectsDolly,
-    {
-      snap: true,
-      showDust: true,
-      onActiveChange: setActiveIndex,
-    },
-    "projects",
-  );
-  const [hintText, setHintText] = useState("Click me");
-
-  useEffect(() => {
-    setHintText(
-      matchMedia("(pointer: coarse)").matches ? "Tap me" : "Click me",
-    );
-  }, []);
-
-  const maxMedia = Math.max(...projectsData.map((p) => p.media.length));
-  const hintCount = Math.min(3, maxMedia - 1);
-
   return (
-    <section id="projects" className="plate projects">
+    <section id="projects" className="plate projects" data-active="0">
       <div data-ref="root" className="projects__root">
         <div data-ref="sticky" className="projects__sticky">
           <div data-ref="wrap" className="projects__wrap" />
@@ -51,15 +30,15 @@ export function Projects() {
             <div data-ref="prog" className="projects__prog" />
 
             <div data-ref="mininav" className="projects__mininav">
-              {projectsData.map((_, i) => (
-                <div key={i} className="projects__mintick">
+              {projectsData.map((proj, i) => (
+                <div key={proj.name} className="projects__mintick">
                   {String(i + 1).padStart(2, "0")}
                 </div>
               ))}
             </div>
 
             <div data-ref="rail" className="projects__rail">
-              {projectsData.map((proj, i) => (
+              {projectsData.map((proj) => (
                 <div key={proj.name} className="projects__row">
                   <div data-ref="heads" className="projects__head">
                     <span className="projects__name">{proj.name}</span>
@@ -75,6 +54,13 @@ export function Projects() {
                         <p className="projects__description">{proj.dek}</p>
                         <div data-ref="stacks" className="projects__stack">
                           {proj.stack.join(" · ")}
+                        </div>
+                        <div className="sr-only">
+                          <span>{proj.url}</span>
+                          <span>{proj.status}</span>
+                          <span>
+                            {proj.media.map((m) => m.label).join(" · ")}
+                          </span>
                         </div>
                         <div className="projects__actions">
                           <a data-ref="ctas" href={proj.href} className="cta">
@@ -93,19 +79,24 @@ export function Projects() {
           </div>
 
           <div data-ref="sceneStats" className="projects__stats">
-            {(projectsData[activeIndex] ?? projectsData[0]).metrics.map(
-              (m, i) => (
-                <div key={i} className="projects__stat">
-                  <span className="projects__stat-value">{m.v}</span>
-                  <span className="projects__stat-label">{m.l}</span>
-                </div>
-              ),
-            )}
+            {projectsData.map((proj, i) => (
+              <div key={proj.name} data-stats-panel={i}>
+                {proj.metrics.map((m) => (
+                  <div key={m.l} className="projects__stat">
+                    <span className="projects__stat-value">{m.v}</span>
+                    <span className="projects__stat-label">{m.l}</span>
+                  </div>
+                ))}
+              </div>
+            ))}
           </div>
 
           {Array.from({ length: hintCount }).map((_, i) => (
             <div key={i} data-ref="hints" className="projects__hints">
-              <span className="projects__hints-text">{hintText}</span>
+              <span className="projects__hints-text">
+                <span className="projects__hints-fine">Click me</span>
+                <span className="projects__hints-coarse">Tap me</span>
+              </span>
               <svg
                 data-ref="arrows"
                 width="26"
@@ -145,6 +136,8 @@ export function Projects() {
               START YOURS →
             </a>
           </div>
+
+          <ProjectsIsland />
         </div>
       </div>
     </section>

@@ -231,6 +231,31 @@
   pointer-events: none;
 }
 
+.projects [data-stats-panel] {
+  display: none;
+}
+
+.projects[data-active="0"] [data-stats-panel="0"],
+.projects[data-active="1"] [data-stats-panel="1"],
+.projects[data-active="2"] [data-stats-panel="2"],
+.projects[data-active="3"] [data-stats-panel="3"] {
+  display: contents;
+}
+
+.projects__hints-coarse {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .projects__hints-fine {
+    display: none;
+  }
+
+  .projects__hints-coarse {
+    display: inline;
+  }
+}
+
 .projects__stat {
   flex: 1;
   display: flex;

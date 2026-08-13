@@ -1,101 +1,11 @@
 import * as THREE from "three";
 import type { ToyMount } from "./types";
+import { projectsData } from "@/content/projects";
 
 type Props = {
   snap: boolean;
   showDust: boolean;
-  onActiveChange?: (index: number) => void;
 };
-
-export const projectsData = [
-  {
-    name: "OPEN NOTION",
-    year: "2025—26",
-    dek: "Realtime collaborative notes, built solo to 100+ users.",
-    role: "FOUNDER · SOLO BUILD",
-    type: "SAAS",
-    status: "BETA",
-    url: "opennotion.app",
-    cta: "VISIT →",
-    href: "#",
-    media: [
-      { k: "vid" as const, src: null, label: "REALTIME SYNC" },
-      { k: "img" as const, src: null, label: "EDITOR" },
-      { k: "img" as const, src: null, label: "PRESENCE" },
-    ],
-    stack: ["NEXT.JS 15", "TRPC", "REDIS", "POSTGRES 16"],
-    metrics: [
-      { v: "100+", l: "ACTIVE USERS" },
-      { v: "180MS", l: "P95 SYNC" },
-      { v: "99.9%", l: "12-MO UPTIME" },
-    ],
-  },
-  {
-    name: "LEDGERLINE",
-    year: "2025",
-    dek: "Invoice reconciliation for a fintech back office.",
-    role: "CONTRACT · FULL-STACK",
-    type: "CLIENT",
-    status: "LIVE",
-    url: "internal — NDA",
-    cta: "DEMO ON A CALL →",
-    href: "mailto:hello@tabsircg.com",
-    media: [
-      { k: "img" as const, src: null, label: "RECON QUEUE" },
-      { k: "vid" as const, src: null, label: "MATCH FLOW" },
-    ],
-    stack: ["REACT 18", "NODE", "BULLMQ", "CLICKHOUSE"],
-    metrics: [
-      { v: "12K", l: "INVOICES / MO" },
-      { v: "40H", l: "SAVED MONTHLY" },
-      { v: "0", l: "RECONS MISSED" },
-    ],
-  },
-  {
-    name: "ANALYTICS SDK",
-    year: "2024—26",
-    dek: "Drop-in product analytics. 4.2 kB, cookie-free.",
-    role: "AUTHOR · MAINTAINER",
-    type: "OPEN SOURCE",
-    status: "LIVE",
-    url: "github.com/tabsir/analytics-sdk",
-    cta: "SOURCE →",
-    href: "#",
-    media: [
-      { k: "img" as const, src: null, label: "DASHBOARD" },
-      { k: "vid" as const, src: null, label: "LIVE INGEST" },
-      { k: "img" as const, src: null, label: "DOCS" },
-    ],
-    stack: ["TYPESCRIPT", "KAFKA", "CLICKHOUSE", "ROLLUP"],
-    metrics: [
-      { v: "4.2KB", l: "GZIP FOOTPRINT" },
-      { v: "38MS", l: "P75 INIT" },
-      { v: "9", l: "SITES IN PROD" },
-    ],
-  },
-  {
-    name: "PREMIUM-DS",
-    year: "2024",
-    dek: "A component kit teams license instead of rebuilding.",
-    role: "DESIGNER · AUTHOR",
-    type: "PRODUCT",
-    status: "LIVE",
-    url: "premium-ds.dev",
-    cta: "VISIT →",
-    href: "#",
-    media: [
-      { k: "img" as const, src: null, label: "COMPONENT GRID" },
-      { k: "img" as const, src: null, label: "TOKEN STUDIO" },
-      { k: "vid" as const, src: null, label: "THEME SWITCH" },
-    ],
-    stack: ["REACT 18", "RADIX", "STORYBOOK", "FIGMA API"],
-    metrics: [
-      { v: "120+", l: "COMPONENTS" },
-      { v: "AA", l: "WCAG ACROSS KIT" },
-      { v: "3", l: "TEAMS LICENSED" },
-    ],
-  },
-];
 
 const STOPS = [0.18, 0.4, 0.62, 0.84];
 const SX = [0, 14, -14, 10];
@@ -195,6 +105,7 @@ interface Elements {
 }
 
 export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
+  const section = root;
   const D = projectsData;
   const pickCleanups: Array<() => void> = [];
   let activeI = 0;
@@ -1412,7 +1323,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       if (bestDf > 0.35 && bestI !== activeI) {
         activeI = bestI;
         markActive(activeI);
-        props.onActiveChange?.(activeI);
+        section.dataset.active = String(activeI);
       }
       const pFirst = dockP(0);
       const pLast = dockP(D.length - 1);
