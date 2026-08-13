@@ -1,7 +1,5 @@
-"use client";
-
-import { mountSkillsCrates, skills } from "@/toys/skills-crates";
-import { useToy } from "@/toys/use-toy";
+import { skills } from "@/content/skills";
+import { SkillsIsland } from "./island";
 import "./skills.css";
 
 const TIER_CLASS: Record<string, string> = {
@@ -11,16 +9,14 @@ const TIER_CLASS: Record<string, string> = {
 };
 
 export function Skills() {
-  useToy(mountSkillsCrates, {}, "skills");
-
   return (
     <section id="skills" className="plate artboard skills">
       <div className="artboard__stage skills__yard" data-ref="yard">
         <div className="skills__head">
-          <div className="skills__title">
+          <h2 className="skills__title">
             <span>CARRIED,</span>{" "}
             <span className="skills__title-ghost">NOT LISTED.</span>
-          </div>
+          </h2>
           <p className="skills__dek body">
             Every tool is sized by how often I actually reach for it — the heavy
             ones earn their keep daily. Nothing here is décor: grab a crate,
@@ -58,9 +54,13 @@ export function Skills() {
           <div
             key={skill.name}
             data-crate
+            data-tier={skill.tierLabel}
             className={`crate ${TIER_CLASS[skill.tierLabel]}`}
           >
-            {skill.name}
+            <span data-crate-name>{skill.name}</span>
+            <span data-crate-note className="sr-only">
+              {skill.note}
+            </span>
           </div>
         ))}
 
@@ -70,11 +70,13 @@ export function Skills() {
           <div className="skills__scale-line">
             <span className="skills__scale-key">SCALE&nbsp;—&nbsp;</span>
             <span className="skills__readout" data-ref="readout">
-              14 UNITS ON IT — GRAB ONE TO WEIGH IT
+              {skills.length} UNITS ON IT — GRAB ONE TO WEIGH IT
             </span>
           </div>
           <div className="skills__hint">( GRAB · THROW · READ )</div>
         </div>
+
+        <SkillsIsland />
       </div>
     </section>
   );

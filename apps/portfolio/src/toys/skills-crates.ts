@@ -3,60 +3,11 @@ import { readAccent } from "./accent";
 
 type Props = Record<string, never>;
 
-type Skill = { name: string; note: string; tierLabel: string };
-
-export const skills: Skill[] = [
-  {
-    name: "TYPESCRIPT",
-    note: "TYPES END ARGUMENTS",
-    tierLabel: "DAILY DRIVER",
-  },
-  { name: "REACT", note: "UI, STATE, PERFORMANCE", tierLabel: "DAILY DRIVER" },
-  { name: "NODE", note: "APIS, QUEUES, GLUE", tierLabel: "DAILY DRIVER" },
-  { name: "POSTGRES", note: "THE SOURCE OF TRUTH", tierLabel: "DAILY DRIVER" },
-  {
-    name: "NEXT.JS",
-    note: "SSR WITHOUT THE DRAMA",
-    tierLabel: "REGULAR ROTATION",
-  },
-  {
-    name: "DOCKER",
-    note: "SAME BOX EVERYWHERE",
-    tierLabel: "REGULAR ROTATION",
-  },
-  { name: "REDIS", note: "CACHE & SESSIONS", tierLabel: "REGULAR ROTATION" },
-  {
-    name: "WEBSOCKETS",
-    note: "LIVE DATA, NO POLLING",
-    tierLabel: "REGULAR ROTATION",
-  },
-  {
-    name: "TAILWIND",
-    note: "FAST, CONSISTENT UI",
-    tierLabel: "REGULAR ROTATION",
-  },
-  {
-    name: "STRIPE",
-    note: "BILLING THAT CLEARS",
-    tierLabel: "WHEN THE JOB ASKS",
-  },
-  { name: "AWS", note: "DEPLOY & SLEEP", tierLabel: "WHEN THE JOB ASKS" },
-  {
-    name: "CLICKHOUSE",
-    note: "ANALYTICS AT SPEED",
-    tierLabel: "WHEN THE JOB ASKS",
-  },
-  { name: "CI/CD", note: "SHIP ON GREEN", tierLabel: "WHEN THE JOB ASKS" },
-  {
-    name: "GO",
-    note: "WHEN NODE ISN'T ENOUGH",
-    tierLabel: "WHEN THE JOB ASKS",
-  },
-];
-
 type State = {
   el: HTMLElement;
-  skill: Skill;
+  name: string;
+  tier: string;
+  note: string;
   w: number;
   h: number;
   m: number;
@@ -122,7 +73,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     s.el.style.cursor = "grabbing";
     s.el.style.outline = `2px solid ${accent}`;
     s.el.style.outlineOffset = "3px";
-    readout.textContent = `${s.skill.name} — ${s.skill.tierLabel} — ${s.skill.note}`;
+    readout.textContent = `${s.name} — ${s.tier} — ${s.note}`;
   };
 
   const yardMove = (e: PointerEvent) => {
@@ -148,22 +99,24 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   const reshuffle = () => {
     if (!st.length) return;
     scatter();
-    readout.textContent = "REDROPPED — 14 UNITS INBOUND";
+    readout.textContent = `REDROPPED — ${st.length} UNITS INBOUND`;
   };
 
-  const boot = async () => {
-    for (let i = 0; i < 400 && crateElements.length < skills.length; i++) {
-      await new Promise((r) => requestAnimationFrame(r));
-    }
-    if (dead || crateElements.length !== skills.length) return;
+  const boot = () => {
+    if (dead) return;
 
-    st = Array.from(crateElements).map((el, i) => {
+    const text = (el: HTMLElement, ref: string) =>
+      el.querySelector<HTMLElement>(`[data-${ref}]`)?.textContent ?? "";
+
+    st = Array.from(crateElements).map((el) => {
       const w = el.offsetWidth;
       const h = el.offsetHeight;
       const m = w * h;
       return {
         el,
-        skill: skills[i],
+        name: text(el, "crate-name"),
+        tier: el.dataset.tier ?? "",
+        note: text(el, "crate-note"),
         w,
         h,
         m,
