@@ -50,7 +50,7 @@ Non-obvious durable decisions; update when something would surprise a future you
 - The API never had to be *unreachable*: `wrapRoute` turns any error into a 500 carrying `{status: "error"}`, and the old code read that as success-with-no-data — one Firestore hiccup sufficed. **Don't "fix" it with a time-based `export const revalidate`**: on-demand tag revalidation is the design, a timer duplicates it and doesn't touch the build-time hole.
 - **Intro removed** — the hero renders unconditionally on first paint; smooth wheel scrolling lives in `scroll-island.tsx`.
 - In `globals.css`: the `rise-in` keyframe animates the `translate:` longhand (not `transform:`) so it composes with Tailwind's `translate-*` utilities, which v4 emits to `translate:`.
-- In `globals.css`: `#services` and `#now` are excluded from the `content-visibility: auto` section list — their sticky children must paint across the full wrap, which `content-visibility: auto` would clip.
+- **No `content-visibility` anywhere.** The old section list was measured at ~3ms of forced reflow on a 980-node page, still named the pre-redesign ids, and `contain-intrinsic-size: 100dvh` was a guess per section. It also breaks any toy that measures `offsetWidth`/`getBoundingClientRect()` at mount, since skipped layout returns zeros — Skills and Projects both do. Don't reintroduce it; this page's cost is GPU and canvas, not DOM layout.
 - In `globals.css`: `@theme inline` (not `@theme`) is required for `--font-sans`/`--font-serif`/`--font-mono` so next/font's per-request values, set on `<html style>` in `layout.tsx`, resolve at the use site.
 
 ## Design system (premium-ds) — read before writing any UI

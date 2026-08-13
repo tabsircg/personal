@@ -214,20 +214,6 @@ html {
     border: none;
     cursor: pointer;
   }
-
-  #hero,
-  #endorsement,
-  #about,
-  #stack,
-  #voices,
-  #work,
-  #writing,
-  #contact,
-  #now,
-  #services {
-    content-visibility: auto;
-    contain-intrinsic-size: 100dvh;
-  }
 }
 
 @utility page-shell {
