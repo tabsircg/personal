@@ -1,23 +1,18 @@
-"use client";
-
-import React from "react";
-import { mountNotesPeel, postsData } from "@/toys/notes-peel";
-import { useToy } from "@/toys/use-toy";
+import { postsData } from "@/content/notes";
+import { NotesIsland } from "./island";
 import "./notes.css";
 
 export function Notes() {
-  useToy(mountNotesPeel, { dogEar: "medium", showIndex: true }, "notes");
-
   return (
     <section id="notes" className="plate artboard notes">
       <div className="artboard__stage notes__stage">
         <div className="notes__grid">
           <div className="notes__intro">
-            <div className="notes__title">
+            <h2 className="notes__title">
               <span>NOTES,</span>
               <br />
               <span className="notes__title-dim">NOT TAKES</span>
-            </div>
+            </h2>
 
             <p className="notes__dek body">
               Long-form case studies on builds I still maintain. Written after
@@ -42,27 +37,20 @@ export function Notes() {
 
           <div className="notes__carousel">
             {postsData.map((post, idx) => (
-              <div key={post.id} data-page={idx} className="notes__page">
+              <article key={post.id} data-page={idx} className="notes__page">
                 <div className="notes__under" data-under />
 
                 <div className="notes__sheet" data-sheet>
-                  <div className="notes__thumb">
-                    {React.createElement("image-slot", {
-                      id: `note-${post.id}`,
-                      shape: "rect",
-                      fit: "cover",
-                      placeholder: "1200 × 630",
-                    })}
-                  </div>
+                  <div className="notes__thumb" />
 
                   <div className="notes__caption">
                     <div className="notes__caption-inner">
                       <div className="label notes__caption-meta">
                         {post.date} · {post.readTime} · {post.category}
                       </div>
-                      <div className="notes__caption-title title">
+                      <h3 className="notes__caption-title title">
                         {post.title}
-                      </div>
+                      </h3>
                       <div className="notes__caption-dek body">{post.dek}</div>
                     </div>
                     <a href={`/notes/${post.id}`} className="cta">
@@ -75,12 +63,14 @@ export function Notes() {
 
                 <div className="notes__flap" data-flap />
                 <div className="notes__hot" data-hot />
-              </div>
+              </article>
             ))}
           </div>
         </div>
 
         <div className="notes__frame" />
+
+        <NotesIsland />
       </div>
     </section>
   );
