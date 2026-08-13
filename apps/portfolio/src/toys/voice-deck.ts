@@ -7,16 +7,6 @@ type Props = {
   oblique: number;
 };
 
-export const testimonial = {
-  name: "Eric Bihr",
-  years: "2025-2026",
-  duration: 14,
-  lines: [
-    { at: 0, text: "If you have a chance to work with him," },
-    { at: 4.4, text: "I would absolutely pick him over anybody else." },
-  ],
-};
-
 type Card = {
   el: HTMLElement;
   i: number;
