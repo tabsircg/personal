@@ -12,16 +12,20 @@ type FooterProps = {
 export function Footer({ showKeywords = true }: FooterProps) {
   const [state, setState] = useState({ mode: 0, pinned: false });
 
-  const rootRef = useToy(mountFooterBelt, {
-    showKeywords,
-    onStateChange: setState,
-  });
+  useToy(
+    mountFooterBelt,
+    {
+      showKeywords,
+      onStateChange: setState,
+    },
+    "footer",
+  );
 
   const product =
     state.mode !== 0 ? products.find((p) => p.id === state.mode) : null;
 
   return (
-    <section id="footer" className="plate footer" ref={rootRef}>
+    <section id="footer" className="plate footer">
       <div className="footer__scene">
         <canvas
           role="img"

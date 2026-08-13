@@ -6,10 +6,10 @@ import { useToy } from "@/toys/use-toy";
 import "./notes.css";
 
 export function Notes() {
-  const rootRef = useToy(mountNotesPeel, { dogEar: "medium", showIndex: true });
+  useToy(mountNotesPeel, { dogEar: "medium", showIndex: true }, "notes");
 
   return (
-    <section id="notes" className="plate artboard notes" ref={rootRef}>
+    <section id="notes" className="plate artboard notes">
       <div className="artboard__stage notes__stage">
         <div className="notes__grid">
           <div className="notes__intro">

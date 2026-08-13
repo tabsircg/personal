@@ -15,14 +15,18 @@ export function Voice({
   autoAdvance = true,
   oblique = 13,
 }: Props) {
-  const rootRef = useToy(mountVoiceDeck, {
-    previewCount,
-    autoAdvance,
-    oblique,
-  });
+  useToy(
+    mountVoiceDeck,
+    {
+      previewCount,
+      autoAdvance,
+      oblique,
+    },
+    "voice",
+  );
 
   return (
-    <section id="voice" ref={rootRef} className="plate voice">
+    <section id="voice" className="plate voice">
       <div className="voice__grid-bg" />
       <div className="voice__accent-glow" />
       <div className="voice__blue-glow" />

@@ -7,11 +7,15 @@ import "./projects.css";
 
 export function Projects() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const rootRef = useToy(mountProjectsDolly, {
-    snap: true,
-    showDust: true,
-    onActiveChange: setActiveIndex,
-  });
+  useToy(
+    mountProjectsDolly,
+    {
+      snap: true,
+      showDust: true,
+      onActiveChange: setActiveIndex,
+    },
+    "projects",
+  );
   const [hintText, setHintText] = useState("Click me");
 
   useEffect(() => {
@@ -24,7 +28,7 @@ export function Projects() {
   const hintCount = Math.min(3, maxMedia - 1);
 
   return (
-    <section ref={rootRef} id="projects" className="plate projects">
+    <section id="projects" className="plate projects">
       <div data-ref="root" className="projects__root">
         <div data-ref="sticky" className="projects__sticky">
           <div data-ref="wrap" className="projects__wrap" />

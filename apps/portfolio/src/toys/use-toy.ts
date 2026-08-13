@@ -5,17 +5,14 @@ import type { ToyMount } from "./types";
 
 const WARMUP_MARGIN = "300px";
 
-export function useToy<P, E extends HTMLElement = HTMLElement>(
-  mount: ToyMount<P>,
-  props: P,
-) {
-  const rootRef = useRef<E>(null);
+export function useToy<P>(mount: ToyMount<P>, props: P, targetId: string) {
   const propsRef = useRef(props);
   propsRef.current = props;
 
   useEffect(() => {
-    const root = rootRef.current;
+    const root = document.getElementById(targetId);
     if (!root) return;
+
     const handle = mount(root, propsRef.current);
 
     const observer = new IntersectionObserver(
@@ -32,7 +29,5 @@ export function useToy<P, E extends HTMLElement = HTMLElement>(
       observer.disconnect();
       handle.destroy();
     };
-  }, [mount]);
-
-  return rootRef;
+  }, [mount, targetId]);
 }

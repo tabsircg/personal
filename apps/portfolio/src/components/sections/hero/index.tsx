@@ -1,14 +1,9 @@
-"use client";
-
-import { mountHeroParticles } from "@/toys/hero-particles";
-import { useToy } from "@/toys/use-toy";
+import { HeroIsland } from "./island";
 import "./hero.css";
 
 export function Hero() {
-  const rootRef = useToy(mountHeroParticles, {});
-
   return (
-    <section id="hero" className="plate artboard hero" ref={rootRef}>
+    <section id="hero" className="plate artboard hero">
       <div className="artboard__stage hero__stage">
         <div className="hero__accents" />
 
@@ -17,6 +12,8 @@ export function Hero() {
           height="1080"
           data-ref="field2Canvas"
           className="hero__canvas"
+          role="img"
+          aria-label="An interactive particle field spelling TABSIR. Move your cursor through it to scatter the particles."
         />
 
         <div className="hero__vignette" />
@@ -81,6 +78,8 @@ export function Hero() {
             <span className="hero__stat-label label">SAAS — BUILT SOLO</span>
           </div>
         </div>
+
+        <HeroIsland />
       </div>
     </section>
   );

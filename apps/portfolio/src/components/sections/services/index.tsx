@@ -9,16 +9,20 @@ export function Services() {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [faqOpen, setFaqOpen] = useState(0);
 
-  const rootRef = useToy(mountServicesDial, {
-    startAt: "SAAS & MVP",
-    showPrices: true,
-    onSelect: setSelectedIdx,
-  });
+  useToy(
+    mountServicesDial,
+    {
+      startAt: "SAAS & MVP",
+      showPrices: true,
+      onSelect: setSelectedIdx,
+    },
+    "services",
+  );
 
   const symptom = SYMPTOMS[selectedIdx];
 
   return (
-    <section ref={rootRef} className="plate services" id="services">
+    <section className="plate services" id="services">
       <div className="services__inner">
         <div className="services__container">
           <div className="services__grid-pattern" />

@@ -11,10 +11,10 @@ const TIER_CLASS: Record<string, string> = {
 };
 
 export function Skills() {
-  const rootRef = useToy(mountSkillsCrates, {});
+  useToy(mountSkillsCrates, {}, "skills");
 
   return (
-    <section id="skills" className="plate artboard skills" ref={rootRef}>
+    <section id="skills" className="plate artboard skills">
       <div className="artboard__stage skills__yard" data-ref="yard">
         <div className="skills__head">
           <div className="skills__title">
