@@ -87,11 +87,6 @@ function Leader({ label, body, side, x, y, w, line }: Callout) {
 export function About() {
   return (
     <section id="about" className="plate artboard about">
-      <div className="about__stamp label">
-        <span>PLATE III — THE OPERATOR</span>
-        <span>ANNOTATED · 1:1 · TABSIRCG.COM</span>
-      </div>
-
       <div className="about__span-top dim-run">
         <span className="dim-run__span" />
         <span className="dim-run__reading">100+ USERS SERVED</span>
@@ -126,12 +121,6 @@ export function About() {
         </p>
 
         <div className="about__sidebar">
-          <div className="about__availability label">
-            OPEN FOR WORK — Q3 2026
-            <br />
-            REMOTE-FIRST, ASYNC BY DEFAULT
-          </div>
-
           <a className="cta" href="mailto:hello@tabsircg.com">
             START THE CONVERSATION →
           </a>

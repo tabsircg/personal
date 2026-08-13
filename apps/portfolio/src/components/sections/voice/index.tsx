@@ -29,14 +29,6 @@ export function Voice({
       <div className="voice__border" />
 
       <div className="voice__inner">
-        <div className="voice__header">
-          <span className="label voice__header-label">ON RECORD</span>
-          <span className="voice__rule" />
-          <span data-count-label className="label voice__header-label">
-            ONE VOICE
-          </span>
-        </div>
-
         <h2 className="voice__title display">THEIR WORDS, NOT MINE</h2>
 
         <div data-grid className="voice__grid">

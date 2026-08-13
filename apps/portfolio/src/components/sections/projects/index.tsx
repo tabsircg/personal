@@ -6,7 +6,12 @@ import { useToy } from "@/toys/use-toy";
 import "./projects.css";
 
 export function Projects() {
-  const rootRef = useToy(mountProjectsDolly, { snap: true, showDust: true });
+  const [activeIndex, setActiveIndex] = useState(0);
+  const rootRef = useToy(mountProjectsDolly, {
+    snap: true,
+    showDust: true,
+    onActiveChange: setActiveIndex,
+  });
   const [hintText, setHintText] = useState("Click me");
 
   useEffect(() => {
@@ -28,7 +33,6 @@ export function Projects() {
           <div className="projects__frame" />
 
           <div data-ref="header" className="projects__header">
-            <div className="projects__label">SELECTED WORK</div>
             <h2 className="projects__title">
               NO CUTS,
               <br />
@@ -72,7 +76,7 @@ export function Projects() {
                           <a data-ref="ctas" href={proj.href} className="cta">
                             {proj.cta}
                           </a>
-                          <a href="#" className="projects__case-study">
+                          <a href="#" className="cta cta--ghost">
                             CASE STUDY
                           </a>
                         </div>
@@ -85,18 +89,14 @@ export function Projects() {
           </div>
 
           <div data-ref="sceneStats" className="projects__stats">
-            {projectsData[0].metrics.map((m, i) => (
-              <div key={i} className="projects__stat">
-                <span className="projects__stat-value">{m.v}</span>
-                <span className="projects__stat-label">{m.l}</span>
-              </div>
-            ))}
-          </div>
-
-          <div data-ref="hint" className="projects__hint">
-            <span className="projects__hint-line" />
-            <span className="projects__hint-text">SCROLL TO DOLLY</span>
-            <span className="projects__hint-line" />
+            {(projectsData[activeIndex] ?? projectsData[0]).metrics.map(
+              (m, i) => (
+                <div key={i} className="projects__stat">
+                  <span className="projects__stat-value">{m.v}</span>
+                  <span className="projects__stat-label">{m.l}</span>
+                </div>
+              ),
+            )}
           </div>
 
           {Array.from({ length: hintCount }).map((_, i) => (

@@ -3,19 +3,6 @@
   min-height: calc(640 * var(--u));
 }
 
-.about__stamp {
-  position: absolute;
-  top: calc(46 * var(--u));
-  left: calc(64 * var(--u));
-  z-index: 4;
-  display: flex;
-  gap: calc(28 * var(--u));
-}
-
-.about__stamp span:last-child {
-  color: var(--ink-5);
-}
-
 .about__plateau {
   position: absolute;
   left: calc(838 * var(--u));
@@ -161,10 +148,6 @@
   align-items: flex-start;
   gap: calc(22 * var(--u));
   padding-bottom: calc(8 * var(--u));
-}
-
-.about__availability {
-  line-height: 1.9;
 }
 
 .about__social {

@@ -1,8 +1,11 @@
 import * as THREE from "three";
 import type { ToyMount } from "./types";
-import { readAccent } from "./accent";
 
-type Props = { snap: boolean; showDust: boolean };
+type Props = {
+  snap: boolean;
+  showDust: boolean;
+  onActiveChange?: (index: number) => void;
+};
 
 export const projectsData = [
   {
@@ -164,7 +167,6 @@ interface Elements {
   sticky?: HTMLElement;
   wrap?: HTMLElement;
   header?: HTMLElement;
-  hint?: HTMLElement;
   prog?: HTMLElement;
   outro?: HTMLElement;
   rail?: HTMLElement;
@@ -182,7 +184,8 @@ interface Elements {
 
 export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   const D = projectsData;
-  let accent = "";
+  const pickCleanups: Array<() => void> = [];
+  let activeI = 0;
 
   let alive = true;
   let heroIdx = [0, 0, 0, 0];
@@ -307,21 +310,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       cycle(dx < 0 ? 1 : -1);
     }
   };
-
-  function paintAccent() {
-    const a = accent;
-    if (els.prog) els.prog.style.background = a;
-    const allCtas: (HTMLAnchorElement | undefined)[] = [
-      ...(els.ctas || []),
-      els.outroCta,
-    ];
-    allCtas.forEach((el) => {
-      if (el) {
-        el.style.borderColor = a;
-        el.style.color = a;
-      }
-    });
-  }
 
   function phTex(
     si: number,
@@ -708,7 +696,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       if (el) el.style.display = n ? "none" : "flex";
     });
     if (E.prog) E.prog.style.display = n ? "none" : "block";
-    if (E.hint) E.hint.style.display = n ? "none" : "flex";
     if (E.mininav) E.mininav.style.display = n ? "flex" : "none";
   }
 
@@ -898,8 +885,24 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     startSnap(dockP(i), 750);
   }
 
+  function markActive(active: number) {
+    (els.heads || []).forEach((el, i) => {
+      if (el) el.dataset.active = String(i === active);
+    });
+    navTicks().forEach((el, i) => {
+      el.dataset.active = String(i === active);
+    });
+  }
+
+  function navTicks() {
+    return els.mininav
+      ? Array.from(els.mininav.children).filter(
+          (el): el is HTMLElement => el instanceof HTMLElement,
+        )
+      : [];
+  }
+
   function mount() {
-    accent = readAccent(root);
     const rootEl = root.querySelector<HTMLElement>('[data-ref="root"]');
     const stickyEl = root.querySelector<HTMLElement>('[data-ref="sticky"]');
     const wrapEl = root.querySelector<HTMLElement>('[data-ref="wrap"]');
@@ -914,8 +917,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     els.wrap = wrapEl;
     els.header =
       root.querySelector<HTMLElement>('[data-ref="header"]') || undefined;
-    els.hint =
-      root.querySelector<HTMLElement>('[data-ref="hint"]') || undefined;
     els.prog =
       root.querySelector<HTMLElement>('[data-ref="prog"]') || undefined;
     els.outro =
@@ -950,6 +951,16 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       root.querySelectorAll<HTMLAnchorElement>('[data-ref="ctas"]'),
     );
 
+    const bindPick = (el: HTMLElement | undefined, station: number) => {
+      if (!el) return;
+      const pick = () => snapToStation(station);
+      el.addEventListener("click", pick);
+      pickCleanups.push(() => el.removeEventListener("click", pick));
+    };
+    (els.heads || []).forEach(bindPick);
+    navTicks().forEach(bindPick);
+    markActive(activeI);
+
     addEventListener("scroll", onScroll, { passive: true, capture: true });
     const userEvts = ["wheel", "touchstart", "keydown", "mousedown"];
     userEvts.forEach((ev) =>
@@ -959,8 +970,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     addEventListener("keydown", onKey);
     addEventListener("touchstart", onTS as any, { passive: true });
     addEventListener("touchend", onTE as any, { passive: true });
-
-    paintAccent();
 
     Promise.all([
       document.fonts.load("80px Anton"),
@@ -1410,6 +1419,11 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       if (!_rowO.length) _rowO = E.exps.map(() => 0);
 
       if (bestDf > 0.35) _panelI = bestI;
+      if (bestDf > 0.35 && bestI !== activeI) {
+        activeI = bestI;
+        markActive(activeI);
+        props.onActiveChange?.(activeI);
+      }
       const pFirst = dockP(0);
       const pLast = dockP(D.length - 1);
       if (sm < pFirst - 0.05 || sm > pLast + 0.05) _panelI = null;
@@ -1657,11 +1671,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       });
     }
 
-    if (E.hint) {
-      const endF = p > 0.88 ? Math.max(0, 1 - (p - 0.88) / 0.05) : 1;
-      E.hint.style.opacity = (endF * (1 - oT)).toFixed(3);
-    }
-
     if (E.outro) {
       const o = Math.max(0, Math.min(1, (p - 0.93) / 0.055));
       E.outro.style.opacity = o.toFixed(3);
@@ -1718,6 +1727,9 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   return {
     destroy() {
       alive = false;
+
+      pickCleanups.forEach((off) => off());
+      pickCleanups.length = 0;
 
       removeEventListener("scroll", onScroll, { capture: true } as any);
       const userEvts = ["wheel", "touchstart", "keydown", "mousedown"];

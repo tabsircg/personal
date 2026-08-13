@@ -44,7 +44,10 @@ export function Footer({ showKeywords = true }: FooterProps) {
                   <span className="footer__accent">?</span>
                 </span>
               </h2>
-              <a href="mailto:hello@tabsircg.com" className="footer__email">
+              <a
+                href="mailto:hello@tabsircg.com"
+                className="cta cta--quiet cta--lg footer__email"
+              >
                 hello@tabsircg.com →
               </a>
             </div>
@@ -59,7 +62,7 @@ export function Footer({ showKeywords = true }: FooterProps) {
                 </span>
               </div>
               <p className="body footer__product-desc">{product.desc}</p>
-              <a href={product.url} className="footer__visit">
+              <a href={product.url} className="cta footer__visit">
                 VISIT ↗
               </a>
             </div>

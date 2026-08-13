@@ -17,7 +17,6 @@ export function Skills() {
     <section id="skills" className="plate artboard skills" ref={rootRef}>
       <div className="artboard__stage skills__yard" data-ref="yard">
         <div className="skills__head">
-          <div className="label">CAPABILITY — WORKING SET, LIVE PHYSICS</div>
           <div className="skills__title">
             <span>CARRIED,</span>{" "}
             <span className="skills__title-ghost">NOT LISTED.</span>

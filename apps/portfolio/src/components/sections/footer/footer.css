@@ -57,21 +57,10 @@
 }
 
 .footer__email {
-  display: inline-block;
   pointer-events: auto;
   margin-top: clamp(28px, 2.4cqw, 44px);
-  font-family: var(--font-mono);
-  font-size: clamp(14px, 0.95cqw, 17px);
   letter-spacing: 0.1em;
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
-  padding-bottom: 6px;
-  transition: border-color var(--dur-fast) var(--ease-out);
-}
-
-.footer__email:hover {
-  border-bottom-color: var(--accent);
+  text-transform: none;
 }
 
 .footer__product-head {
@@ -117,19 +106,8 @@
 }
 
 .footer__visit {
-  display: inline-block;
   pointer-events: auto;
   margin-top: clamp(18px, 1.5cqw, 26px);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--accent);
-  text-decoration: none;
-  transition: color var(--dur-fast) var(--ease-out);
-}
-
-.footer__visit:hover {
-  color: var(--ink-1);
 }
 
 .footer__search {

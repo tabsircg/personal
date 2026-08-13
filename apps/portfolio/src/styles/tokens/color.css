@@ -12,6 +12,7 @@
   --ink-5: rgb(var(--ink) / 0.38);
 
   --ink-wash: rgb(255 255 255 / 0.02);
+  --ink-wash-hover: rgb(255 255 255 / 0.035);
 
   --line-strong: rgb(255 255 255 / 0.14);
   --line: rgb(255 255 255 / 0.09);

@@ -698,11 +698,6 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
     window.addEventListener("touchmove", onTouchMove, { passive: true });
 
     buildRoster();
-    const countLabel = root.querySelector<HTMLElement>("[data-count-label]");
-    if (countLabel) {
-      countLabel.textContent = n === 1 ? "ONE VOICE" : n + " VOICES";
-    }
-
     remeasure();
     ro = new ResizeObserver(() => measure());
     ro.observe(root);

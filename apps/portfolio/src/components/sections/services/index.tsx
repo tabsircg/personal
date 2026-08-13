@@ -28,8 +28,6 @@ export function Services() {
           <div className="services__content">
             <canvas data-ref="overlay" className="services__overlay" />
 
-            <div className="services__header">SERVICES — WHAT I TAKE ON</div>
-
             <div className="services__intro">
               <h2 className="services__title">
                 SYMPTOMS, <span>THEN A FIX.</span>
@@ -135,7 +133,7 @@ export function Services() {
                     <div className="services__cta-container">
                       <a
                         href={`mailto:hello@tabsircg.com?subject=${encodeURIComponent(symptom.subj + " — enquiry")}`}
-                        className="services__cta cta"
+                        className="cta"
                       >
                         [ START WITH THIS → ]
                       </a>

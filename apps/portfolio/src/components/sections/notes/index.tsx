@@ -13,11 +13,6 @@ export function Notes() {
       <div className="artboard__stage notes__stage">
         <div className="notes__grid">
           <div className="notes__intro">
-            <div className="notes__meta label">
-              <span>NOTES — RECENT WRITING</span>
-              <span>CASE STUDIES · TABSIRCG.COM/NOTES</span>
-            </div>
-
             <div className="notes__title">
               <span>NOTES,</span>
               <br />

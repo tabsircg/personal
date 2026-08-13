@@ -61,7 +61,7 @@
 .services__border {
   position: absolute;
   inset: clamp(10px, 1cqw, 20px);
-  border: 1px solid var(--line-faint);
+  border: 1px solid var(--line);
   pointer-events: none;
 }
 
@@ -79,15 +79,8 @@
   pointer-events: none;
 }
 
-.services__header {
-  font-family: "JetBrains Mono", monospace;
-  font-size: clamp(9.5px, 0.6cqw, 11px);
-  letter-spacing: 0.18em;
-  color: var(--ink-3);
-}
-
 .services__intro {
-  margin-top: clamp(22px, 2.4cqw, 46px);
+  margin-top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -301,7 +294,7 @@
 
 .services__item {
   padding: clamp(9px, 0.63cqw, 12px) 0;
-  border-top: 1px solid var(--line-faint);
+  border-top: 1px solid var(--line);
   font-family: "JetBrains Mono", monospace;
   font-size: clamp(10px, 0.63cqw, 12px);
   letter-spacing: 0.07em;
@@ -367,25 +360,9 @@
   margin-left: auto;
 }
 
-.services__cta {
-  font-family: "JetBrains Mono", monospace;
-  font-size: clamp(10.5px, 0.68cqw, 13px);
-  letter-spacing: 0.14em;
-  color: var(--accent);
-  text-decoration: none;
-  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
-  padding: clamp(11px, 0.73cqw, 14px) clamp(18px, 1.35cqw, 26px);
-  transition:
-    color var(--dur) var(--ease-out),
-    border-color var(--dur) var(--ease-out);
-  white-space: nowrap;
-  cursor: pointer;
-  display: inline-block;
-}
-
 .services__benefits-row {
   padding-top: clamp(13px, 0.94cqw, 18px);
-  border-top: 1px solid var(--line-faint);
+  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -433,7 +410,7 @@
 }
 
 .services__faq-item {
-  border-top: 1px solid var(--line-faint);
+  border-top: 1px solid var(--line);
   padding: clamp(15px, 1.15cqw, 22px) 0;
   cursor: pointer;
 }
@@ -521,7 +498,7 @@
 .services__footer-section {
   margin-top: clamp(24px, 2.4cqw, 46px);
   padding-top: clamp(15px, 1.25cqw, 24px);
-  border-top: 1px solid var(--line-faint);
+  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;

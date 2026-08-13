@@ -45,3 +45,7 @@
   background: none;
   color: var(--ink-1);
 }
+
+.cta--lg {
+  font-size: clamp(14px, 0.95cqw, 17px);
+}
