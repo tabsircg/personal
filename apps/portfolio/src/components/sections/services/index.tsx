@@ -1,28 +1,25 @@
-"use client";
-
-import { useState, CSSProperties } from "react";
-import { useToy } from "@/toys/use-toy";
-import { mountServicesDial, SYMPTOMS } from "@/toys/services-dial";
+import { SYMPTOMS } from "@/content/services";
+import { ServicesIsland } from "./island";
 import "./services.css";
 
-export function Services() {
-  const [selectedIdx, setSelectedIdx] = useState(0);
-  const [faqOpen, setFaqOpen] = useState(0);
+const START_AT = "SAAS & MVP";
 
-  useToy(
-    mountServicesDial,
-    {
-      startAt: "SAAS & MVP",
-      showPrices: true,
-      onSelect: setSelectedIdx,
-    },
-    "services",
+type Props = {
+  showPrices?: boolean;
+};
+
+export function Services({ showPrices = true }: Props) {
+  const startIndex = Math.max(
+    0,
+    SYMPTOMS.findIndex((s) => s.nameA === START_AT),
   );
 
-  const symptom = SYMPTOMS[selectedIdx];
-
   return (
-    <section className="plate services" id="services">
+    <section
+      className="plate services"
+      id="services"
+      data-active={startIndex}
+    >
       <div className="services__inner">
         <div className="services__container">
           <div className="services__grid-pattern" />
@@ -58,12 +55,16 @@ export function Services() {
                       className="services__dial-canvas"
                     />
                     <div className="services__dial-center">
-                      <div className="services__symptom-name-a">
-                        {symptom.nameA}
-                      </div>
-                      <div className="services__symptom-name-b">
-                        {symptom.nameB}
-                      </div>
+                      {SYMPTOMS.map((symptom, i) => (
+                        <div key={symptom.nameA} data-dial-panel={i}>
+                          <div className="services__symptom-name-a">
+                            {symptom.nameA}
+                          </div>
+                          <div className="services__symptom-name-b">
+                            {symptom.nameB}
+                          </div>
+                        </div>
+                      ))}
                       <div className="services__dial-divider" />
                       <div className="services__drag-hint">
                         ( DRAG TO TURN )
@@ -100,60 +101,66 @@ export function Services() {
               </div>
 
               <div data-ref="orderCol" className="services__order-col">
-                <div className="services__quote-section">
-                  <p className="services__quote">{symptom.quote}</p>
-                  <p className="services__gain">{symptom.gain}</p>
-                </div>
-
-                <div className="services__items-section">
-                  <div className="services__items-label">
-                    WHAT LANDS IN YOUR ACCOUNTS
-                  </div>
-                  <div className="services__items-grid">
-                    {symptom.items.map((item) => (
-                      <div key={item} className="services__item">
-                        {item}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="services__pricing-section">
-                  <div className="services__pricing-row">
-                    <div className="services__time-block">
-                      <div className="services__time-label">TYPICALLY</div>
-                      <div className="services__time-value">{symptom.time}</div>
+                {SYMPTOMS.map((symptom, i) => (
+                  <div key={symptom.nameA} data-order-panel={i}>
+                    <div className="services__quote-section">
+                      <p className="services__quote">{symptom.quote}</p>
+                      <p className="services__gain">{symptom.gain}</p>
                     </div>
-                    {true && (
-                      <div className="services__price-block">
-                        <div className="services__price-label">
-                          FIXED PRICE FROM
+
+                    <div className="services__items-section">
+                      <div className="services__items-label">
+                        WHAT LANDS IN YOUR ACCOUNTS
+                      </div>
+                      <div className="services__items-grid">
+                        {symptom.items.map((item) => (
+                          <div key={item} className="services__item">
+                            {item}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="services__pricing-section">
+                      <div className="services__pricing-row">
+                        <div className="services__time-block">
+                          <div className="services__time-label">TYPICALLY</div>
+                          <div className="services__time-value">
+                            {symptom.time}
+                          </div>
                         </div>
-                        <div className="services__price-value">
-                          {symptom.price}
+                        {showPrices && (
+                          <div className="services__price-block">
+                            <div className="services__price-label">
+                              FIXED PRICE FROM
+                            </div>
+                            <div className="services__price-value">
+                              {symptom.price}
+                            </div>
+                          </div>
+                        )}
+                        <div className="services__cta-container">
+                          <a
+                            href={`mailto:hello@tabsircg.com?subject=${encodeURIComponent(symptom.subj + " — enquiry")}`}
+                            className="cta"
+                          >
+                            [ START WITH THIS → ]
+                          </a>
                         </div>
                       </div>
-                    )}
-                    <div className="services__cta-container">
-                      <a
-                        href={`mailto:hello@tabsircg.com?subject=${encodeURIComponent(symptom.subj + " — enquiry")}`}
-                        className="cta"
-                      >
-                        [ START WITH THIS → ]
-                      </a>
+
+                      <div className="services__benefits-row">
+                        <span>REPLY IN 12 HOURS</span>
+                        <span className="services__benefit-divider" />
+                        <span>FIXED PRICE — NO RETAINER</span>
+                        <span className="services__benefit-divider" />
+                        <span>30 DAYS OF BUG COVER</span>
+                        <span className="services__benefit-divider" />
+                        <span>FIRST MILESTONE REFUNDABLE</span>
+                      </div>
                     </div>
                   </div>
-
-                  <div className="services__benefits-row">
-                    <span>REPLY IN 12 HOURS</span>
-                    <span className="services__benefit-divider" />
-                    <span>FIXED PRICE — NO RETAINER</span>
-                    <span className="services__benefit-divider" />
-                    <span>30 DAYS OF BUG COVER</span>
-                    <span className="services__benefit-divider" />
-                    <span>FIRST MILESTONE REFUNDABLE</span>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
 
@@ -164,55 +171,48 @@ export function Services() {
                 <span className="services__faq-header-label">
                   BEFORE YOU ASK —
                 </span>
-                <span className="services__faq-header-title">
-                  {symptom.nameA + " " + symptom.nameB}
-                </span>
+                {SYMPTOMS.map((symptom, i) => (
+                  <span
+                    key={symptom.nameA}
+                    data-title-panel={i}
+                    className="services__faq-header-title"
+                  >
+                    {symptom.nameA} {symptom.nameB}
+                  </span>
+                ))}
               </div>
 
-              <div data-ref="faqBox" className="services__faq-box">
-                {symptom.faq.map((row, idx) => {
-                  const isOpen = idx === faqOpen;
-                  return (
-                    <div
-                      key={row.q}
-                      className="services__faq-item"
-                      onClick={() => setFaqOpen(idx)}
-                      onMouseEnter={() => setFaqOpen(idx)}
-                      style={
-                        { "--rows": isOpen ? "1fr" : "0fr" } as CSSProperties
-                      }
-                    >
-                      <div className="services__faq-question">
-                        <div
-                          className={`services__faq-q-text ${isOpen ? "services__faq-q-open" : "services__faq-q-closed"}`}
-                        >
-                          {row.q}
-                        </div>
-                        <div
-                          className={`services__faq-tag ${isOpen ? "services__faq-tag-open" : "services__faq-tag-closed"}`}
-                        >
-                          {row.tag}
-                        </div>
-                      </div>
+              <div
+                data-ref="faqBox"
+                data-open="0"
+                className="services__faq-box"
+              >
+                {SYMPTOMS.map((symptom, i) => (
+                  <div key={symptom.nameA} data-faq-panel={i}>
+                    {symptom.faq.map((row, rowIndex) => (
                       <div
-                        className="services__faq-answer-wrapper"
-                        style={{ gridTemplateRows: `var(--rows)` }}
+                        key={row.q}
+                        data-faq-row={rowIndex}
+                        className="services__faq-item"
                       >
-                        <div
-                          className="services__faq-answer"
-                          style={{ opacity: isOpen ? 1 : 0 }}
-                        >
-                          <p className="services__faq-answer-text">{row.a}</p>
-                          <div className="services__faq-answer-details">
-                            <span>{row.d1}</span>
-                            <span className="services__faq-detail-divider" />
-                            <span>{row.d2}</span>
+                        <div className="services__faq-question">
+                          <div className="services__faq-q-text">{row.q}</div>
+                          <div className="services__faq-tag">{row.tag}</div>
+                        </div>
+                        <div className="services__faq-answer-wrapper">
+                          <div className="services__faq-answer">
+                            <p className="services__faq-answer-text">{row.a}</p>
+                            <div className="services__faq-answer-details">
+                              <span>{row.d1}</span>
+                              <span className="services__faq-detail-divider" />
+                              <span>{row.d2}</span>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    ))}
+                  </div>
+                ))}
               </div>
 
               <div className="services__footer-section">
@@ -231,6 +231,8 @@ export function Services() {
           </div>
         </div>
       </div>
+
+      <ServicesIsland />
     </section>
   );
 }

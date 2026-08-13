@@ -413,6 +413,49 @@
   border-top: 1px solid var(--line);
   padding: clamp(15px, 1.15cqw, 22px) 0;
   cursor: pointer;
+  --rows: 0fr;
+  --answer-opacity: 0;
+  --q-color: var(--ink-3);
+  --tag-color: var(--ink-5);
+}
+
+.services [data-dial-panel],
+.services [data-order-panel],
+.services [data-faq-panel],
+.services [data-title-panel] {
+  display: none;
+}
+
+.services[data-active="0"] [data-dial-panel="0"],
+.services[data-active="1"] [data-dial-panel="1"],
+.services[data-active="2"] [data-dial-panel="2"],
+.services[data-active="3"] [data-dial-panel="3"],
+.services[data-active="0"] [data-order-panel="0"],
+.services[data-active="1"] [data-order-panel="1"],
+.services[data-active="2"] [data-order-panel="2"],
+.services[data-active="3"] [data-order-panel="3"],
+.services[data-active="0"] [data-faq-panel="0"],
+.services[data-active="1"] [data-faq-panel="1"],
+.services[data-active="2"] [data-faq-panel="2"],
+.services[data-active="3"] [data-faq-panel="3"] {
+  display: contents;
+}
+
+.services[data-active="0"] [data-title-panel="0"],
+.services[data-active="1"] [data-title-panel="1"],
+.services[data-active="2"] [data-title-panel="2"],
+.services[data-active="3"] [data-title-panel="3"] {
+  display: block;
+}
+
+.services__faq-box[data-open="0"] [data-faq-row="0"],
+.services__faq-box[data-open="1"] [data-faq-row="1"],
+.services__faq-box[data-open="2"] [data-faq-row="2"],
+.services__faq-box[data-open="3"] [data-faq-row="3"] {
+  --rows: 1fr;
+  --answer-opacity: 1;
+  --q-color: var(--ink-1);
+  --tag-color: var(--accent);
 }
 
 .services__faq-question {
@@ -429,15 +472,8 @@
   line-height: 1.32;
   letter-spacing: -0.01em;
   text-wrap: pretty;
+  color: var(--q-color);
   transition: color var(--dur) var(--ease-out);
-}
-
-.services__faq-q-open {
-  color: var(--ink-1);
-}
-
-.services__faq-q-closed {
-  color: var(--ink-3);
 }
 
 .services__faq-tag {
@@ -445,24 +481,19 @@
   font-family: "JetBrains Mono", monospace;
   font-size: clamp(9px, 0.52cqw, 10px);
   letter-spacing: 0.22em;
+  color: var(--tag-color);
   transition: color var(--dur) var(--ease-out);
-}
-
-.services__faq-tag-open {
-  color: var(--accent);
-}
-
-.services__faq-tag-closed {
-  color: var(--ink-5);
 }
 
 .services__faq-answer-wrapper {
   display: grid;
+  grid-template-rows: var(--rows);
   transition: grid-template-rows 500ms cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
 .services__faq-answer {
   overflow: hidden;
+  opacity: var(--answer-opacity);
   transition: opacity 350ms;
 }
 
