@@ -1,8 +1,5 @@
-"use client";
-
-import { useState } from "react";
-import { mountFooterBelt, products } from "@/toys/footer-belt";
-import { useToy } from "@/toys/use-toy";
+import { products } from "@/content/footer";
+import { FooterIsland } from "./island";
 import "./footer.css";
 
 type FooterProps = {
@@ -10,22 +7,8 @@ type FooterProps = {
 };
 
 export function Footer({ showKeywords = true }: FooterProps) {
-  const [state, setState] = useState({ mode: 0, pinned: false });
-
-  useToy(
-    mountFooterBelt,
-    {
-      showKeywords,
-      onStateChange: setState,
-    },
-    "footer",
-  );
-
-  const product =
-    state.mode !== 0 ? products.find((p) => p.id === state.mode) : null;
-
   return (
-    <section id="footer" className="plate footer">
+    <footer id="footer" className="plate footer" data-mode="0">
       <div className="footer__scene">
         <canvas
           role="img"
@@ -39,26 +22,32 @@ export function Footer({ showKeywords = true }: FooterProps) {
         />
 
         <div className="footer__sky">
-          {state.mode === 0 ? (
-            <div className="footer__selling">
-              <h2 className="display footer__title">
-                <span className="footer__line1">Got something to build</span>
-                <span className="footer__line2">
-                  or something that's breaking
-                  <span className="footer__accent">?</span>
-                </span>
-              </h2>
-              <a
-                href="mailto:hello@tabsircg.com"
-                className="cta cta--quiet cta--lg footer__email"
-              >
-                hello@tabsircg.com →
-              </a>
-            </div>
-          ) : product ? (
-            <div className="footer__product">
+          <div data-sky-panel="0" className="footer__selling">
+            <h2 className="display footer__title">
+              <span className="footer__line1">Got something to build</span>
+              <span className="footer__line2">
+                or something that's breaking
+                <span className="footer__accent">?</span>
+              </span>
+            </h2>
+            <a
+              href="mailto:hello@tabsircg.com"
+              className="cta cta--quiet cta--lg footer__email"
+            >
+              hello@tabsircg.com →
+            </a>
+          </div>
+
+          {products.map((product) => (
+            <div
+              key={product.id}
+              data-sky-panel={product.id}
+              className="footer__product"
+            >
               <div className="footer__product-head">
-                <h2 className="display footer__product-name">{product.name}</h2>
+                <h3 className="display footer__product-name">
+                  {product.name}
+                </h3>
                 <span
                   className={`footer__tag${product.tag === "LIVE" ? " footer__tag--live" : " footer__tag--beta"}`}
                 >
@@ -70,7 +59,7 @@ export function Footer({ showKeywords = true }: FooterProps) {
                 VISIT ↗
               </a>
             </div>
-          ) : null}
+          ))}
         </div>
       </div>
 
@@ -219,6 +208,8 @@ export function Footer({ showKeywords = true }: FooterProps) {
           </p>
         )}
       </div>
-    </section>
+
+      <FooterIsland />
+    </footer>
   );
 }

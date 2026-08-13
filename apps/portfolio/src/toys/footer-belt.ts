@@ -1,68 +1,8 @@
 import type { ToyMount } from "./types";
+import { products } from "@/content/footer";
 import { readAccent } from "./accent";
 
-export const products = [
-  {
-    id: 1,
-    name: "Open Notion",
-    label: "OPEN NOTION",
-    tag: "BETA",
-    kind: "wire" as const,
-    url: "#",
-    bw: 196,
-    bh: 106,
-    desc: "Notion-style block editor for React. One JSON model, five output formats.",
-  },
-  {
-    id: 2,
-    name: "premium-ds",
-    label: "PREMIUM-DS",
-    tag: "LIVE" as const,
-    kind: "solid" as const,
-    url: "#",
-    bw: 188,
-    bh: 96,
-    desc: "The React component library behind my CMS — fields, tables, overlays, toasts.",
-  },
-  {
-    id: 3,
-    name: "Analytics SDK",
-    label: "ANALYTICS SDK",
-    tag: "LIVE" as const,
-    kind: "solid" as const,
-    url: "#",
-    bw: 212,
-    bh: 100,
-    desc: "Cookieless browser tracker plus crawler middleware. One script, no consent banner.",
-  },
-  {
-    id: 4,
-    name: "Analytics MCP",
-    label: "ANALYTICS MCP",
-    tag: "LIVE" as const,
-    kind: "solid" as const,
-    url: "#",
-    bw: 212,
-    bh: 92,
-    desc: "MCP server that lets an agent instrument a site and query its own traffic.",
-  },
-  {
-    id: 5,
-    name: "fb-sdk",
-    label: "FB-SDK",
-    tag: "LIVE" as const,
-    kind: "solid" as const,
-    url: "#",
-    bw: 140,
-    bh: 108,
-    desc: "Typed Facebook Graph API client. Ask for fields, await exactly that shape.",
-  },
-];
-
-type Props = {
-  showKeywords?: boolean;
-  onStateChange?: (state: { mode: number; pinned: boolean }) => void;
-};
+type Props = Record<string, never>;
 
 type Crate = {
   id: number;
@@ -119,7 +59,7 @@ type Lever = {
   len: number;
 };
 
-export const mountFooterBelt: ToyMount<Props> = (root, props) => {
+export const mountFooterBelt: ToyMount<Props> = (root) => {
   let canvas: HTMLCanvasElement | null = null;
   let ctx: CanvasRenderingContext2D | null = null;
   let raf = 0;
@@ -163,7 +103,8 @@ export const mountFooterBelt: ToyMount<Props> = (root, props) => {
 
   const setState = (newState: Partial<typeof state>) => {
     state = { ...state, ...newState };
-    props.onStateChange?.(state);
+    root.dataset.mode = String(state.mode);
+    root.dataset.pinned = String(state.pinned);
   };
 
   const getP = (e: PointerEvent): Point => {

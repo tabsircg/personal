@@ -32,6 +32,19 @@
   animation: fadeUp 0.35s ease both;
 }
 
+.footer [data-sky-panel] {
+  display: none;
+}
+
+.footer[data-mode="0"] [data-sky-panel="0"],
+.footer[data-mode="1"] [data-sky-panel="1"],
+.footer[data-mode="2"] [data-sky-panel="2"],
+.footer[data-mode="3"] [data-sky-panel="3"],
+.footer[data-mode="4"] [data-sky-panel="4"],
+.footer[data-mode="5"] [data-sky-panel="5"] {
+  display: block;
+}
+
 .footer__title {
   margin: 0;
   font-family: var(--font-display);
