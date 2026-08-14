@@ -32,11 +32,6 @@ export function Services({ showPrices = true }: Props) {
               <h2 className="services__title">
                 SYMPTOMS, <span>THEN A FIX.</span>
               </h2>
-              <p className="services__description">
-                Full-stack builds, Next.js interfaces, AI automation. Turn the
-                dial to the sentence that sounds like your week — the fix, the
-                scope and the price are already written.
-              </p>
             </div>
 
             <div className="services__divider-1" />
@@ -54,16 +49,6 @@ export function Services({ showPrices = true }: Props) {
                       className="services__dial-canvas"
                     />
                     <div className="services__dial-center">
-                      {SYMPTOMS.map((symptom, i) => (
-                        <div key={symptom.nameA} data-dial-panel={i}>
-                          <div className="services__symptom-name-a">
-                            {symptom.nameA}
-                          </div>
-                          <div className="services__symptom-name-b">
-                            {symptom.nameB}
-                          </div>
-                        </div>
-                      ))}
                       <div className="services__dial-divider" />
                       <div className="services__drag-hint">
                         ( DRAG TO TURN )
@@ -201,11 +186,6 @@ export function Services({ showPrices = true }: Props) {
                         <div className="services__faq-answer-wrapper">
                           <div className="services__faq-answer">
                             <p className="services__faq-answer-text">{row.a}</p>
-                            <div className="services__faq-answer-details">
-                              <span>{row.d1}</span>
-                              <span className="services__faq-detail-divider" />
-                              <span>{row.d2}</span>
-                            </div>
                           </div>
                         </div>
                       </div>

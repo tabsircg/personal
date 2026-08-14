@@ -67,12 +67,6 @@ export function About() {
         </div>
 
         <div className="about__plateau">
-          <div className="about__span-top dim-run">
-            <span className="dim-run__span" />
-            <span className="dim-run__reading">100+ USERS SERVED</span>
-            <span className="dim-run__span" />
-          </div>
-
           <div className="about__frame">
             <img
               src="/headshot.webp"
@@ -114,15 +108,6 @@ export function About() {
           <a className="cta" href="mailto:hello@tabsircg.com">
             START THE CONVERSATION →
           </a>
-
-          <div className="about__social">
-            <a className="cta cta--ghost" href="https://github.com/tabsir">
-              GITHUB ↗
-            </a>
-            <a className="cta cta--ghost" href="https://x.com/tabsircg">
-              X ↗
-            </a>
-          </div>
         </div>
       </div>
     </section>

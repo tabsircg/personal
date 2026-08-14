@@ -21,11 +21,6 @@ const DAMPING = 0.82;
 const TIER_ALPHAS = [0.95, 0.8, 0.35];
 const TIER_SIZES = [0.5, 0.4, 0.63];
 
-const READOUT_OFFSET_X = 16;
-const READOUT_OFFSET_Y = 14;
-const READOUT_MARGIN_X = 180;
-const READOUT_MARGIN_Y = 50;
-
 type Particle = {
   hx: number;
   hy: number;
@@ -67,9 +62,6 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
       raf = null;
     }
   };
-
-  const fmt = (n: number) =>
-    String(Math.max(0, Math.round(n))).padStart(4, "0");
 
   const mount = async () => {
     for (let i = 0; i < 300; i++) {
@@ -269,43 +261,11 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
 
     fm.x = x;
     fm.y = y;
-
-    const xline = root.querySelector<HTMLElement>('[data-ref="f2xLine"]');
-    if (xline) {
-      xline.style.transform = `translateX(${e.clientX - r.left}px)`;
-      xline.style.opacity = "1";
-    }
-
-    const yline = root.querySelector<HTMLElement>('[data-ref="f2yLine"]');
-    if (yline) {
-      yline.style.transform = `translateY(${e.clientY - r.top}px)`;
-      yline.style.opacity = "1";
-    }
-
-    const readout = root.querySelector<HTMLElement>('[data-ref="f2Readout"]');
-    if (readout) {
-      const rx = Math.min(
-        e.clientX - r.left + READOUT_OFFSET_X,
-        r.width - READOUT_MARGIN_X,
-      );
-      const ry = Math.min(
-        e.clientY - r.top + READOUT_OFFSET_Y,
-        r.height - READOUT_MARGIN_Y,
-      );
-      readout.style.transform = `translate(${rx}px, ${ry}px)`;
-      readout.style.opacity = "1";
-      readout.textContent = `X ${fmt(x)} · Y ${fmt(y)}`;
-    }
   };
 
   const leave = () => {
     fm.x = -9000;
     fm.y = -9000;
-
-    for (const ref of ["f2xLine", "f2yLine", "f2Readout"]) {
-      const el = root.querySelector<HTMLElement>(`[data-ref="${ref}"]`);
-      if (el) el.style.opacity = "0";
-    }
   };
 
   root.addEventListener("mousemove", move);

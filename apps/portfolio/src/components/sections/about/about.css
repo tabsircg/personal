@@ -50,11 +50,6 @@
   color: var(--ink-5);
 }
 
-.about__span-top {
-  margin-bottom: var(--space-2);
-  pointer-events: none;
-}
-
 .about__span-side {
   align-self: stretch;
   margin: var(--space-5) 0;
@@ -158,12 +153,7 @@
   gap: var(--space-4);
 }
 
-.about__social {
-  display: flex;
-  gap: var(--space-5);
-}
-
-@container (max-width: 900px) {
+@media (max-width: 900px) {
   .about__figure {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
@@ -190,6 +180,10 @@
 
   .leader__line {
     width: var(--space-4);
+  }
+
+  .about__plateau {
+    width: 100%;
   }
 
   .about__base {

@@ -17,22 +17,6 @@ export function Hero() {
         />
 
         <div className="hero__vignette" />
-
-        <div data-ref="f2xLine" className="hero__xline" />
-        <div data-ref="f2yLine" className="hero__yline" />
-
-        <div data-ref="f2Readout" className="hero__readout">
-          X 0000 · Y 0000
-        </div>
-      </div>
-
-      <div className="hero__top">
-        <div className="hero__badge label">TABSIR — FULL-STACK DEVELOPER</div>
-
-        <div className="hero__badge hero__badge--live label">
-          <span className="hero__pulse" />
-          OPEN FOR WORK — Q3 2026
-        </div>
       </div>
 
       <div className="hero__center">

@@ -5,7 +5,6 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: var(--pad-block) 0 0;
   color: var(--ink-1);
-  cursor: crosshair;
 }
 
 .hero__field {
@@ -56,84 +55,8 @@
   pointer-events: none;
 }
 
-.hero__xline {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  background: var(--line-strong);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.hero__yline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background: var(--line-strong);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.hero__readout {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  pointer-events: none;
-  font-family: var(--font-mono);
-  font-size: var(--size-label);
-  letter-spacing: 0.12em;
-  color: var(--accent);
-  background: var(--void);
-  padding: 3px 6px;
-}
-
-.hero__top {
-  margin-inline: var(--gutter);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.hero__badge {
-  font-family: var(--font-mono);
-  font-size: var(--size-label);
-  letter-spacing: 0.18em;
-  color: var(--ink-4);
-}
-
-.hero__badge--live {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink-3);
-}
-
-.hero__pulse {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--accent);
-  border-radius: 50%;
-  animation: om-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes om-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
 .hero__center {
+  grid-row: 2;
   margin-inline: var(--gutter);
   display: flex;
   flex-direction: column;
@@ -181,7 +104,7 @@
 }
 
 .hero__actions {
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -190,6 +113,7 @@
 }
 
 .hero__stats {
+  grid-row: 3;
   margin-inline: var(--gutter);
   border-top: 1px solid var(--line);
   display: flex;
@@ -221,7 +145,7 @@
 .hero__stat-label {
   font-family: var(--font-mono);
   font-size: var(--size-label);
-  letter-spacing: 0.2em;
+  letter-spacing: var(--track-label);
   color: var(--ink-4);
   text-align: center;
 }

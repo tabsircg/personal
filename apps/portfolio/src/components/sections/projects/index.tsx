@@ -57,7 +57,11 @@ export function Projects() {
                         <div className="projects__kicker">{proj.role}</div>
                         <p className="projects__description">{proj.dek}</p>
                         <div data-ref="stacks" className="projects__stack">
-                          {proj.stack.join(" · ")}
+                          {proj.stack.map((tech) => (
+                            <span key={tech} className="projects__stack-pill">
+                              {tech}
+                            </span>
+                          ))}
                         </div>
                         <div className="sr-only">
                           <span>{proj.url}</span>
