@@ -40,7 +40,11 @@ export function Projects() {
             <div data-ref="rail" className="projects__rail">
               {projectsData.map((proj) => (
                 <div key={proj.name} className="projects__row">
-                  <div data-ref="heads" className="projects__head">
+                  <div
+                    data-ref="heads"
+                    data-active="false"
+                    className="projects__head"
+                  >
                     <span className="projects__name">{proj.name}</span>
                     <span className="projects__year">
                       {proj.year.replace(/—/g, "⁠—⁠")}

@@ -111,7 +111,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   const section = root;
   const D = projectsData;
   const pickCleanups: Array<() => void> = [];
-  let activeI = 0;
+  let activeI: number | null = null;
 
   let alive = true;
   let offscreen = false;
@@ -784,7 +784,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     startSnap(dockP(i), 750);
   }
 
-  function markActive(active: number) {
+  function markActive(active: number | null) {
     (els.heads || []).forEach((el, i) => {
       if (el) el.dataset.active = String(i === active);
     });
@@ -1332,14 +1332,15 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       if (!_rowO.length) _rowO = E.exps.map(() => 0);
 
       if (bestDf > 0.35) _panelI = bestI;
-      if (bestDf > 0.35 && bestI !== activeI) {
-        activeI = bestI;
-        markActive(activeI);
-        section.dataset.active = String(activeI);
-      }
       const pFirst = dockP(0);
       const pLast = dockP(D.length - 1);
       if (sm < pFirst - 0.05 || sm > pLast + 0.05) _panelI = null;
+
+      if (_panelI !== activeI) {
+        activeI = _panelI;
+        markActive(activeI);
+        if (activeI !== null) section.dataset.active = String(activeI);
+      }
 
       let maxO = 0;
       E.exps.forEach((el, i) => {
