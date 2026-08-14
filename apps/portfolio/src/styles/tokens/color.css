@@ -19,6 +19,7 @@
   --line-faint: rgb(255 255 255 / 0.025);
 
   --scrim: rgb(0 0 0 / 0.44);
+  --recess: rgb(0 0 0 / 0.45);
   --shadow-1: 0 22px 44px -20px rgb(0 0 0 / 0.6);
   --shadow-2: 0 44px 96px rgb(0 0 0 / 0.62);
   --shadow-drop: drop-shadow(-10px 12px 18px rgb(0 0 0 / 0.5));

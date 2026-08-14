@@ -30,7 +30,7 @@
 }
 
 .plate--recessed {
-  --plate-tint: rgb(0 0 0 / 0.45);
+  --plate-tint: var(--recess);
 }
 
 .plate--recessed::before {
