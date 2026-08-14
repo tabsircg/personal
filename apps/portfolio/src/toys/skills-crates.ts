@@ -60,11 +60,16 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   let yardW = yard.clientWidth;
   let yardH = yard.clientHeight;
   let bandTop = 0;
+  let reachTop = 0;
 
   const measureYard = () => {
     yardW = yard.clientWidth;
     yardH = yard.clientHeight;
     bandTop = Math.max(0, yardH - (stage?.clientHeight ?? yardH));
+    reachTop = Math.max(
+      yardH * CEILING,
+      root.getBoundingClientRect().top - yard.getBoundingClientRect().top,
+    );
   };
 
   const pt = (e: PointerEvent) => {
@@ -112,7 +117,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
       Math.min(yardW * WALL_RIGHT - s.w, p.x - drag.ox),
     );
     const ny = Math.max(
-      bandTop,
+      reachTop,
       Math.min(yardH - FLOOR_INSET - s.h, p.y - drag.oy),
     );
     s.vx = s.vx * 0.4 + (nx - s.x) * 60 * 0.6;
