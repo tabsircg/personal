@@ -145,7 +145,7 @@
 
 .hero__mark {
   flex: 1;
-  min-height: clamp(72px, 9cqw, 200px);
+  min-height: clamp(64px, 7cqw, 150px);
   pointer-events: none;
 }
 
@@ -181,7 +181,7 @@
 }
 
 .hero__actions {
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -202,7 +202,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  padding: var(--space-5) var(--space-3);
+  padding: var(--space-4) var(--space-3);
 }
 
 .hero__stat:not(:first-child) {

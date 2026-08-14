@@ -5,7 +5,7 @@ type Props = Record<string, never>;
 
 const WORDMARK = "TABSIR";
 const WORDMARK_PROBE_SIZE = 100;
-const WORDMARK_BAND_FILL = 0.94;
+const WORDMARK_BAND_FILL = 0.84;
 const WORDMARK_WIDTH_LIMIT = 0.46;
 
 const SAMPLE_STEP_RATIO = 0.024;
