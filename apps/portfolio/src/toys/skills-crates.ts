@@ -3,6 +3,21 @@ import { readAccent } from "./accent";
 
 type Props = Record<string, never>;
 
+const YARD_W = 1920;
+const YARD_H = 1080;
+
+const WALL_LEFT = 42 / YARD_W;
+const WALL_RIGHT = 1878 / YARD_W;
+const CEILING = 26 / YARD_H;
+const FLOOR = 1006 / YARD_H;
+const SCATTER_INSET = 50 / YARD_W;
+const SCATTER_SPAN = 1800 / YARD_W;
+const SCATTER_SPREAD = 220 / YARD_W;
+const DROP_LIFT = 140 / YARD_H;
+const DROP_SPAN = 700 / YARD_H;
+const DROP_STAGGER = 40 / YARD_H;
+const GRAVITY = 2400 / YARD_H;
+
 type State = {
   el: HTMLElement;
   name: string;
@@ -41,12 +56,17 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     return { destroy() {} };
   }
 
+  let yardW = yard.clientWidth;
+  let yardH = yard.clientHeight;
+
+  const measureYard = () => {
+    yardW = yard.clientWidth;
+    yardH = yard.clientHeight;
+  };
+
   const pt = (e: PointerEvent) => {
     const r = yard.getBoundingClientRect();
-    return {
-      x: ((e.clientX - r.left) / r.width) * 1920,
-      y: ((e.clientY - r.top) / r.height) * 1080,
-    };
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
   const place = (s: State) => {
@@ -56,9 +76,13 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
 
   const scatter = () => {
     st.forEach((s, i) => {
-      s.x = 50 + Math.random() * (1800 - s.w);
-      s.y = -140 - Math.random() * 700 - i * 40;
-      s.vx = (Math.random() - 0.5) * 220;
+      const span = Math.max(0, yardW * SCATTER_SPAN - s.w);
+      s.x = yardW * SCATTER_INSET + Math.random() * span;
+      s.y =
+        -yardH * DROP_LIFT -
+        Math.random() * yardH * DROP_SPAN -
+        i * yardH * DROP_STAGGER;
+      s.vx = (Math.random() - 0.5) * yardW * SCATTER_SPREAD;
       s.vy = 0;
     });
   };
@@ -80,8 +104,14 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     if (!drag) return;
     const p = pt(e);
     const s = drag.s;
-    const nx = Math.max(42, Math.min(1878 - s.w, p.x - drag.ox));
-    const ny = Math.max(26, Math.min(1006 - s.h, p.y - drag.oy));
+    const nx = Math.max(
+      yardW * WALL_LEFT,
+      Math.min(yardW * WALL_RIGHT - s.w, p.x - drag.ox),
+    );
+    const ny = Math.max(
+      yardH * CEILING,
+      Math.min(yardH * FLOOR - s.h, p.y - drag.oy),
+    );
     s.vx = s.vx * 0.4 + (nx - s.x) * 60 * 0.6;
     s.vy = s.vy * 0.4 + (ny - s.y) * 60 * 0.6;
     s.x = nx;
@@ -104,6 +134,8 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
 
   const boot = () => {
     if (dead) return;
+
+    measureYard();
 
     const text = (el: HTMLElement, ref: string) =>
       el.querySelector<HTMLElement>(`[data-${ref}]`)?.textContent ?? "";
@@ -131,11 +163,6 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
 
     scatter();
 
-    const FLOOR = 1006;
-    const L = 42;
-    const RW = 1878;
-    const CEIL = 26;
-    const G = 2400;
     let last = performance.now();
 
     const tick = (now: number) => {
@@ -143,9 +170,15 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
       const dt = Math.min(0.032, (now - last) / 1000);
       last = now;
 
+      const floor = yardH * FLOOR;
+      const left = yardW * WALL_LEFT;
+      const right = yardW * WALL_RIGHT;
+      const ceiling = yardH * CEILING;
+      const gravity = yardH * GRAVITY;
+
       for (const s of st) {
         if (drag && drag.s === s) continue;
-        s.vy += G * dt;
+        s.vy += gravity * dt;
         s.vx *= 0.999;
         s.x += s.vx * dt;
         s.y += s.vy * dt;
@@ -196,20 +229,20 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
           place(s);
           continue;
         }
-        if (s.x < L) {
-          s.x = L;
+        if (s.x < left) {
+          s.x = left;
           s.vx *= -0.3;
         }
-        if (s.x + s.w > RW) {
-          s.x = RW - s.w;
+        if (s.x + s.w > right) {
+          s.x = right - s.w;
           s.vx *= -0.3;
         }
-        if (s.y < CEIL) {
-          s.y = CEIL;
+        if (s.y < ceiling) {
+          s.y = ceiling;
           s.vy *= -0.3;
         }
-        if (s.y + s.h > FLOOR) {
-          s.y = FLOOR - s.h;
+        if (s.y + s.h > floor) {
+          s.y = floor - s.h;
           s.vy *= -0.26;
           s.vx *= 0.94;
           if (Math.abs(s.vy) < 40) s.vy = 0;
@@ -248,6 +281,9 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     reshuffleBtn.addEventListener("click", reshuffle);
   }
 
+  const resizeObserver = new ResizeObserver(measureYard);
+  resizeObserver.observe(yard);
+
   boot();
 
   return {
@@ -265,6 +301,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     destroy() {
       dead = true;
       if (raf !== null) cancelAnimationFrame(raf);
+      resizeObserver.disconnect();
 
       yard.removeEventListener("pointermove", yardMove);
       yard.removeEventListener("pointerup", yardUp);

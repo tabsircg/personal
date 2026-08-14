@@ -36,7 +36,7 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
     if (!cv || dead) return;
 
     try {
-      await document.fonts.load("320px Anton", "TABSIR");
+      await document.fonts.load("250px Anton", "TABSIR");
       await document.fonts.ready;
     } catch (e) {}
 
@@ -49,10 +49,10 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
     if (!octx) return;
 
     octx.fillStyle = "#fff";
-    octx.font = "320px Anton, sans-serif";
+    octx.font = "250px Anton, sans-serif";
     octx.textAlign = "center";
     octx.textBaseline = "middle";
-    octx.fillText("TABSIR", W / 2, 402);
+    octx.fillText("TABSIR", W / 2, H * 0.22);
 
     const img = octx.getImageData(0, 0, W, H).data;
     const R = Math.random;

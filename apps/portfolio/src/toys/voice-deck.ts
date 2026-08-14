@@ -7,6 +7,10 @@ type Props = {
   oblique: number;
 };
 
+const LINE_SPOKEN_OPACITY = "1";
+const LINE_UPCOMING_OPACITY = "0.45";
+const LINE_UPCOMING_SHIFT = "translateX(10px)";
+
 type Card = {
   el: HTMLElement;
   i: number;
@@ -375,8 +379,8 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
       if (!on) {
         Array.from(b.querySelectorAll<HTMLElement>("[data-at]")).forEach(
           (p) => {
-            p.style.opacity = ".14";
-            p.style.transform = "translateX(10px)";
+            p.style.opacity = LINE_UPCOMING_OPACITY;
+            p.style.transform = LINE_UPCOMING_SHIFT;
           },
         );
       }
@@ -518,8 +522,11 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
         if (t >= parseFloat(p.getAttribute("data-at") ?? "0")) active = i;
       });
       lines.forEach((p, i) => {
-        p.style.opacity = String(i === active ? 1 : i < active ? 0.3 : 0.14);
-        p.style.transform = "translateX(" + (i > active ? 10 : 0) + "px)";
+        const upcoming = i > active;
+        p.style.opacity = upcoming
+          ? LINE_UPCOMING_OPACITY
+          : LINE_SPOKEN_OPACITY;
+        p.style.transform = upcoming ? LINE_UPCOMING_SHIFT : "none";
       });
     }
   };
@@ -640,12 +647,15 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
     tpy = 0;
 
     blocks.forEach((b, i) => {
-      b.style.position = i === 0 ? "relative" : "absolute";
-      b.style.inset = i === 0 ? "auto" : "0";
-      b.style.opacity = i === 0 ? "1" : "0";
+      const front = i === 0;
+      b.style.position = front ? "relative" : "absolute";
+      b.style.inset = front ? "auto" : "0";
+      b.style.opacity = front ? "1" : "0";
       Array.from(b.querySelectorAll<HTMLElement>("[data-at]")).forEach((p) => {
-        p.style.opacity = ".14";
-        p.style.transform = "translateX(10px)";
+        p.style.opacity = front
+          ? LINE_SPOKEN_OPACITY
+          : LINE_UPCOMING_OPACITY;
+        p.style.transform = front ? "none" : LINE_UPCOMING_SHIFT;
       });
     });
 

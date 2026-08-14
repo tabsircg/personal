@@ -21,6 +21,9 @@ const PLACEHOLDER_MARGIN = 16;
 const PLACEHOLDER_TICK = 12;
 const PLACEHOLDER_LINE = 2;
 const PLACEHOLDER_STROKE = "rgba(242,245,244,.09)";
+const PLACEHOLDER_LABEL_COLOR = "rgba(242,245,244,.34)";
+const PLACEHOLDER_LABEL_SIZE = 20;
+const PLACEHOLDER_LABEL_TRACKING = 5;
 const BLINK_SIZE = 6;
 const BLINK_GAP = 8;
 const BLINK_PERIOD = 800;
@@ -235,7 +238,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     }
   };
 
-  function phTex(): PlaceholderTexture {
+  function phTex(label: string): PlaceholderTexture {
     const W = PLACEHOLDER_W;
     const H = PLACEHOLDER_H;
     const c = document.createElement("canvas");
@@ -260,6 +263,15 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       x.lineTo(cx, cy + sy * t);
       x.stroke();
     });
+    x.fillStyle = PLACEHOLDER_LABEL_COLOR;
+    x.font = PLACEHOLDER_LABEL_SIZE + 'px "JetBrains Mono", monospace';
+    try {
+      x.letterSpacing = PLACEHOLDER_LABEL_TRACKING + "px";
+    } catch (e) {}
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillText(label.toUpperCase(), W / 2, H / 2);
+
     const tex = new THREE.CanvasTexture(c);
     tex.anisotropy = renderer!.capabilities.getMaxAnisotropy();
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -951,7 +963,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
       const sideMat = new THREE.MeshBasicMaterial({ color: BODY });
       const takes = p.media.map((m, ti) => {
-        const ph = phTex();
+        const ph = phTex(m.label);
         const front = new THREE.MeshBasicMaterial({
           map: ph.tex,
           toneMapped: false,
