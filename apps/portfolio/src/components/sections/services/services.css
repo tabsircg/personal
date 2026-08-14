@@ -368,7 +368,7 @@
 }
 
 .services__faq-wrapper {
-  padding-left: 0;
+  padding-left: clamp(48px, 5cqw, 96px);
 }
 
 .services__faq-header {

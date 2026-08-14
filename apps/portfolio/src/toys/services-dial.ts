@@ -18,6 +18,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
 
   const TAU = Math.PI * 2;
   const Q = Math.PI / 2;
+  const ELBOW_DROP = 0.74;
 
   const cv = root.querySelector<HTMLCanvasElement>('[data-ref="dialCanvas"]');
   const wrap = root.querySelector<HTMLDivElement>('[data-ref="dialWrap"]');
@@ -227,8 +228,9 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     const gut = Math.max(18, Math.min(60, boxM.l * 0.4));
     const busX = Math.max(2, boxM.l - gut);
     const nodeEnd = boxM.l - gut * 0.4;
-    const elbowY = bandM.b + (rows[0] - bandM.b) * 0.45;
     const rr = Math.min(9, gut * 0.3);
+    const elbowY =
+      startY + Math.max(rr * 2, (bandM.b - startY) * ELBOW_DROP);
     if (ny == null) ny = rows[faqOpen] ?? rows[0];
     ny += ((rows[faqOpen] ?? rows[0]) - ny) * 0.17;
 
