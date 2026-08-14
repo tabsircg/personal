@@ -43,7 +43,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 .hero__vignette {
@@ -144,22 +143,19 @@
   text-align: center;
 }
 
-.hero__instruction {
-  margin-top: var(--space-5);
-  font-family: var(--font-mono);
-  font-size: var(--size-label);
-  letter-spacing: 0.2em;
-  color: var(--ink-5);
+.hero__mark {
+  flex: 1;
+  min-height: clamp(72px, 9cqw, 200px);
   pointer-events: none;
 }
 
 .hero__lede {
   width: 100%;
-  max-width: min(100%, 1120px);
 }
 
 .hero__headline {
-  margin: 0;
+  margin: 0 auto;
+  max-width: min(100%, 12.2em);
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: var(--size-hero);

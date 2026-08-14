@@ -36,6 +36,8 @@ export function Hero() {
       </div>
 
       <div className="hero__center">
+        <div data-ref="mark" className="hero__mark" />
+
         <div className="hero__lede">
           <h1 className="hero__headline">
             AI writes demos.{" "}
@@ -54,10 +56,6 @@ export function Hero() {
             <a className="cta cta--quiet" href="mailto:hello@tabsircg.com">
               HELLO@TABSIRCG.COM
             </a>
-          </div>
-
-          <div className="hero__instruction label">
-            ( INTERACTIVE — RUN YOUR CURSOR THROUGH THE FIELD )
           </div>
         </div>
       </div>
