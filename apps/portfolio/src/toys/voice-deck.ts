@@ -522,11 +522,9 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
         if (t >= parseFloat(p.getAttribute("data-at") ?? "0")) active = i;
       });
       lines.forEach((p, i) => {
-        const upcoming = i > active;
-        p.style.opacity = upcoming
-          ? LINE_UPCOMING_OPACITY
-          : LINE_SPOKEN_OPACITY;
-        p.style.transform = upcoming ? LINE_UPCOMING_SHIFT : "none";
+        const spoken = i === active;
+        p.style.opacity = spoken ? LINE_SPOKEN_OPACITY : LINE_UPCOMING_OPACITY;
+        p.style.transform = spoken ? "none" : LINE_UPCOMING_SHIFT;
       });
     }
   };
