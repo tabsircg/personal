@@ -2,7 +2,6 @@
   container-type: inline-size;
   position: relative;
   isolation: isolate;
-  background: var(--void);
   color: var(--ink-1);
 }
 
@@ -12,6 +11,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  background-color: var(--plate-tint, transparent);
   background-image:
     radial-gradient(
       1000px 620px at 82% -8%,
@@ -22,31 +22,27 @@
       1300px 760px at 2% 110%,
       var(--accent-wash-soft),
       transparent 72%
-    ),
-    repeating-linear-gradient(
-      var(--line-faint) 0 1px,
-      transparent 1px var(--grid-step)
-    ),
-    repeating-linear-gradient(
-      90deg,
-      var(--line-faint) 0 1px,
-      transparent 1px var(--grid-step)
     );
-}
-
-.plate::after {
-  content: "";
-  position: absolute;
-  inset: var(--frame-inset);
-  z-index: 6;
-  pointer-events: none;
-  border: 1px solid var(--line);
-}
-
-.plate--flush::after {
-  content: none;
 }
 
 .plate--bare::before {
   background-image: none;
+}
+
+.plate--recessed {
+  --plate-tint: rgb(0 0 0 / 0.45);
+}
+
+.plate--recessed::before {
+  background-image:
+    radial-gradient(
+      1000px 620px at 18% -8%,
+      var(--accent-wash),
+      transparent 70%
+    ),
+    radial-gradient(
+      1300px 760px at 98% 110%,
+      var(--accent-wash-soft),
+      transparent 72%
+    );
 }

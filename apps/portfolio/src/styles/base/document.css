@@ -4,6 +4,7 @@ html {
 }
 
 body {
+  position: relative;
   background: var(--void);
   color: var(--ink-1);
   font-family: var(--font-sans);
@@ -13,6 +14,33 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      var(--line-faint) 0 1px,
+      transparent 1px var(--grid-step)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--line-faint) 0 1px,
+      transparent 1px var(--grid-step)
+    );
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: var(--frame-inset);
+  z-index: 90;
+  pointer-events: none;
+  border: 1px solid var(--line);
 }
 
 ::selection {

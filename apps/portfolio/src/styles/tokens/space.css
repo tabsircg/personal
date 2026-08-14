@@ -4,6 +4,17 @@
   --space-3: 16px;
   --space-4: 24px;
   --space-5: 48px;
+  --space-6: 64px;
+  --space-7: 96px;
+  --space-8: 128px;
+
+  --gutter: clamp(24px, 4cqw, 72px);
+  --pad-block: clamp(48px, 5cqw, 96px);
+
+  --stack-label: var(--space-3);
+  --stack-head: var(--space-6);
+  --stack-block: var(--space-7);
+  --stack-region: var(--space-8);
 
   --grid-step: 96px;
   --frame-inset: 20px;

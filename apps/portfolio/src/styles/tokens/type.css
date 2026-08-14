@@ -3,12 +3,12 @@
   --font-sans: var(--grotesk), system-ui, sans-serif;
   --font-mono: var(--jetbrains), ui-monospace, monospace;
 
-  --size-display: clamp(40px, 5.9cqw, 112px);
-  --size-title: clamp(24px, 2.2cqw, 42px);
-  --size-statement: clamp(21px, 2.3cqw, 44px);
-  --size-name: clamp(22px, 1.7cqw, 32px);
-  --size-body: clamp(15px, 1cqw, 19px);
-  --size-value: clamp(12px, 0.8cqw, 15px);
-  --size-cta: clamp(10.5px, 0.68cqw, 12.5px);
-  --size-label: clamp(9.5px, 0.6cqw, 11px);
+  --size-hero: clamp(40px, 5.88cqw, 112px);
+  --size-display: clamp(30px, 4.28cqw, 80px);
+  --size-feature: clamp(22px, 2.67cqw, 48px);
+  --size-statement: clamp(19px, 1.87cqw, 34px);
+  --size-lead: clamp(17px, 1.34cqw, 24px);
+  --size-body: clamp(15px, 1.07cqw, 18px);
+  --size-meta: clamp(12px, 0.87cqw, 15px);
+  --size-label: clamp(10.5px, 0.735cqw, 12px);
 }

@@ -4,7 +4,7 @@
   gap: var(--space-1);
   font-family: var(--font-mono);
   font-weight: 500;
-  font-size: var(--size-cta);
+  font-size: var(--size-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -47,5 +47,5 @@
 }
 
 .cta--lg {
-  font-size: clamp(14px, 0.95cqw, 17px);
+  font-size: var(--size-body);
 }
