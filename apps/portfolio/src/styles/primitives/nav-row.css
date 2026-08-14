@@ -19,6 +19,6 @@
   font-family: var(--font-mono);
   font-weight: 400;
   font-size: var(--size-label);
-  letter-spacing: 0.18em;
+  letter-spacing: var(--track-label);
   color: var(--ink-5);
 }

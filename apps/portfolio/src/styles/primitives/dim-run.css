@@ -23,7 +23,7 @@
   font-family: var(--font-mono);
   font-weight: 400;
   font-size: var(--size-label);
-  letter-spacing: 0.18em;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--ink-4);
   white-space: nowrap;

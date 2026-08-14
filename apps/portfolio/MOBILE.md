@@ -37,11 +37,28 @@ The display end shrinks to ~37%; the label end only to ~87%. Net effect:
 - desktop `hero : body` = 98 / 16.5 = **5.9×**
 - mobile `hero : body` = 36 / 14 = **2.6×**
 
-The scale is compressed **2.3×**. And at the small end there is now effectively
-one step left: label 10 → meta 11.5 → body 14. A 10px mono uppercase eyebrow at
-`letter-spacing: 0.18em` occupies more optical weight than 14px sans body text,
-so the eyebrow reads *louder* than the paragraph it introduces. That is exactly
-the reported symptom, and it is arithmetic, not taste.
+The scale is compressed **2.3×**. Worth being precise about *where*: the
+`label : body` ratio is 0.71 on mobile against 0.70 on desktop — proportionally
+unchanged. So the eyebrows are not too large relative to body text. Two other
+things produce the reported symptom:
+
+1. **The loud end has no authority left.** With nothing on the page above 36px,
+   there is no voice for a 10px eyebrow to feel quiet *against*. Hierarchy is
+   comparative; flatten the top and the bottom rises to meet it.
+2. **Optical weight, not point size.** 10px mono, uppercase, at
+   `letter-spacing: 0.18em` occupies more horizontal space and more visual
+   attention than 14px sans body text. Tracking is a display-scale device
+   applied at caption scale.
+
+Absolute size compounds it: label 10 → meta 11.5 → body 14 leaves the whole
+small end inside 4px, so nothing there is distinguishable at a glance.
+
+**The mechanism.** `clamp(min, N·cqw, max)` has no intercept term, so it is a
+line through the origin — you can pick the desktop value or the mobile value,
+never both. Every token's mobile value was therefore whatever its own floor
+happened to be, chosen in isolation. The fix is
+`clamp(mobile, calc(C + N·cqw), desktop)`, which passes through both chosen
+endpoints.
 
 **39 distinct text roles render at 10px on mobile** — every eyebrow, every `.cta`,
 every stat label, the FAQ tags, the price/time labels, the copyright, the legal
@@ -391,25 +408,48 @@ explicit `min-height` / hit-area padding.
 
 ---
 
-## 6. Suggested order of work
+## 6. Order of work
 
 Ordered by damage-per-line-changed.
 
-1. **`.services__main-row { flex-wrap: nowrap }` in the ≤1100px block.** One
-   declaration, 25 → 0 overflowing elements. (§1.4)
-2. **`.footer__tiles` → `repeat(auto-fit, minmax(150px, 1fr))`.** One declaration,
-   restores 6 hidden social labels. (§3.8)
-3. **Fix the `.voice__stage` collapse.** Give the stage an intrinsic height so the
-   testimonial player exists on mobile at all. (§3.6)
-4. **Kill or relocate the dead `@container` rules** and decide the container
-   strategy for good. Unblocks notes. (§1.2)
-5. **Restore project names, metrics and stack to the mobile sheet.** (§3.5)
-6. **Re-derive the type scale as a mobile set** — the systemic fix for the
-   original complaint, and it also fixes most of §4. (§1.1)
-7. **Add a mobile space set** so `--stack-*` stops producing 128px voids. (§5)
-8. **Re-compose, don't rescale**: notes card, services dial, projects track,
-   footer conveyor. (§1.5, §3.4, §3.5, §3.7, §3.8)
+**Landed** — measured after: **zero** content overflow in any section at 390px and
+360px, and desktop at 1920px is byte-identical on every token.
 
-Items 1–5 are bug fixes and can land independently. Items 6–8 are the design work
-and should be decided together, because 6 and 7 change the measurements that 8
-composes against.
+1. ✅ **`flex-wrap: nowrap` on `.services__main-row` in the ≤1100px block.** One
+   declaration, 25 → 0 overflowing elements. (§1.4)
+2. ✅ **`.footer__tiles` to 2 columns below 900px.** Restores all 7 social labels;
+   6 of 7 handles now fit without ellipsis. (§3.8)
+3. ✅ **`.voice__stage` given an intrinsic height** — `clamp(230px, 62cqw, 420px)`
+   instead of `height: auto`. The testimonial player now renders at 242px. (§3.6)
+4. ✅ **Every section-level `@container` block converted to `@media`.** The dead
+   `.notes` rule now fires; the card went 145px → 342px. (§1.2)
+5. ✅ **Type scale re-derived with an intercept term** —
+   `clamp(mobile, calc(C + N·cqw), desktop)`. A pure `clamp(min, N·cqw, max)`
+   cannot hit a chosen mobile *and* desktop value independently, which is the
+   mechanical reason the mins bottomed out incoherently. Mobile set is now
+   42/31/23/19/16.5/15/12.5/11. (§1.1)
+6. ✅ **Stack, grid and frame tokens made fluid** — `--stack-region` 128 → 64px on
+   mobile, `--frame-inset` 20 → 10px. (§5)
+7. ✅ **Tracking tokenised** into `--track-tight` / `--track-label` / `--track-wide`
+   / `--track-cta`, each reduced ~45% below 640px. All 22 hard-coded
+   `letter-spacing` values ≥ 0.15em now reference a token. (§1.1)
+8. ✅ **Touch targets** — `.cta` is 44px; quiet/ghost variants and the footer legal
+   links get a 44px `::after` hit band under `(pointer: coarse)`; mininav ticks
+   are 44×44. (§4)
+
+**Remaining**
+
+9. **Restore project names, metrics and stack to the mobile sheet** — still hidden
+   by `layoutDOM()`'s narrow branch. This is toy code, not CSS. (§3.5, §2)
+10. **Re-compose, don't rescale.** The notes card is 342px now but its caption
+    still renders at ~7px because the card is a `scale()`d 1000px artboard — the
+    container fix was necessary and not sufficient. Same class of work for the
+    services dial (a radial drag control on touch), the projects track (640vh),
+    and the footer conveyor (600px canvas around a 180px belt).
+    (§1.5, §3.4, §3.5, §3.7, §3.8)
+11. **Drop `preserve-3d` on touch in voice** — the slab tilt shrinks the sound
+    button's rendered box to 40×43 even though its layout box is 44×44. (§3.6)
+
+**Known and accepted**: the skills crates stay under 44px because crate size *is*
+the data (how often a tool is reached for), and the interaction is a drag, not a
+tap.

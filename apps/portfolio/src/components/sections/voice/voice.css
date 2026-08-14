@@ -183,7 +183,7 @@
 .voice__timecode {
   font-family: var(--font-mono);
   font-size: var(--size-label);
-  letter-spacing: 0.16em;
+  letter-spacing: var(--track-tight);
   color: var(--ink-4);
 }
 
@@ -241,7 +241,7 @@
 .voice__meta-year {
   font-family: var(--font-mono);
   font-size: var(--size-label);
-  letter-spacing: 0.18em;
+  letter-spacing: var(--track-label);
   color: var(--ink-4);
 }
 
@@ -258,6 +258,6 @@
   }
 
   .voice [data-stage] {
-    height: auto !important;
+    height: clamp(230px, 62cqw, 420px) !important;
   }
 }

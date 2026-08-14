@@ -11,11 +11,11 @@
   --gutter: clamp(24px, 4cqw, 72px);
   --pad-block: clamp(48px, 5cqw, 96px);
 
-  --stack-label: var(--space-3);
-  --stack-head: var(--space-6);
-  --stack-block: var(--space-7);
-  --stack-region: var(--space-8);
+  --stack-label: clamp(12px, 1.05cqw, 16px);
+  --stack-head: clamp(32px, 4.2cqw, 64px);
+  --stack-block: clamp(48px, 6.3cqw, 96px);
+  --stack-region: clamp(64px, 8.4cqw, 128px);
 
-  --grid-step: 96px;
-  --frame-inset: 20px;
+  --grid-step: clamp(56px, 5cqw, 96px);
+  --frame-inset: clamp(10px, 1.05cqw, 20px);
 }

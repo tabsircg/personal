@@ -179,7 +179,7 @@
 
 .skills__scale-key {
   color: var(--ink-5);
-  letter-spacing: 0.2em;
+  letter-spacing: var(--track-label);
 }
 
 .skills__readout {
@@ -187,12 +187,12 @@
 }
 
 .skills__hint {
-  letter-spacing: 0.2em;
+  letter-spacing: var(--track-label);
   color: var(--ink-5);
   white-space: nowrap;
 }
 
-@container (max-width: 900px) {
+@media (max-width: 900px) {
   .skills__head {
     flex-direction: column;
   }
@@ -203,5 +203,16 @@
 
   .skills__title {
     white-space: normal;
+  }
+
+  .skills__scale {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .skills__scale-line {
+    white-space: normal;
+    overflow: visible;
   }
 }

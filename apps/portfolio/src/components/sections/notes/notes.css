@@ -61,7 +61,7 @@
 .notes__index-label {
   margin-bottom: var(--stack-label);
   display: block;
-  letter-spacing: 0.2em;
+  letter-spacing: var(--track-label);
   color: var(--ink-5);
   font-size: var(--size-label);
 }
@@ -157,7 +157,7 @@
   content: attr(data-label);
   font-family: var(--font-mono);
   font-size: var(--size-lead);
-  letter-spacing: 0.22em;
+  letter-spacing: var(--track-wide);
   text-transform: uppercase;
   color: var(--ink-5);
 }
@@ -181,7 +181,7 @@
 .notes__caption-meta {
   font-family: var(--font-mono);
   font-size: var(--size-label);
-  letter-spacing: 0.18em;
+  letter-spacing: var(--track-label);
   color: var(--ink-5);
   text-transform: uppercase;
 }
@@ -239,7 +239,7 @@
   touch-action: none;
 }
 
-@container (max-width: 900px) {
+@media (max-width: 900px) {
   .notes {
     --notes-fit: calc(100cqw - 2 * var(--gutter));
   }

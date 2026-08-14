@@ -3,12 +3,26 @@
   --font-sans: var(--grotesk), system-ui, sans-serif;
   --font-mono: var(--jetbrains), ui-monospace, monospace;
 
-  --size-hero: clamp(36px, 5.15cqw, 98px);
-  --size-display: clamp(27px, 3.75cqw, 70px);
-  --size-feature: clamp(20px, 2.34cqw, 42px);
-  --size-statement: clamp(17px, 1.65cqw, 30px);
-  --size-lead: clamp(15px, 1.17cqw, 21px);
-  --size-body: clamp(14px, 0.98cqw, 16.5px);
-  --size-meta: clamp(11.5px, 0.81cqw, 14px);
-  --size-label: clamp(10px, 0.7cqw, 11.5px);
+  --size-hero: clamp(42px, calc(29.75px + 3.14cqw), 90px);
+  --size-display: clamp(29px, calc(20.34px + 2.22cqw), 63px);
+  --size-feature: clamp(23px, calc(18.16px + 1.24cqw), 42px);
+  --size-statement: clamp(19px, calc(16.2px + 0.72cqw), 30px);
+  --size-lead: clamp(16.5px, calc(15.35px + 0.294cqw), 21px);
+  --size-body: clamp(15px, calc(14.62px + 0.098cqw), 16.5px);
+  --size-meta: clamp(12.5px, calc(12.12px + 0.098cqw), 14px);
+  --size-label: clamp(11px, calc(10.87px + 0.033cqw), 11.5px);
+
+  --track-tight: 0.16em;
+  --track-label: 0.18em;
+  --track-wide: 0.22em;
+  --track-cta: 0.14em;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --track-tight: 0.09em;
+    --track-label: 0.1em;
+    --track-wide: 0.12em;
+    --track-cta: 0.07em;
+  }
 }
