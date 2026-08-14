@@ -1,63 +1,28 @@
-import type { CSSProperties } from "react";
 import "./about.css";
 
 type Callout = {
   label: string;
   body: string;
-  side: "left" | "right";
-  x: number;
-  y: number;
-  w: number;
-  line: number;
 };
 
-const CALLOUTS: Callout[] = [
-  {
-    label: "METHOD",
-    body: "Writes the migration before the feature.",
-    side: "left",
-    x: 314,
-    y: 176,
-    w: 524,
-    line: 150,
-  },
+const LEFT_CALLOUTS: Callout[] = [
+  { label: "METHOD", body: "Writes the migration before the feature." },
   {
     label: "TASTE",
     body: "Prefers boring technology that outlives the hype.",
-    side: "left",
-    x: 254,
-    y: 392,
-    w: 584,
-    line: 210,
-  },
-  {
-    label: "CADENCE",
-    body: "Ships small, ships weekly, never on a Friday.",
-    side: "right",
-    x: 1262,
-    y: 262,
-    w: 566,
-    line: 178,
-  },
-  {
-    label: "ACCOUNTABILITY",
-    body: "Carries the pager for what he builds.",
-    side: "right",
-    x: 1262,
-    y: 504,
-    w: 566,
-    line: 118,
   },
 ];
 
-function Leader({ label, body, side, x, y, w, line }: Callout) {
-  const geometry = {
-    "--x": x,
-    "--y": y,
-    "--w": w,
-    "--line": line,
-  } as CSSProperties;
+const RIGHT_CALLOUTS: Callout[] = [
+  { label: "CADENCE", body: "Ships small, ships weekly, never on a Friday." },
+  { label: "ACCOUNTABILITY", body: "Carries the pager for what he builds." },
+];
 
+function Leader({
+  label,
+  body,
+  side,
+}: Callout & { side: "left" | "right" }) {
   const text = (
     <div className="leader__text">
       <div className="label">{label}</div>
@@ -66,7 +31,7 @@ function Leader({ label, body, side, x, y, w, line }: Callout) {
   );
 
   return (
-    <div className={`leader leader--${side}`} style={geometry}>
+    <div className={`leader leader--${side}`}>
       {side === "left" ? (
         <>
           {text}
@@ -86,46 +51,64 @@ function Leader({ label, body, side, x, y, w, line }: Callout) {
 
 export function About() {
   return (
-    <section id="about" className="plate artboard about">
-      <div className="about__span-top dim-run">
-        <span className="dim-run__span" />
-        <span className="dim-run__reading">100+ USERS SERVED</span>
-        <span className="dim-run__span" />
+    <section id="about" className="plate about">
+      <div className="about__head">
+        <h2 className="display">Six years in.</h2>
+        <p className="about__dek lead">
+          How the work actually gets made — and what you can hold me to.
+        </p>
       </div>
 
-      <div className="about__span-side dim-run dim-run--vertical">
-        <span className="dim-run__span" />
-        <span className="dim-run__reading">2Y IN PRODUCTION</span>
-        <span className="dim-run__span" />
-      </div>
-
-      <div className="about__plateau">
-        <div className="about__frame">
-          <img
-            src="/headshot.webp"
-            alt="Tabsir Ahammed"
-            width={800}
-            height={800}
-            loading="lazy"
-            decoding="async"
-          />
+      <div className="about__figure">
+        <div className="about__callouts about__callouts--left">
+          {LEFT_CALLOUTS.map((callout) => (
+            <Leader key={callout.label} {...callout} side="left" />
+          ))}
         </div>
-        <div className="about__caption label">
-          <span>TABSIR — FULL-STACK DEVELOPER</span>
-          <span>DHAKA · UTC+6</span>
+
+        <div className="about__plateau">
+          <div className="about__span-top dim-run">
+            <span className="dim-run__span" />
+            <span className="dim-run__reading">100+ USERS SERVED</span>
+            <span className="dim-run__span" />
+          </div>
+
+          <div className="about__frame">
+            <img
+              src="/headshot.webp"
+              alt="Tabsir Ahammed"
+              width={536}
+              height={798}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <div className="about__caption label">
+            <span>TABSIR — FULL-STACK DEVELOPER</span>
+            <span>DHAKA · UTC+6</span>
+          </div>
+        </div>
+
+        <div className="about__span-side dim-run dim-run--vertical">
+          <span className="dim-run__span" />
+          <span className="dim-run__reading">2Y IN PRODUCTION</span>
+          <span className="dim-run__span" />
+        </div>
+
+        <div className="about__callouts about__callouts--right">
+          {RIGHT_CALLOUTS.map((callout) => (
+            <Leader key={callout.label} {...callout} side="right" />
+          ))}
         </div>
       </div>
-
-      {CALLOUTS.map((callout) => (
-        <Leader key={callout.label} {...callout} />
-      ))}
 
       <div className="about__base">
-        <h2 className="about__statement statement">
-          Six years in, the job stopped being about code. I build the whole
-          thing — interface to database to deploy — and I stay until it{" "}
+        <p className="about__statement statement">
+          The job stopped being about code. I build the whole thing — interface
+          to database to deploy — and I stay until it{" "}
           <span className="about__mark">survives real users</span>.
-        </h2>
+        </p>
 
         <div className="about__sidebar">
           <a className="cta" href="mailto:hello@tabsircg.com">

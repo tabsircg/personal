@@ -10,14 +10,14 @@ const TIER_CLASS: Record<string, string> = {
 
 export function Skills() {
   return (
-    <section id="skills" className="plate artboard skills">
-      <div className="artboard__stage skills__yard" data-ref="yard">
-        <div className="skills__head">
+    <section id="skills" className="plate plate--recessed skills">
+      <div className="skills__head">
+        <div className="skills__intro">
           <h2 className="skills__title">
             <span>CARRIED,</span>{" "}
             <span className="skills__title-ghost">NOT LISTED.</span>
           </h2>
-          <p className="skills__dek body">
+          <p className="skills__dek lead">
             Every tool is sized by how often I actually reach for it — the heavy
             ones earn their keep daily. Nothing here is décor: grab a crate,
             throw it, read its weight.
@@ -49,7 +49,9 @@ export function Skills() {
             </a>
           </div>
         </div>
+      </div>
 
+      <div className="skills__yard" data-ref="yard">
         {skills.map((skill) => (
           <div
             key={skill.name}
@@ -65,19 +67,19 @@ export function Skills() {
         ))}
 
         <div className="skills__floor" />
-
-        <div className="skills__scale label">
-          <div className="skills__scale-line">
-            <span className="skills__scale-key">SCALE&nbsp;—&nbsp;</span>
-            <span className="skills__readout" data-ref="readout">
-              {skills.length} UNITS ON IT — GRAB ONE TO WEIGH IT
-            </span>
-          </div>
-          <div className="skills__hint">( GRAB · THROW · READ )</div>
-        </div>
-
-        <SkillsIsland />
       </div>
+
+      <div className="skills__scale label">
+        <div className="skills__scale-line">
+          <span className="skills__scale-key">SCALE&nbsp;—&nbsp;</span>
+          <span className="skills__readout" data-ref="readout">
+            {skills.length} UNITS ON IT — GRAB ONE TO WEIGH IT
+          </span>
+        </div>
+        <div className="skills__hint">( GRAB · THROW · READ )</div>
+      </div>
+
+      <SkillsIsland />
     </section>
   );
 }

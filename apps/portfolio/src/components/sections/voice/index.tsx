@@ -19,11 +19,9 @@ export function Voice({
   oblique = 13,
 }: Props) {
   return (
-    <section id="voice" className="plate voice">
-      <div className="voice__grid-bg" />
+    <section id="voice" className="plate plate--recessed voice">
       <div className="voice__accent-glow" />
       <div className="voice__blue-glow" />
-      <div className="voice__border" />
 
       <div className="voice__inner">
         <h2 className="voice__title display">THEIR WORDS, NOT MINE</h2>

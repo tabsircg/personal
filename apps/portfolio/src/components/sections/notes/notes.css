@@ -1,43 +1,31 @@
-.notes__stage {
-  background: var(--void);
+.notes {
+  --notes-aside: 26cqw;
+  --notes-card: calc(
+    100cqw - 2 * var(--gutter) - var(--stack-block) - var(--notes-aside)
+  );
+
+  overflow: hidden;
+  padding: var(--pad-block) 0;
 }
 
-.notes__stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      1000px 620px at 78% -10%,
-      color-mix(in oklab, var(--accent) 7%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      1300px 760px at 4% 108%,
-      color-mix(in oklab, var(--accent) 4%, transparent),
-      transparent 72%
-    );
-  z-index: 1;
-  pointer-events: none;
-}
-
-.notes__grid {
-  position: relative;
-  height: 100%;
+.notes__wrap {
+  display: grid;
+  grid-template-columns: var(--notes-aside) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--stack-block);
+  padding-inline: var(--gutter);
 }
 
 .notes__intro {
-  position: absolute;
-  top: 46px;
-  left: 64px;
-  z-index: 4;
-  width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .notes__title {
   margin-top: 0;
   font-family: var(--font-display);
-  font-size: 88px;
+  font-size: var(--size-display);
   line-height: 0.97;
   letter-spacing: 0.004em;
   color: var(--ink-1);
@@ -49,42 +37,42 @@
 }
 
 .notes__dek {
-  margin-top: 38px;
-  width: 430px;
+  margin-top: var(--stack-label);
   font-weight: 300;
-  font-size: 21px;
+  font-size: var(--size-lead);
   line-height: 1.55;
   color: var(--ink-4);
   text-wrap: pretty;
 }
 
 .notes__intro > .cta {
-  margin-top: 40px;
+  margin-top: var(--space-5);
 }
 
 .notes__index {
-  margin-top: 96px;
-  width: 460px;
+  align-self: stretch;
+  margin-top: var(--stack-head);
 }
 
 .notes__index-label {
-  margin-bottom: 18px;
+  margin-bottom: var(--stack-label);
   display: block;
   letter-spacing: 0.2em;
   color: var(--ink-5);
-  font-size: 10.5px;
+  font-size: var(--size-label);
 }
 
 .notes__rail {
   display: flex;
   flex-direction: column;
+  border-top: 1px solid var(--line-strong);
 }
 
 .notes__cell {
-  border-top: 1px solid var(--line-strong);
-  padding: 15px 0;
+  border-bottom: 1px solid var(--line-strong);
+  padding: var(--space-3) 0;
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: var(--size-body);
   font-weight: 400;
   line-height: 1.3;
   color: var(--ink-4);
@@ -100,12 +88,20 @@
   color: var(--ink-1);
 }
 
+.notes__stage-fit {
+  position: relative;
+  width: var(--notes-card);
+  height: calc(var(--notes-card) * 0.73);
+}
+
 .notes__carousel {
   position: absolute;
-  left: 758px;
-  top: 168px;
-  width: 1040px;
-  height: 770px;
+  left: 0;
+  top: 0;
+  width: 1000px;
+  height: 730px;
+  transform: scale(calc(var(--notes-card) / 1000px));
+  transform-origin: top left;
   z-index: 3;
 }
 
@@ -134,25 +130,37 @@
   background: var(--sunk);
   border: 1px solid var(--line-strong);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .notes__thumb {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1000px;
-  height: 524px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
   border-bottom: 1px solid var(--line-faint);
+  display: grid;
+  place-items: center;
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      var(--line-faint) 0 1px,
+      transparent 1px 14px
+    );
+}
+
+.notes__thumb::after {
+  content: attr(data-label);
+  font-family: var(--font-mono);
+  font-size: var(--size-lead);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-5);
 }
 
 .notes__caption {
-  position: absolute;
-  left: 0;
-  top: 524px;
-  width: 1000px;
-  height: 206px;
+  flex: none;
   padding: 32px 38px;
-  box-sizing: border-box;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -168,7 +176,7 @@
 
 .notes__caption-meta {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--size-label);
   letter-spacing: 0.18em;
   color: var(--ink-5);
   text-transform: uppercase;
@@ -176,7 +184,7 @@
 
 .notes__caption-title {
   font-family: var(--font-display);
-  font-size: 38px;
+  font-size: var(--size-feature);
   line-height: 1.08;
   letter-spacing: 0.004em;
   color: var(--ink-1);
@@ -185,7 +193,7 @@
 
 .notes__caption-dek {
   font-weight: 300;
-  font-size: 18px;
+  font-size: var(--size-body);
   line-height: 1.45;
   color: var(--ink-3);
   text-wrap: pretty;
@@ -227,10 +235,13 @@
   touch-action: none;
 }
 
-.notes__frame {
-  position: absolute;
-  inset: 20px;
-  border: 1px solid var(--line);
-  pointer-events: none;
-  z-index: 6;
+@container (max-width: 900px) {
+  .notes {
+    --notes-card: calc(100cqw - 2 * var(--gutter));
+  }
+
+  .notes__wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--stack-head);
+  }
 }

@@ -1,20 +1,36 @@
 .about {
-  --u: calc(100cqw / 1920);
-  min-height: calc(640 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-block);
+  padding: var(--pad-block) 0;
+}
+
+.about__head {
+  margin-inline: var(--gutter);
+  max-width: 46ch;
+}
+
+.about__dek {
+  margin-top: var(--stack-label);
+  color: var(--ink-3);
+}
+
+.about__figure {
+  margin-inline: var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-4);
 }
 
 .about__plateau {
-  position: absolute;
-  left: calc(838 * var(--u));
-  top: calc(118 * var(--u));
-  z-index: 3;
-  width: calc(424 * var(--u));
+  width: clamp(220px, 28cqw, 440px);
 }
 
 .about__frame {
   position: relative;
   width: 100%;
-  height: calc(530 * var(--u));
+  aspect-ratio: 4 / 5;
   border: 1px solid var(--line-strong);
   filter: grayscale(1) contrast(1.04);
 }
@@ -29,59 +45,55 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-top: calc(13 * var(--u));
+  gap: var(--space-3);
+  margin-top: var(--space-2);
   color: var(--ink-5);
 }
 
 .about__span-top {
-  position: absolute;
-  left: calc(838 * var(--u));
-  top: calc(88 * var(--u));
-  z-index: 3;
-  width: calc(424 * var(--u));
+  margin-bottom: var(--space-2);
   pointer-events: none;
 }
 
 .about__span-side {
-  position: absolute;
-  left: calc(1296 * var(--u));
-  top: calc(118 * var(--u));
-  z-index: 3;
-  height: calc(530 * var(--u));
+  align-self: stretch;
+  margin: var(--space-5) 0;
   pointer-events: none;
 }
 
+.about__callouts {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-self: stretch;
+  gap: var(--space-5);
+}
+
 .leader {
-  position: absolute;
-  z-index: 3;
   display: flex;
   align-items: center;
   pointer-events: none;
-  left: calc(var(--x) * var(--u));
-  top: calc(var(--y) * var(--u));
-  width: calc(var(--w) * var(--u));
 }
 
 .leader__text {
   flex: 1;
-  padding-bottom: calc(12 * var(--u));
 }
 
 .leader__body {
-  margin-top: calc(7 * var(--u));
+  margin-top: var(--space-1);
   color: var(--ink-2);
 }
 
 .leader__line {
   flex: none;
+  width: clamp(28px, 5cqw, 120px);
   height: 1px;
-  width: calc(var(--line) * var(--u));
 }
 
 .leader__dot {
   flex: none;
-  width: calc(5 * var(--u));
-  height: calc(5 * var(--u));
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--accent);
 }
@@ -91,7 +103,7 @@
 }
 
 .leader--left .leader__text {
-  padding-right: calc(16 * var(--u));
+  padding-right: var(--space-3);
 }
 
 .leader--left .leader__line {
@@ -103,7 +115,7 @@
 }
 
 .leader--right .leader__text {
-  padding-left: calc(16 * var(--u));
+  padding-left: var(--space-3);
 }
 
 .leader--right .leader__line {
@@ -115,23 +127,21 @@
 }
 
 .about__base {
-  position: absolute;
-  left: calc(120 * var(--u));
-  right: calc(120 * var(--u));
-  top: calc(748 * var(--u));
-  z-index: 3;
+  margin-inline: var(--gutter);
   display: flex;
   align-items: flex-end;
-  gap: calc(80 * var(--u));
+  justify-content: space-between;
+  gap: var(--space-7);
   border-top: 1px solid var(--line-strong);
-  padding-top: calc(40 * var(--u));
+  padding-top: var(--space-5);
 }
 
 .about__statement {
-  flex: 1;
+  max-width: 42ch;
 }
 
 .about__mark {
+  white-space: nowrap;
   font-weight: 500;
   color: var(--ink-1);
   text-decoration: underline;
@@ -142,15 +152,49 @@
 
 .about__sidebar {
   flex: none;
-  width: calc(340 * var(--u));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: calc(22 * var(--u));
-  padding-bottom: calc(8 * var(--u));
+  gap: var(--space-4);
 }
 
 .about__social {
   display: flex;
-  gap: calc(26 * var(--u));
+  gap: var(--space-5);
+}
+
+@container (max-width: 900px) {
+  .about__figure {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: var(--stack-head);
+  }
+
+  .about__span-side {
+    display: none;
+  }
+
+  .about__callouts {
+    gap: var(--space-5);
+  }
+
+  .leader--left {
+    text-align: left;
+    flex-direction: row-reverse;
+  }
+
+  .leader--left .leader__text {
+    padding-right: 0;
+    padding-left: var(--space-3);
+  }
+
+  .leader__line {
+    width: var(--space-4);
+  }
+
+  .about__base {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
 }

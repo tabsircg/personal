@@ -44,7 +44,7 @@
 
 .projects__header {
   position: absolute;
-  left: 6.25vw;
+  left: var(--gutter);
   top: clamp(26px, min(8vh, 5.2cqw), 92px);
   pointer-events: none;
 }
@@ -54,7 +54,7 @@
   margin-bottom: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(46px, min(8.6vh, 6.4cqw), 108px);
+  font-size: var(--size-display);
   line-height: 0.92;
   letter-spacing: 0.005em;
 }
@@ -62,7 +62,7 @@
 .projects__header .body {
   width: clamp(210px, 24cqw, 420px);
   margin-top: clamp(16px, 1.9cqw, 30px);
-  font-size: clamp(12.5px, min(1.5vh, 1cqw), 15px);
+  font-size: var(--size-body);
   line-height: 1.75;
   letter-spacing: 0.01em;
   color: var(--ink-4);
@@ -70,7 +70,7 @@
 
 .projects__col {
   position: absolute;
-  right: 6.25vw;
+  right: var(--gutter);
   top: clamp(26px, min(8vh, 5.2cqw), 92px);
   bottom: clamp(26px, min(8vh, 5.2cqw), 92px);
   width: clamp(232px, 22cqw, 358px);
@@ -99,7 +99,7 @@
 
 .projects__mintick {
   cursor: pointer;
-  font-size: clamp(9.5px, 0.68cqw, 11.5px);
+  font-size: var(--size-label);
   font-weight: 500;
   letter-spacing: 0.14em;
   padding: clamp(3px, 0.35cqw, 6px) clamp(6px, 0.62cqw, 10px);
@@ -118,6 +118,7 @@
 .projects__rail {
   display: flex;
   flex-direction: column;
+  border-top: 1px solid var(--line-faint);
 }
 
 .projects__row {
@@ -144,7 +145,7 @@
 }
 
 .projects__name {
-  font-size: clamp(21px, 1.85cqw, 30px);
+  font-size: var(--size-statement);
   font-weight: 500;
   letter-spacing: 0.02em;
   line-height: 1.02;
@@ -156,12 +157,12 @@
 }
 
 .projects__head[data-active="false"] .projects__name {
-  font-size: clamp(17px, 1.32cqw, 22px);
+  font-size: var(--size-lead);
   opacity: 0.58;
 }
 
 .projects__year {
-  font-size: clamp(10px, 0.7cqw, 11.5px);
+  font-size: var(--size-label);
   letter-spacing: 0.12em;
   white-space: nowrap;
   color: var(--ink-4);
@@ -185,7 +186,7 @@
 }
 
 .projects__kicker {
-  font-size: clamp(10px, 0.7cqw, 11.5px);
+  font-size: var(--size-label);
   font-weight: 500;
   letter-spacing: 0.14em;
   color: var(--ink-4);
@@ -194,7 +195,7 @@
 .projects__description {
   margin-top: clamp(11px, 1.15cqw, 18px);
   margin-bottom: 0;
-  font-size: clamp(12.5px, 1cqw, 15px);
+  font-size: var(--size-body);
   line-height: 1.7;
   letter-spacing: 0.01em;
   color: var(--ink-2);
@@ -203,7 +204,7 @@
 
 .projects__stack {
   margin-top: clamp(15px, 1.6cqw, 26px);
-  font-size: clamp(9.5px, 0.68cqw, 11.5px);
+  font-size: var(--size-label);
   font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 1.2;
@@ -221,8 +222,8 @@
 
 .projects__stats {
   position: absolute;
-  left: 6.25vw;
-  right: calc(6.25vw + clamp(232px, 22cqw, 358px) + clamp(26px, 3.8cqw, 72px));
+  left: var(--gutter);
+  right: calc(var(--gutter) + clamp(232px, 22cqw, 358px) + clamp(26px, 3.8cqw, 72px));
   bottom: clamp(26px, min(8vh, 5.2cqw), 92px);
   height: clamp(80px, min(15vh, 10.5cqw), 152px);
   border-top: 1px solid var(--line);
@@ -273,14 +274,14 @@
 .projects__stat-value {
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: clamp(30px, min(5vh, 3.5cqw), 56px);
+  font-size: var(--size-feature);
   letter-spacing: -0.01em;
   line-height: 1;
   color: var(--ink-1);
 }
 
 .projects__stat-label {
-  font-size: clamp(10px, 0.72cqw, 12px);
+  font-size: var(--size-label);
   letter-spacing: 0.2em;
   text-align: center;
   color: var(--ink-4);
@@ -299,9 +300,11 @@
 
 .projects__hints-text {
   display: block;
-  font-family: var(--font-sans);
-  font-size: clamp(16px, 1.4cqw, 21px);
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   line-height: 1.15;
   color: var(--ink-3);
   text-align: center;
@@ -332,7 +335,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(26px, min(6vh, 5.2cqw), 80px);
+  font-size: var(--size-display);
   line-height: 1.02;
   letter-spacing: 0.005em;
   color: var(--ink-1);

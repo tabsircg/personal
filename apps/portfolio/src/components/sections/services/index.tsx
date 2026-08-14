@@ -16,13 +16,12 @@ export function Services({ showPrices = true }: Props) {
 
   return (
     <section
-      className="plate services"
+      className="plate plate--recessed services"
       id="services"
       data-active={startIndex}
     >
       <div className="services__inner">
         <div className="services__container">
-          <div className="services__grid-pattern" />
           <div className="services__gradient-bg" />
           <div className="services__border" />
 

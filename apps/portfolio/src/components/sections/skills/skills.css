@@ -1,16 +1,26 @@
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-head);
+  padding: var(--pad-block) 0;
+}
+
 .skills__head {
-  position: absolute;
-  top: 64px;
-  left: 64px;
-  z-index: 3;
-  max-width: 960px;
-  pointer-events: none;
+  margin-inline: var(--gutter);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.skills__intro {
+  max-width: 62ch;
 }
 
 .skills__title {
   margin-top: 0;
   font-family: var(--font-display);
-  font-size: 118px;
+  font-size: var(--size-display);
   line-height: 1;
   white-space: nowrap;
 }
@@ -21,16 +31,12 @@
 }
 
 .skills__dek {
-  margin-top: 24px;
-  max-width: 620px;
+  margin-top: var(--stack-label);
   color: var(--ink-3);
 }
 
 .skills__controls {
-  position: absolute;
-  top: 72px;
-  right: 64px;
-  z-index: 5;
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -40,7 +46,7 @@
 .skills__legend {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: var(--space-4);
 }
 
 .skills__legend span {
@@ -74,7 +80,13 @@
 .skills__actions {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: var(--space-4);
+}
+
+.skills__yard {
+  margin-inline: var(--gutter);
+  position: relative;
+  height: clamp(240px, 24cqw, 400px);
 }
 
 .crate {
@@ -94,40 +106,40 @@
 }
 
 .crate--daily {
-  height: 96px;
-  padding: 0 30px;
+  height: clamp(48px, 4.6cqw, 84px);
+  padding: 0 clamp(14px, 1.5cqw, 28px);
   background: var(--ink-1);
   color: var(--void);
-  font-size: 54px;
+  font-size: var(--size-feature);
   letter-spacing: 0.01em;
   box-shadow: var(--shadow-1);
 }
 
 .crate--regular {
-  height: 74px;
-  padding: 0 24px;
+  height: clamp(38px, 3.6cqw, 66px);
+  padding: 0 clamp(12px, 1.2cqw, 22px);
   background: var(--face);
   border: 2px solid var(--ink-4);
   color: var(--ink-1);
-  font-size: 36px;
+  font-size: var(--size-statement);
   letter-spacing: 0.02em;
 }
 
 .crate--light {
-  height: 56px;
-  padding: 0 20px;
+  height: clamp(30px, 2.8cqw, 50px);
+  padding: 0 clamp(10px, 1cqw, 18px);
   background: var(--face);
   border: 1px solid var(--ink-5);
   color: var(--ink-3);
-  font-size: 25px;
+  font-size: var(--size-lead);
   letter-spacing: 0.03em;
 }
 
 .skills__floor {
   position: absolute;
-  left: 40px;
-  right: 40px;
-  top: 1006px;
+  left: 0;
+  right: 0;
+  top: 93.1%;
   height: 10px;
   z-index: 1;
   border-top: 1px solid var(--ink-5);
@@ -139,11 +151,7 @@
 }
 
 .skills__scale {
-  position: absolute;
-  left: 64px;
-  right: 64px;
-  bottom: 26px;
-  z-index: 3;
+  margin-inline: var(--gutter);
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -170,4 +178,18 @@
   letter-spacing: 0.2em;
   color: var(--ink-5);
   white-space: nowrap;
+}
+
+@container (max-width: 900px) {
+  .skills__head {
+    flex-direction: column;
+  }
+
+  .skills__controls {
+    align-items: flex-start;
+  }
+
+  .skills__title {
+    white-space: normal;
+  }
 }
