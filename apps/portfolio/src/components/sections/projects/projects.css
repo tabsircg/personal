@@ -145,7 +145,7 @@
 }
 
 .projects__name {
-  font-size: var(--size-statement);
+  font-size: var(--size-lead);
   font-weight: 500;
   letter-spacing: 0.02em;
   line-height: 1.02;
@@ -157,7 +157,7 @@
 }
 
 .projects__head[data-active="false"] .projects__name {
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   opacity: 0.58;
 }
 
