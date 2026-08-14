@@ -1,8 +1,12 @@
 .notes {
+  --notes-ratio: 0.73;
   --notes-aside: 26cqw;
-  --notes-card: calc(
+  --notes-fit: calc(
     100cqw - 2 * var(--gutter) - var(--stack-block) - var(--notes-aside)
   );
+  --notes-tall: calc((100dvh - 2 * var(--pad-block)) / var(--notes-ratio));
+  --notes-card: min(var(--notes-fit), var(--notes-tall));
+  --notes-scale: tan(atan2(var(--notes-card), 1000px));
 
   overflow: hidden;
   padding: var(--pad-block) 0;
@@ -10,7 +14,7 @@
 
 .notes__wrap {
   display: grid;
-  grid-template-columns: var(--notes-aside) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--stack-block);
   padding-inline: var(--gutter);
@@ -91,7 +95,7 @@
 .notes__stage-fit {
   position: relative;
   width: var(--notes-card);
-  height: calc(var(--notes-card) * 0.73);
+  height: calc(var(--notes-card) * var(--notes-ratio));
 }
 
 .notes__carousel {
@@ -100,7 +104,7 @@
   top: 0;
   width: 1000px;
   height: 730px;
-  transform: scale(calc(var(--notes-card) / 1000px));
+  transform: scale(var(--notes-scale));
   transform-origin: top left;
   z-index: 3;
 }
@@ -237,7 +241,7 @@
 
 @container (max-width: 900px) {
   .notes {
-    --notes-card: calc(100cqw - 2 * var(--gutter));
+    --notes-fit: calc(100cqw - 2 * var(--gutter));
   }
 
   .notes__wrap {
