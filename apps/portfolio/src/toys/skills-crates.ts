@@ -9,13 +9,13 @@ const YARD_H = 1080;
 const WALL_LEFT = 42 / YARD_W;
 const WALL_RIGHT = 1878 / YARD_W;
 const CEILING = 26 / YARD_H;
-const FLOOR = 1006 / YARD_H;
+const FLOOR_INSET = 10;
 const SCATTER_INSET = 50 / YARD_W;
 const SCATTER_SPAN = 1800 / YARD_W;
 const SCATTER_SPREAD = 220 / YARD_W;
-const DROP_LIFT = 140 / YARD_H;
-const DROP_SPAN = 700 / YARD_H;
-const DROP_STAGGER = 40 / YARD_H;
+const DROP_MIN = 0.2;
+const DROP_SPREAD = 0.5;
+const DROP_STAGGER = 0.03;
 const GRAVITY = 2400 / YARD_H;
 
 type State = {
@@ -34,7 +34,7 @@ type State = {
   rot: number;
 };
 
-type Drag = { s: State; ox: number; oy: number };
+type Drag = { s: State; ox: number; oy: number; pointerId: number };
 
 export const mountSkillsCrates: ToyMount<Props> = (root) => {
   const accent = readAccent(root);
@@ -46,6 +46,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   let st: State[] = [];
 
   const yard = root.querySelector<HTMLElement>('[data-ref="yard"]');
+  const stage = root.querySelector<HTMLElement>('[data-ref="stage"]');
   const readout = root.querySelector<HTMLElement>('[data-ref="readout"]');
   const reshuffleBtn = root.querySelector<HTMLElement>(
     '[data-action="reshuffle"]',
@@ -58,10 +59,12 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
 
   let yardW = yard.clientWidth;
   let yardH = yard.clientHeight;
+  let bandTop = 0;
 
   const measureYard = () => {
     yardW = yard.clientWidth;
     yardH = yard.clientHeight;
+    bandTop = Math.max(0, yardH - (stage?.clientHeight ?? yardH));
   };
 
   const pt = (e: PointerEvent) => {
@@ -77,11 +80,10 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   const scatter = () => {
     st.forEach((s, i) => {
       const span = Math.max(0, yardW * SCATTER_SPAN - s.w);
+      const lift =
+        bandTop * (DROP_MIN + Math.random() * DROP_SPREAD + i * DROP_STAGGER);
       s.x = yardW * SCATTER_INSET + Math.random() * span;
-      s.y =
-        -yardH * DROP_LIFT -
-        Math.random() * yardH * DROP_SPAN -
-        i * yardH * DROP_STAGGER;
+      s.y = Math.max(yardH * CEILING, bandTop - lift);
       s.vx = (Math.random() - 0.5) * yardW * SCATTER_SPREAD;
       s.vy = 0;
     });
@@ -90,7 +92,8 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   const grab = (s: State, e: PointerEvent) => {
     e.preventDefault();
     const p = pt(e);
-    drag = { s, ox: p.x - s.x, oy: p.y - s.y };
+    drag = { s, ox: p.x - s.x, oy: p.y - s.y, pointerId: e.pointerId };
+    yard.setPointerCapture(e.pointerId);
     s.vx = 0;
     s.vy = 0;
     s.el.style.zIndex = "4";
@@ -109,8 +112,8 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
       Math.min(yardW * WALL_RIGHT - s.w, p.x - drag.ox),
     );
     const ny = Math.max(
-      yardH * CEILING,
-      Math.min(yardH * FLOOR - s.h, p.y - drag.oy),
+      bandTop,
+      Math.min(yardH - FLOOR_INSET - s.h, p.y - drag.oy),
     );
     s.vx = s.vx * 0.4 + (nx - s.x) * 60 * 0.6;
     s.vy = s.vy * 0.4 + (ny - s.y) * 60 * 0.6;
@@ -120,6 +123,9 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
 
   const yardUp = () => {
     if (!drag) return;
+    if (yard.hasPointerCapture(drag.pointerId)) {
+      yard.releasePointerCapture(drag.pointerId);
+    }
     drag.s.el.style.zIndex = "2";
     drag.s.el.style.cursor = "grab";
     drag.s.el.style.outline = "none";
@@ -170,7 +176,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
       const dt = Math.min(0.032, (now - last) / 1000);
       last = now;
 
-      const floor = yardH * FLOOR;
+      const floor = yardH - FLOOR_INSET;
       const left = yardW * WALL_LEFT;
       const right = yardW * WALL_RIGHT;
       const ceiling = yardH * CEILING;

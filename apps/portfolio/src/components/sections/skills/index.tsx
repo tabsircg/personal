@@ -51,22 +51,24 @@ export function Skills() {
         </div>
       </div>
 
-      <div className="skills__yard" data-ref="yard">
-        {skills.map((skill) => (
-          <div
-            key={skill.name}
-            data-crate
-            data-tier={skill.tierLabel}
-            className={`crate ${TIER_CLASS[skill.tierLabel]}`}
-          >
-            <span data-crate-name>{skill.name}</span>
-            <span data-crate-note className="sr-only">
-              {skill.note}
-            </span>
-          </div>
-        ))}
+      <div className="skills__stage" data-ref="stage">
+        <div className="skills__yard" data-ref="yard">
+          {skills.map((skill) => (
+            <div
+              key={skill.name}
+              data-crate
+              data-tier={skill.tierLabel}
+              className={`crate ${TIER_CLASS[skill.tierLabel]}`}
+            >
+              <span data-crate-name>{skill.name}</span>
+              <span data-crate-note className="sr-only">
+                {skill.note}
+              </span>
+            </div>
+          ))}
 
-        <div className="skills__floor" />
+          <div className="skills__floor" />
+        </div>
       </div>
 
       <div className="skills__scale label">
