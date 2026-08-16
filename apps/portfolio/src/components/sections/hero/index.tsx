@@ -13,7 +13,7 @@ export function Hero() {
           data-ref="field2Canvas"
           className="hero__canvas"
           role="img"
-          aria-label="An interactive particle field spelling TABSIR. Move your cursor through it to scatter the particles."
+          aria-label="An interactive particle field spelling TABSIR. Move your cursor or finger through it to scatter the particles."
         />
 
         <div className="hero__vignette" />

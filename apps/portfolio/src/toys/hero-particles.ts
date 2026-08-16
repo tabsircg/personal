@@ -268,7 +268,7 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
     });
   });
 
-  const move = (e: MouseEvent) => {
+  const aim = (clientX: number, clientY: number) => {
     const cv = root.querySelector<HTMLCanvasElement>(
       '[data-ref="field2Canvas"]',
     );
@@ -276,11 +276,16 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
 
     const r = cv.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    const x = ((e.clientX - r.left) / r.width) * W;
-    const y = ((e.clientY - r.top) / r.height) * H;
 
-    fm.x = x;
-    fm.y = y;
+    fm.x = ((clientX - r.left) / r.width) * W;
+    fm.y = ((clientY - r.top) / r.height) * H;
+  };
+
+  const move = (e: PointerEvent) => aim(e.clientX, e.clientY);
+
+  const graze = (e: TouchEvent) => {
+    const touch = e.touches[0];
+    if (touch) aim(touch.clientX, touch.clientY);
   };
 
   const leave = () => {
@@ -288,8 +293,12 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
     fm.y = -9000;
   };
 
-  root.addEventListener("mousemove", move);
-  root.addEventListener("mouseleave", leave);
+  root.addEventListener("pointermove", move, { passive: true });
+  root.addEventListener("pointerleave", leave);
+  root.addEventListener("touchstart", graze, { passive: true });
+  root.addEventListener("touchmove", graze, { passive: true });
+  root.addEventListener("touchend", leave, { passive: true });
+  root.addEventListener("touchcancel", leave, { passive: true });
 
   dead = false;
   mount();
@@ -307,8 +316,12 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
       dead = true;
       cleanup();
       resizeObserver.disconnect();
-      root.removeEventListener("mousemove", move);
-      root.removeEventListener("mouseleave", leave);
+      root.removeEventListener("pointermove", move);
+      root.removeEventListener("pointerleave", leave);
+      root.removeEventListener("touchstart", graze);
+      root.removeEventListener("touchmove", graze);
+      root.removeEventListener("touchend", leave);
+      root.removeEventListener("touchcancel", leave);
     },
   };
 };

@@ -36,7 +36,7 @@ export function FooterSpotlight({
   }, []);
 
   const handleMove = useCallback(
-    ({ clientX, clientY }: React.MouseEvent<HTMLDivElement>) => {
+    ({ clientX, clientY }: React.PointerEvent<HTMLDivElement>) => {
       if (frame.current !== null) return;
       frame.current = requestAnimationFrame(() => {
         frame.current = null;
@@ -66,8 +66,9 @@ export function FooterSpotlight({
     <div
       ref={bandRef}
       data-lit="off"
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      onPointerCancel={handleLeave}
       className="ftr-band"
     >
       <p className="ftr-band-keywords">{keywords.join(" · ")}</p>
