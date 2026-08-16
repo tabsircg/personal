@@ -59,12 +59,19 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     return ctx;
   }
 
+  let dialUnit = 600;
+  let dialWidth = 0;
+
   function draw(i: number): void {
     if (!cv) return;
-    const c = getContext(cv, 600);
+    if (cv.clientWidth !== dialWidth) {
+      dialWidth = cv.clientWidth;
+      dialUnit = Number(readToken(root, "--svc-dial-unit", "600")) || 600;
+    }
+    const c = getContext(cv, dialUnit);
     if (!c) return;
     const acc = readAccent(root);
-    const C = 300;
+    const C = dialUnit / 2;
     const ang = a;
     const pt = (angle: number, r: number): [number, number] => [
       C + Math.sin(angle) * r,
@@ -195,6 +202,21 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
       };
     };
     const W = O.width / k;
+
+    if (mainRow && dialCol && orderCol) {
+      const dc = m(dialCol.firstElementChild || dialCol);
+      const oc = m(orderCol);
+      if (oc.t - dc.t >= 40) return;
+      const mr = m(mainRow);
+      c.strokeStyle = "rgba(255,255,255,.09)";
+      c.lineWidth = 1;
+      const x = Math.round((dc.r + oc.l) / 2) + 0.5;
+      c.beginPath();
+      c.moveTo(x, mr.t);
+      c.lineTo(x, mr.b);
+      c.stroke();
+    }
+
     const rows = faqRows().map((el) => {
       const first = el.firstElementChild;
       return first ? m(first).cy : 0;
@@ -204,27 +226,9 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     const lab = botLabel ? m(botLabel) : null;
     const inset = Math.min(48, W * 0.03);
 
-    let stacked = false;
-    if (mainRow && dialCol && orderCol) {
-      const dc = m(dialCol.firstElementChild || dialCol);
-      const oc = m(orderCol);
-      const mr = m(mainRow);
-      stacked = oc.t - dc.t >= 40;
-      if (!stacked) {
-        c.strokeStyle = "rgba(255,255,255,.09)";
-        c.lineWidth = 1;
-        const x = Math.round((dc.r + oc.l) / 2) + 0.5;
-        c.beginPath();
-        c.moveTo(x, mr.t);
-        c.lineTo(x, mr.b);
-        c.stroke();
-      }
-    }
-
     const startX = lab ? lab.cx : bandM.cx;
     const startY =
-      (stacked || !lab ? bandM.t : lab.b) +
-      Math.max(16, Math.min(26, W * 0.014));
+      (lab ? lab.b : bandM.t) + Math.max(16, Math.min(26, W * 0.014));
     const gut = Math.max(18, Math.min(60, boxM.l * 0.4));
     const busX = Math.max(2, boxM.l - gut);
     const nodeEnd = boxM.l - gut * 0.4;

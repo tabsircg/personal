@@ -49,6 +49,16 @@ export function Services({ showPrices = true }: Props) {
                       className="services__dial-canvas"
                     />
                     <div className="services__dial-center">
+                      {SYMPTOMS.map((symptom, i) => (
+                        <div key={symptom.nameA} data-dial-panel={i}>
+                          <div className="services__symptom-name-a">
+                            {symptom.nameA}
+                          </div>
+                          <div className="services__symptom-name-b">
+                            {symptom.nameB}
+                          </div>
+                        </div>
+                      ))}
                       <div className="services__dial-divider" />
                       <div className="services__drag-hint">
                         ( DRAG TO TURN )
@@ -155,15 +165,6 @@ export function Services({ showPrices = true }: Props) {
                 <span className="services__faq-header-label">
                   BEFORE YOU ASK —
                 </span>
-                {SYMPTOMS.map((symptom, i) => (
-                  <span
-                    key={symptom.nameA}
-                    data-title-panel={i}
-                    className="services__faq-header-title"
-                  >
-                    {symptom.nameA} {symptom.nameB}
-                  </span>
-                ))}
               </div>
 
               <div
@@ -181,7 +182,6 @@ export function Services({ showPrices = true }: Props) {
                       >
                         <div className="services__faq-question">
                           <div className="services__faq-q-text">{row.q}</div>
-                          <div className="services__faq-tag">{row.tag}</div>
                         </div>
                         <div className="services__faq-answer-wrapper">
                           <div className="services__faq-answer">

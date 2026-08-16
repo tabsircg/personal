@@ -1,4 +1,15 @@
 .services {
+  --svc-tight: clamp(9px, 0.7cqw, 13px);
+  --svc-step: clamp(16px, 1.35cqw, 26px);
+  --svc-block: clamp(30px, 2.6cqw, 46px);
+  --svc-region: clamp(56px, 5.2cqw, 96px);
+
+  --svc-dial-unit: 600;
+
+  --svc-statement: clamp(21.5px, calc(16.2px + 0.72cqw), 30px);
+  --svc-question: clamp(18.5px, calc(15.35px + 0.294cqw), 21px);
+  --svc-item: clamp(12px, calc(12.12px + 0.098cqw), 14px);
+
   container-type: inline-size;
   overflow: hidden;
   background: var(--void);
@@ -92,7 +103,7 @@
 }
 
 .services__divider-1 {
-  margin-top: clamp(18px, 1.8cqw, 34px);
+  margin-top: var(--svc-step);
   height: 1px;
   background: var(--line-faint);
 }
@@ -142,7 +153,24 @@
   pointer-events: none;
 }
 
+.services__symptom-name-a {
+  font-family: var(--font-display);
+  font-size: var(--size-feature);
+  line-height: 0.94;
+  letter-spacing: 0.01em;
+  color: var(--ink-1);
+}
+
+.services__symptom-name-b {
+  font-family: var(--font-display);
+  font-size: var(--size-feature);
+  line-height: 0.94;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+}
+
 .services__dial-divider {
+  margin-top: clamp(9px, 0.85cqw, 16px);
   width: 26px;
   height: 1px;
   background: color-mix(in oklab, var(--accent) 60%, transparent);
@@ -203,22 +231,22 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(20px, 2cqw, 34px);
+  gap: var(--svc-block);
 }
 
 .services__quote {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: var(--size-statement);
-  line-height: 1.26;
+  font-size: var(--svc-statement);
+  line-height: 1.24;
   letter-spacing: -0.015em;
   color: var(--ink-1);
   text-wrap: pretty;
 }
 
 .services__gain {
-  margin: clamp(14px, 1.35cqw, 26px) 0 0;
+  margin: var(--svc-step) 0 0;
   max-width: 920px;
   font-family: var(--font-sans);
   font-weight: 300;
@@ -241,7 +269,7 @@
 }
 
 .services__items-grid {
-  margin-top: clamp(8px, 0.75cqw, 14px);
+  margin-top: var(--svc-tight);
   max-width: 1000px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
@@ -252,7 +280,7 @@
   padding: clamp(9px, 0.63cqw, 12px) 0;
   border-top: 1px solid var(--line);
   font-family: "JetBrains Mono", monospace;
-  font-size: var(--size-meta);
+  font-size: var(--svc-item);
   letter-spacing: 0.07em;
   color: var(--ink-2);
 }
@@ -260,7 +288,7 @@
 .services__pricing-section {
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 1.4cqw, 26px);
+  gap: var(--svc-step);
 }
 
 .services__pricing-row {
@@ -354,16 +382,8 @@
   color: var(--ink-3);
 }
 
-.services__faq-header-title {
-  margin-left: clamp(0px, 6.4cqw, 123px);
-  font-family: "JetBrains Mono", monospace;
-  font-size: var(--size-label);
-  letter-spacing: var(--track-label);
-  color: var(--accent);
-}
-
 .services__faq-box {
-  margin-top: clamp(30px, 3.1cqw, 60px);
+  margin-top: var(--svc-block);
 }
 
 .services__faq-item {
@@ -373,13 +393,11 @@
   --rows: 0fr;
   --answer-opacity: 0;
   --q-color: var(--ink-3);
-  --tag-color: var(--ink-5);
 }
 
 .services [data-dial-panel],
 .services [data-order-panel],
-.services [data-faq-panel],
-.services [data-title-panel] {
+.services [data-faq-panel] {
   display: none;
 }
 
@@ -398,13 +416,6 @@
   display: contents;
 }
 
-.services[data-active="0"] [data-title-panel="0"],
-.services[data-active="1"] [data-title-panel="1"],
-.services[data-active="2"] [data-title-panel="2"],
-.services[data-active="3"] [data-title-panel="3"] {
-  display: block;
-}
-
 .services__faq-box[data-open="0"] [data-faq-row="0"],
 .services__faq-box[data-open="1"] [data-faq-row="1"],
 .services__faq-box[data-open="2"] [data-faq-row="2"],
@@ -412,7 +423,6 @@
   --rows: 1fr;
   --answer-opacity: 1;
   --q-color: var(--ink-1);
-  --tag-color: var(--accent);
 }
 
 .services__faq-question {
@@ -425,20 +435,11 @@
   flex: 1;
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: var(--size-lead);
-  line-height: 1.32;
+  font-size: var(--svc-question);
+  line-height: 1.3;
   letter-spacing: -0.01em;
   text-wrap: pretty;
   color: var(--q-color);
-  transition: color var(--dur) var(--ease-out);
-}
-
-.services__faq-tag {
-  flex: none;
-  font-family: "JetBrains Mono", monospace;
-  font-size: var(--size-label);
-  letter-spacing: var(--track-wide);
-  color: var(--tag-color);
   transition: color var(--dur) var(--ease-out);
 }
 
@@ -466,8 +467,8 @@
 }
 
 .services__footer-section {
-  margin-top: clamp(24px, 2.4cqw, 46px);
-  padding-top: clamp(15px, 1.25cqw, 24px);
+  margin-top: var(--svc-block);
+  padding-top: var(--svc-step);
   border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
@@ -501,15 +502,16 @@
 }
 
 .services__main-row {
-  margin-top: clamp(16px, 1.6cqw, 30px);
+  margin-top: var(--svc-block);
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: clamp(24px, 4cqw, 80px);
+  column-gap: clamp(24px, 4cqw, 80px);
+  row-gap: var(--svc-region);
 }
 
 .services__band {
-  height: clamp(46px, 5.2cqw, 96px);
+  height: var(--svc-region);
 }
 
 @media (max-width: 1100px) {
@@ -533,26 +535,146 @@
 }
 
 @media (max-width: 900px) {
-  .services__dial-inner {
-    padding-inline: 0;
+  .services {
+    --svc-dial-unit: 552;
+    --svc-tight: 10px;
+    --svc-step: 18px;
+    --svc-block: 48px;
+    --svc-region: 88px;
   }
 
-  .services__description {
-    flex-basis: auto;
+  .services__item {
+    padding: 12px 0;
+  }
+
+  .services__faq-item {
+    padding: 18px 0;
+  }
+
+  .services__pricing-section {
+    gap: var(--svc-step);
+  }
+
+  .services__benefits-row {
+    padding-top: var(--svc-tight);
+  }
+
+  .services__faq-box {
+    margin-top: var(--svc-tight);
+  }
+
+  .services__main-row {
+    row-gap: var(--svc-block);
+  }
+
+  .services__dial-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--svc-step);
+    row-gap: var(--svc-tight);
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 0;
+  }
+
+  .services__dial-wrap {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    margin-bottom: -4%;
+  }
+
+  .services__symptom-label {
+    position: static;
+    inset: auto;
+    transform: none;
+    max-width: none;
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: var(--svc-tight) clamp(12px, 3cqw, 18px);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
     text-align: left;
+    white-space: normal;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+
+  .services[data-active="0"] .services__symptom-label--0,
+  .services[data-active="1"] .services__symptom-label--1,
+  .services[data-active="2"] .services__symptom-label--2,
+  .services[data-active="3"] .services__symptom-label--3 {
+    border-color: var(--accent-line);
+    background-color: var(--accent-wash);
+  }
+
+  .services__band {
+    background: linear-gradient(var(--line), var(--line)) center / 100% 1px
+      no-repeat;
   }
 
   .services__faq-wrapper {
     padding-left: 0;
   }
 
-  .services__faq-header-title {
+  .services__faq-question {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--svc-tight);
+  }
+
+  .services__pricing-row {
+    column-gap: var(--svc-step);
+    row-gap: var(--svc-block);
+  }
+
+  .services__time-block,
+  .services__price-block {
+    flex: 1 1 auto;
+  }
+
+  .services__cta-container {
+    flex: 1 0 100%;
     margin-left: 0;
   }
 
-  .services__symptom-label--1,
-  .services__symptom-label--3 {
-    max-width: 22cqw;
+  .services__cta-container .cta {
+    display: flex;
+    width: 100%;
+    font-size: 12.5px;
+  }
+
+  .services__items-label,
+  .services__time-label,
+  .services__price-label,
+  .services__benefits-row,
+  .services__faq-header-label,
+  .services__footer-link,
+  .services__drag-hint {
+    letter-spacing: 0.1em;
+  }
+
+  .services__item {
+    letter-spacing: 0.05em;
+  }
+
+  .services__benefits-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--svc-tight) var(--svc-step);
+  }
+
+  .services__benefit-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .services__benefits-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -4,7 +4,7 @@
   --font-mono: var(--jetbrains), ui-monospace, monospace;
 
   --size-hero: clamp(42px, calc(29.75px + 3.14cqw), 90px);
-  --size-display: clamp(29px, calc(20.34px + 2.22cqw), 63px);
+  --size-display: clamp(34px, calc(20.34px + 2.22cqw), 63px);
   --size-feature: clamp(23px, calc(18.16px + 1.24cqw), 42px);
   --size-statement: clamp(19px, calc(16.2px + 0.72cqw), 30px);
   --size-lead: clamp(16.5px, calc(15.35px + 0.294cqw), 21px);

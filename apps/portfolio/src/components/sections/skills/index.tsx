@@ -17,7 +17,7 @@ export function Skills() {
             <span>CARRIED,</span>{" "}
             <span className="skills__title-ghost">NOT LISTED.</span>
           </h2>
-          <p className="skills__dek lead">
+          <p className="skills__dek body">
             Every tool is sized by how often I actually reach for it — the heavy
             ones earn their keep daily. Nothing here is décor: grab a crate,
             throw it, read its weight.
@@ -57,28 +57,15 @@ export function Skills() {
             <div
               key={skill.name}
               data-crate
-              data-tier={skill.tierLabel}
               className={`crate ${TIER_CLASS[skill.tierLabel]}`}
             >
-              <span data-crate-name>{skill.name}</span>
-              <span data-crate-note className="sr-only">
-                {skill.note}
-              </span>
+              <span>{skill.name}</span>
+              <span className="sr-only">{skill.note}</span>
             </div>
           ))}
 
           <div className="skills__floor" />
         </div>
-      </div>
-
-      <div className="skills__scale label">
-        <div className="skills__scale-line">
-          <span className="skills__scale-key">SCALE&nbsp;—&nbsp;</span>
-          <span className="skills__readout" data-ref="readout">
-            {skills.length} UNITS ON IT — GRAB ONE TO WEIGH IT
-          </span>
-        </div>
-        <div className="skills__hint">( GRAB · THROW · READ )</div>
       </div>
 
       <SkillsIsland />

@@ -1,4 +1,7 @@
 .skills {
+  --skills-band: clamp(360px, 26cqw, 420px);
+  --skills-drop: clamp(280px, 32cqw, 600px);
+
   display: flex;
   flex-direction: column;
   gap: var(--stack-head);
@@ -90,7 +93,7 @@
   position: relative;
   z-index: 0;
   margin-inline: var(--gutter);
-  height: clamp(240px, 24cqw, 400px);
+  height: var(--skills-band);
 }
 
 .skills__yard {
@@ -98,7 +101,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: clamp(520px, 56cqw, 1000px);
+  height: calc(var(--skills-band) + var(--skills-drop));
 }
 
 .crate {
@@ -162,36 +165,6 @@
   );
 }
 
-.skills__scale {
-  margin-inline: var(--gutter);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-5);
-  pointer-events: none;
-}
-
-.skills__scale-line {
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.skills__scale-key {
-  color: var(--ink-5);
-  letter-spacing: var(--track-label);
-}
-
-.skills__readout {
-  color: var(--accent);
-}
-
-.skills__hint {
-  letter-spacing: var(--track-label);
-  color: var(--ink-5);
-  white-space: nowrap;
-}
-
 @media (max-width: 900px) {
   .skills__head {
     flex-direction: column;
@@ -204,15 +177,11 @@
   .skills__title {
     white-space: normal;
   }
+}
 
-  .skills__scale {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-  }
-
-  .skills__scale-line {
-    white-space: normal;
-    overflow: visible;
+@media (max-width: 640px) {
+  .skills {
+    --skills-band: 390px;
+    --skills-drop: 240px;
   }
 }

@@ -5,8 +5,10 @@ type Props = Record<string, never>;
 
 const WORDMARK = "TABSIR";
 const WORDMARK_PROBE_SIZE = 100;
-const WORDMARK_BAND_FILL = 0.84;
-const WORDMARK_WIDTH_LIMIT = 0.46;
+const WORDMARK_WIDTH_FILL = 0.82;
+const WORDMARK_HEIGHT_FILL = 0.92;
+const WORDMARK_MIN_SIZE = 56;
+const WORDMARK_MAX_SIZE = 250;
 
 const SAMPLE_STEP_RATIO = 0.024;
 const SAMPLE_STEP_MIN = 3;
@@ -89,15 +91,23 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
     const octx = off.getContext("2d", { willReadFrequently: true });
     if (!octx) return;
 
-    const markBand = () => {
+    const markCenter = () => {
       const mark = root.querySelector<HTMLElement>('[data-ref="mark"]');
       const box = cv.getBoundingClientRect();
-      if (!mark || !box.height) return { center: H * 0.24, height: H * 0.2 };
+      if (!mark || !box.height) return H * 0.24;
       const b = mark.getBoundingClientRect();
-      return {
-        center: ((b.top + b.bottom) / 2 - box.top) * (H / box.height),
-        height: b.height * (H / box.height),
-      };
+      return ((b.top + b.bottom) / 2 - box.top) * (H / box.height);
+    };
+
+    const markHeightBudget = () => {
+      const center = root.querySelector<HTMLElement>(".hero__center");
+      const lede = root.querySelector<HTMLElement>(".hero__lede");
+      if (!center || !lede) return H * 0.3;
+      const gap = parseFloat(getComputedStyle(center).rowGap) || 0;
+      const room = center.getBoundingClientRect().height -
+        lede.getBoundingClientRect().height -
+        gap;
+      return Math.max(0, room);
     };
 
     const build = () => {
@@ -120,18 +130,28 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
         WORDMARK_PROBE_SIZE;
       const glyphW = probe.width / WORDMARK_PROBE_SIZE;
 
-      const band = markBand();
+      const heightBudget = markHeightBudget();
       const size = Math.min(
-        (band.height * WORDMARK_BAND_FILL) / glyphH,
-        (W * WORDMARK_WIDTH_LIMIT) / glyphW,
+        WORDMARK_MAX_SIZE,
+        Math.max(
+          WORDMARK_MIN_SIZE,
+          Math.min(
+            (heightBudget * WORDMARK_HEIGHT_FILL) / glyphH,
+            (W * WORDMARK_WIDTH_FILL) / glyphW,
+          ),
+        ),
       );
+
+      const mark = root.querySelector<HTMLElement>('[data-ref="mark"]');
+      if (mark) mark.style.height = `${Math.round(size * glyphH)}px`;
+      const center = markCenter();
 
       octx.clearRect(0, 0, W, H);
       octx.fillStyle = "#fff";
       octx.font = `${size}px Anton, sans-serif`;
       octx.textAlign = "center";
       octx.textBaseline = "middle";
-      octx.fillText(WORDMARK, W / 2, band.center);
+      octx.fillText(WORDMARK, W / 2, center);
 
       step = Math.max(SAMPLE_STEP_MIN, Math.round(size * SAMPLE_STEP_RATIO));
 
