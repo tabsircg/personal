@@ -61,22 +61,11 @@ export function Stack({ groups }: { groups: SkillGroup[] }) {
             </div>
 
             <ul className="flex flex-wrap gap-2.5">
-              {cat.skills.map(({ name, icon }, j) => (
+              {cat.skills.map(({ name }, j) => (
                 <li
                   key={name + j}
                   className="inline-flex items-center gap-2 rounded-plate border border-line px-3 py-1.5 font-mono text-micro whitespace-nowrap text-cream-2 transition-colors duration-300 hover:border-accent/45 hover:text-accent"
                 >
-                  {icon && (
-                    <img
-                      src={icon}
-                      alt=""
-                      width={16}
-                      height={16}
-                      loading="lazy"
-                      decoding="async"
-                      className="size-4 shrink-0 object-contain"
-                    />
-                  )}
                   <RichText text={name} />
                 </li>
               ))}
