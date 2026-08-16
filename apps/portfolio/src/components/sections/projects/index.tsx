@@ -2,9 +2,6 @@ import { projectsData } from "@/content/projects";
 import { ProjectsIsland } from "./island";
 import "./projects.css";
 
-const maxMedia = Math.max(...projectsData.map((p) => p.media.length));
-const hintCount = Math.min(3, maxMedia - 1);
-
 export function Projects() {
   return (
     <section id="projects" className="plate projects" data-active="0">
@@ -29,14 +26,6 @@ export function Projects() {
           <div data-ref="col" className="projects__col">
             <div data-ref="prog" className="projects__prog" />
 
-            <div data-ref="mininav" className="projects__mininav">
-              {projectsData.map((proj, i) => (
-                <div key={proj.name} className="projects__mintick">
-                  {String(i + 1).padStart(2, "0")}
-                </div>
-              ))}
-            </div>
-
             <div data-ref="rail" className="projects__rail">
               {projectsData.map((proj) => (
                 <div key={proj.name} className="projects__row">
@@ -56,7 +45,7 @@ export function Projects() {
                       <div className="projects__exp-content">
                         <div className="projects__kicker">{proj.role}</div>
                         <p className="projects__description">{proj.dek}</p>
-                        <div data-ref="stacks" className="projects__stack">
+                        <div className="projects__stack">
                           {proj.stack.map((tech) => (
                             <span key={tech} className="projects__stack-pill">
                               {tech}
@@ -64,11 +53,7 @@ export function Projects() {
                           ))}
                         </div>
                         <div className="sr-only">
-                          <span>{proj.url}</span>
-                          <span>{proj.status}</span>
-                          <span>
-                            {proj.media.map((m) => m.label).join(" · ")}
-                          </span>
+                          {proj.media.map((m) => m.label).join(" · ")}
                         </div>
                         <div className="projects__actions">
                           <a data-ref="ctas" href={proj.href} className="cta">
@@ -98,37 +83,6 @@ export function Projects() {
               </div>
             ))}
           </div>
-
-          {Array.from({ length: hintCount }).map((_, i) => (
-            <div key={i} data-ref="hints" className="projects__hints">
-              <span className="projects__hints-text">
-                <span className="projects__hints-fine">Click me</span>
-                <span className="projects__hints-coarse">Tap me</span>
-              </span>
-              <svg
-                data-ref="arrows"
-                width="26"
-                height="23"
-                viewBox="0 0 30 26"
-                fill="none"
-                className="projects__arrow"
-              >
-                <path
-                  d="M27 3 C 24 14, 17 20, 6 22"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M11.5 17.5 L 6 22 L 12.5 23.5"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-          ))}
 
           <div data-ref="outro" className="projects__outro">
             <p className="projects__outro-text">

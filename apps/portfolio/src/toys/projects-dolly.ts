@@ -31,17 +31,23 @@ const BLINK_COLOR = "rgba(242,245,244,.4)";
 
 const FLAT_MAX = 3;
 const HERO_POST = { x: 0, y: 0, z: 0, r: 0, s: 1 };
-const FLAT_POSTS = [
+const FLAT_POSTS_WIDE = [
   { x: 17.5, y: -1.2, z: -8, r: -0.5, s: 0.5 },
   { x: -20, y: -1.8, z: -12, r: 0.42, s: 0.42 },
   { x: 25.5, y: -2.6, z: -17, r: -0.62, s: 0.35 },
 ];
+const FLAT_POSTS_TALL = [
+  { x: -3.4, y: 15.4, z: -12, r: -0.32, s: 0.48 },
+  { x: 4.6, y: -11, z: -8, r: 0.34, s: 0.47 },
+  { x: -5.5, y: 25, z: -26, r: -0.36, s: 0.34 },
+];
 const PARK = { x: 0, y: -3, z: -34, r: 0, s: 0.22 };
 
-const mkPosts = (n: number) => {
+const mkPosts = (n: number, tall: boolean) => {
   const posts = [HERO_POST];
+  const flats = tall ? FLAT_POSTS_TALL : FLAT_POSTS_WIDE;
   const maxFlats = Math.min(FLAT_MAX, n - 1);
-  for (let i = 0; i < maxFlats; i++) posts.push(FLAT_POSTS[i]);
+  for (let i = 0; i < maxFlats; i++) posts.push(flats[i]);
   return posts;
 };
 
@@ -83,7 +89,6 @@ interface Station {
       bulge: number;
     }>;
   } | null;
-  textFade: THREE.MeshBasicMaterial[];
   sideMat: THREE.MeshBasicMaterial;
 }
 
@@ -96,13 +101,9 @@ interface Elements {
   outro?: HTMLElement;
   rail?: HTMLElement;
   col?: HTMLElement;
-  mininav?: HTMLElement;
   sceneStats?: HTMLElement;
-  hints?: HTMLElement[];
-  arrows?: SVGElement[];
   heads?: HTMLElement[];
   exps?: HTMLElement[];
-  stacks?: HTMLElement[];
   ctas?: HTMLAnchorElement[];
   outroCta?: HTMLAnchorElement;
 }
@@ -140,6 +141,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   let _rebuildAt: number | null = null;
   let _scrollerCache: Element | null = null;
   let narrow = false;
+  let lift = 0;
 
   const els: Elements = {};
 
@@ -177,14 +179,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
   let _rowO: number[] = [];
   let _panelI: number | null = null;
-  let _dockO = 0;
   let _railShift = 0;
-
-  let _bind: (number | null)[] = [];
-  let _hop: number[] = [];
-  let _bkey: string | null = null;
-  let _vh: THREE.Vector3 | null = null;
-  let _vw: THREE.Vector3 | null = null;
 
   let _smV: number | null = null;
   let _warp: number | null = null;
@@ -338,83 +333,34 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     );
   }
 
-  function tex(
-    w: number,
-    h: number,
-    draw: (x: CanvasRenderingContext2D, w: number, h: number) => void,
-    crisp?: boolean,
-  ) {
-    const c = document.createElement("canvas");
-    c.width = w * 2;
-    c.height = h * 2;
-    const x = c.getContext("2d")!;
-    x.scale(2, 2);
-    draw(x, w, h);
-    const t = new THREE.CanvasTexture(c);
-    t.anisotropy = renderer!.capabilities.getMaxAnisotropy();
-    t.colorSpace = THREE.SRGBColorSpace;
-    if (crisp) {
-      t.generateMipmaps = false;
-      t.minFilter = THREE.LinearFilter;
-    }
-    return t;
-  }
-
-  function textTex(
-    w: number,
-    h: number,
-    fs: number,
-    text: string,
-    color: string,
-    opts: { anton?: boolean; ls?: number; align?: string; inset?: number } = {},
-  ) {
-    return tex(
-      w,
-      h,
-      (x) => {
-        x.fillStyle = color;
-        x.font =
-          fs + "px " + (opts.anton ? "Anton" : '"JetBrains Mono", monospace');
-        try {
-          x.letterSpacing = (opts.ls ?? 4) + "px";
-        } catch (e) {}
-        x.textAlign = (opts.align || "center") as CanvasTextAlign;
-        x.textBaseline = "middle";
-        x.fillText(
-          text,
-          opts.align === "left" ? (opts.inset ?? 12) : w / 2,
-          h / 2 + (opts.anton ? fs * 0.04 : 0),
-        );
-      },
-      true,
-    );
-  }
-
   function buildPath() {
     const wrap = els.wrap;
     if (!wrap) return;
 
-    const aspect = Math.max(
-      0.3,
-      wrap.clientWidth / Math.max(1, wrap.clientHeight),
-    );
+    const viewH = Math.max(1, wrap.clientHeight);
+    const aspect = Math.max(0.3, wrap.clientWidth / viewH);
     const n = narrow;
+    const reserve = panelReserve();
+    const stageH = Math.max(0.4, 1 - reserve / viewH);
     const vh41 = Math.tan((20.5 * Math.PI) / 180);
+    let tanV = vh41;
     let th = vh41 * aspect;
-    const fW = n ? 0.84 : 0.46;
-    const fH = n ? 0.46 : 0.52;
-    let d = Math.max(15 / (fW * th), 9.375 / (fH * vh41));
+    const fW = n ? 0.92 : 0.46;
+    const fH = n ? 0.52 : 0.52;
+    let d = Math.max(15 / (fW * th), 9.375 / (fH * vh41 * stageH));
     let fovD = 41;
 
     if (d > 56) {
       d = 56;
-      const tanV = Math.min(
+      tanV = Math.min(
         Math.tan((31 * Math.PI) / 180),
         Math.max(vh41, 15 / (fW * 56 * aspect)),
       );
       fovD = (2 * Math.atan(tanV) * 180) / Math.PI;
       th = tanV * aspect;
     }
+
+    lift = (reserve / 2) * ((2 * tanV * d) / viewH);
 
     const ox = n ? 0 : 4;
     const xs = Math.max(0.5, Math.min(1.15, th / 0.665));
@@ -453,7 +399,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
     arcStops = [0, frac[0], frac[1], frac[2], frac[3], 1];
 
-    const ly = n ? -4 : -1.6;
+    const ly = n ? 2 : -1.6;
     const lx = n ? 0 : 8;
     lookB = [
       V(6 * xs, -1, -6),
@@ -508,7 +454,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     }
 
     stations.forEach((st, i) => {
-      const posts = mkPosts(st.takes.length).map((o) => ({
+      const posts = mkPosts(st.takes.length, n).map((o) => ({
         pos: new THREE.Vector3(o.x, o.y, o.z),
         rotY: o.r,
         s: o.s,
@@ -560,42 +506,22 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     });
   }
 
-  function layoutDOM() {
-    const n = narrow;
-    const E = els;
-    if (!E.col) return;
-    const c = E.col.style;
-    if (n) {
-      c.left = "4.5vw";
-      c.right = "4.5vw";
-      c.top = "auto";
-      c.bottom = "clamp(10px, 2.2cqw, 18px)";
-      c.width = "auto";
-      c.padding = "clamp(11px, 2.4cqw, 18px)";
-      c.background = "rgba(6,7,10,.85)";
-      c.border = "1px solid rgba(242,245,244,.08)";
-      if (E.rail) E.rail.style.transform = "";
-      _railShift = 0;
-    } else {
-      c.left = "auto";
-      c.right = "6.25vw";
-      c.top = "clamp(26px, min(8vh, 5.2cqw), 92px)";
-      c.bottom = "clamp(26px, min(8vh, 5.2cqw), 92px)";
-      c.width = "clamp(232px, 22cqw, 358px)";
-      c.padding = "0";
-      c.background = "none";
-      c.border = "none";
-      c.borderLeft = "1px solid rgba(242,245,244,.11)";
-      c.opacity = "1";
-    }
-    (E.heads || []).forEach((el) => {
-      if (el) el.style.display = n ? "none" : "grid";
+  function panelReserve() {
+    const col = els.col;
+    if (!narrow || !col) return 0;
+    let open = 0;
+    let widest = 0;
+    (els.exps || []).forEach((el) => {
+      open += el.offsetHeight;
+      const inner = el.firstElementChild;
+      if (inner) widest = Math.max(widest, inner.scrollHeight);
     });
-    (E.stacks || []).forEach((el) => {
-      if (el) el.style.display = n ? "none" : "flex";
-    });
-    if (E.prog) E.prog.style.display = n ? "none" : "block";
-    if (E.mininav) E.mininav.style.display = n ? "flex" : "none";
+    return Math.max(0, col.offsetHeight - open) + widest;
+  }
+
+  function resetRailShift() {
+    if (els.rail) els.rail.style.transform = "";
+    _railShift = 0;
   }
 
   function castAt(e: PointerEvent | MouseEvent) {
@@ -788,17 +714,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     (els.heads || []).forEach((el, i) => {
       if (el) el.dataset.active = String(i === active);
     });
-    navTicks().forEach((el, i) => {
-      el.dataset.active = String(i === active);
-    });
-  }
-
-  function navTicks() {
-    return els.mininav
-      ? Array.from(els.mininav.children).filter(
-          (el): el is HTMLElement => el instanceof HTMLElement,
-        )
-      : [];
   }
 
   function mount() {
@@ -823,28 +738,17 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     els.rail =
       root.querySelector<HTMLElement>('[data-ref="rail"]') || undefined;
     els.col = root.querySelector<HTMLElement>('[data-ref="col"]') || undefined;
-    els.mininav =
-      root.querySelector<HTMLElement>('[data-ref="mininav"]') || undefined;
     els.sceneStats =
       root.querySelector<HTMLElement>('[data-ref="sceneStats"]') || undefined;
     els.outroCta =
       root.querySelector<HTMLAnchorElement>('[data-ref="outroCta"]') ||
       undefined;
 
-    els.hints = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-ref="hints"]'),
-    );
-    els.arrows = Array.from(
-      root.querySelectorAll<SVGElement>('[data-ref="arrows"]'),
-    );
     els.heads = Array.from(
       root.querySelectorAll<HTMLElement>('[data-ref="heads"]'),
     );
     els.exps = Array.from(
       root.querySelectorAll<HTMLElement>('[data-ref="exps"]'),
-    );
-    els.stacks = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-ref="stacks"]'),
     );
     els.ctas = Array.from(
       root.querySelectorAll<HTMLAnchorElement>('[data-ref="ctas"]'),
@@ -857,7 +761,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       pickCleanups.push(() => el.removeEventListener("click", pick));
     };
     (els.heads || []).forEach(bindPick);
-    navTicks().forEach(bindPick);
     markActive(activeI);
 
     addEventListener("scroll", onScroll, { passive: true, capture: true });
@@ -1012,24 +915,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
         return en;
       });
 
-      const urlMat = new THREE.MeshBasicMaterial({
-        map: textTex(
-          960,
-          88,
-          30,
-          p.url + "   —   " + p.status,
-          "rgba(242,245,244,.5)",
-          { align: "left", ls: 6, inset: 12 },
-        ),
-        transparent: true,
-        opacity: 0.9,
-        toneMapped: false,
-        depthWrite: false,
-      });
-      const urlPl = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 1.24), urlMat);
-      urlPl.position.set(-8.25, 10.6, 0.2);
-      g.add(urlPl);
-
       scene!.add(g);
 
       return {
@@ -1038,7 +923,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
         postOf: takes.map((_, ti) => ti),
         posts: null,
         swap: null,
-        textFade: [urlMat],
         sideMat,
       };
     });
@@ -1113,7 +997,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     const a = wrap.clientWidth / Math.max(1, wrap.clientHeight);
     narrow = wrap.clientWidth < 780 || a < 0.95;
 
-    layoutDOM();
     buildPath();
 
     ro = new ResizeObserver(() => {
@@ -1147,7 +1030,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       const n = wrap.clientWidth < 780 || a < 0.95;
       if (n !== narrow) {
         narrow = n;
-        layoutDOM();
+        resetRailShift();
       }
       buildPath();
     }
@@ -1251,9 +1134,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
         );
       });
 
-      const ink = lit * near * (1 - oT * 0.8);
-      st.textFade.forEach((m) => (m.opacity = (0.07 + df * 0.93) * ink));
-
       if (st.sideMat)
         st.sideMat.color
           .copy(_bodyCol)
@@ -1298,14 +1178,11 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     creep += (bestDf * 1.4 - creep) * (1 - Math.exp(-dt * 0.0006));
     camera!.position.set(
       cam.x + par.x * 1.3,
-      cam.y - par.y * 0.8,
+      cam.y - par.y * 0.8 - lift,
       cam.z - creep,
     );
-    camera!.lookAt(look.x + par.x * 0.4, look.y - par.y * 0.3, look.z);
+    camera!.lookAt(look.x + par.x * 0.4, look.y - par.y * 0.3 - lift, look.z);
     camera!.rotateZ(roll);
-
-    if (bestDf > 0.35 && bestI !== 0) {
-    }
 
     const E = els;
     const fog = scene!.fog as THREE.Fog;
@@ -1314,13 +1191,8 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
     const chrome = 1 - oT * 0.95;
 
-    if (E.rail) E.rail.style.opacity = String(chrome);
-    if (E.col)
-      E.col.style.borderLeftColor = `rgba(242,245,244,${(0.11 * chrome).toFixed(3)})`;
-    if (E.prog) {
-      E.prog.style.transform = `scaleY(${p.toFixed(4)})`;
-      E.prog.style.opacity = chrome.toFixed(3);
-    }
+    if (E.prog)
+      E.prog.style.transform = `${narrow ? "scaleX" : "scaleY"}(${p.toFixed(4)})`;
 
     if (E.header) {
       const o = Math.max(0, 1 - p / 0.05);
@@ -1356,15 +1228,14 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
         el.style.visibility = o > 0.03 ? "visible" : "hidden";
         el.style.pointerEvents = o > 0.5 && oT < 0.5 ? "auto" : "none";
       });
-      _dockO = dockedI != null ? _rowO[dockedI] || 0 : 0;
+      if (E.col)
+        E.col.style.opacity = (narrow ? maxO : chrome).toFixed(3);
 
       if (E.sceneStats) {
         const so = narrow ? 0 : maxO * (1 - oT);
         E.sceneStats.style.opacity = so.toFixed(3);
         E.sceneStats.style.transform = `translateY(${((1 - so) * 14).toFixed(1)}px)`;
       }
-
-      if (narrow && E.col) E.col.style.opacity = maxO.toFixed(3);
 
       if (!narrow && E.rail && (maxO > 0.001 || _railShift > 0)) {
         const cr = E.col!.getBoundingClientRect();
@@ -1375,214 +1246,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
         E.rail!.style.transform =
           s > 0.5 ? `translateY(${(-s).toFixed(1)}px)` : "";
       }
-    }
-
-    if (E.hints && E.hints.length) {
-      const st = dockedI != null ? stations[dockedI] : null;
-      const dockO = _dockO || 0;
-      const N = E.hints.length;
-      if (!_bind.length || _bind.length !== N) {
-        _bind = new Array(N).fill(null);
-        _hop = new Array(N).fill(0);
-      }
-
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
-      const u = _vh || (_vh = new THREE.Vector3());
-      const wc = _vw || (_vw = new THREE.Vector3());
-
-      const P = (x: number, y: number, z: number) => {
-        u.set(x, y, z).project(camera!);
-        return { x: (u.x * 0.5 + 0.5) * w, y: (-u.y * 0.5 + 0.5) * h, z: u.z };
-      };
-
-      const boxes: Array<{
-        dist: number;
-        ok: boolean;
-        l: number;
-        r: number;
-        t: number;
-        b: number;
-        tl: { x: number; y: number; z: number };
-        tr: { x: number; y: number; z: number };
-      }> = [];
-
-      if (st)
-        st.takes.forEach((en, k) => {
-          if (!en.grp.visible) return;
-          en.grp.getWorldPosition(wc);
-          const sc = en.grp.scale.x;
-          const ry = en.grp.rotation.y;
-          const ex = 15 * sc * Math.cos(ry);
-          const ez = -15 * sc * Math.sin(ry);
-          const hy = 9.375 * sc;
-          const a1 = P(wc.x - ex, wc.y + hy, wc.z - ez);
-          const a2 = P(wc.x + ex, wc.y + hy, wc.z + ez);
-          const b1 = P(wc.x - ex, wc.y - hy, wc.z - ez);
-          const b2 = P(wc.x + ex, wc.y - hy, wc.z + ez);
-          boxes[k] = {
-            dist: camera!.position.distanceTo(wc),
-            ok: a1.z < 1 && a2.z < 1,
-            l: Math.min(a1.x, a2.x, b1.x, b2.x),
-            r: Math.max(a1.x, a2.x, b1.x, b2.x),
-            t: Math.min(a1.y, a2.y, b1.y, b2.y),
-            b: Math.max(a1.y, a2.y, b1.y, b2.y),
-            tl: a1.x <= a2.x ? a1 : a2,
-            tr: a1.x <= a2.x ? a2 : a1,
-          };
-        });
-
-      const standby: number[] = [];
-      if (st && dockO > 0.04) {
-        st.takes.forEach((en, k) => {
-          if (
-            en.grp.visible &&
-            st.postOf[k] > 0 &&
-            st.postOf[k] < st.posts!.length
-          )
-            standby.push(k);
-        });
-      }
-
-      const bkey = String(dockedI);
-      if (bkey !== _bkey) {
-        _bkey = bkey;
-        _bind.fill(null);
-      }
-
-      for (let s = 0; s < N; s++) {
-        if (_bind[s] != null && standby.indexOf(_bind[s]!) < 0) _bind[s] = null;
-      }
-
-      standby.forEach((k) => {
-        if (_bind.indexOf(k) >= 0) return;
-        const free = _bind.indexOf(null);
-        if (free >= 0) _bind[free] = k;
-      });
-
-      const ranked = standby
-        .slice()
-        .sort((a, b) => boxes[a]!.dist - boxes[b]!.dist);
-      const heroB = st && dockedI != null ? boxes[heroIdx[dockedI] ?? 0] : null;
-      const heroCx = heroB && heroB.ok ? (heroB.l + heroB.r) / 2 : w / 2;
-      const colL = narrow
-        ? w - 12
-        : (E.col && E.col.offsetLeft
-            ? E.col.offsetLeft
-            : w - 0.0625 * w - 300) - 12;
-
-      E.hints.forEach((el, s) => {
-        if (!el) return;
-        const ti = _bind[s];
-        const bx = st && ti != null ? boxes[ti] : null;
-        let tgt = 0;
-
-        if (bx && bx.ok) {
-          if (!(el as any)._m) {
-            (el as any)._m = 1;
-            (el as any)._w = el.offsetWidth || 86;
-            (el as any)._h = el.offsetHeight || 46;
-          }
-
-          const hw = (el as any)._w;
-          const hh = (el as any)._h;
-          const band = bx.t + (bx.b - bx.t) * 0.55;
-          let iv: Array<[number, number]> = [[bx.l, bx.r]];
-
-          boxes.forEach((o, k) => {
-            if (!o || !o.ok || k === ti || o.dist >= bx.dist) return;
-            if (o.b < bx.t - 4 || o.t > band) return;
-            const out: Array<[number, number]> = [];
-            iv.forEach((sg) => {
-              if (o.r <= sg[0] || o.l >= sg[1]) {
-                out.push(sg);
-                return;
-              }
-              if (o.l > sg[0]) out.push([sg[0], o.l]);
-              if (o.r < sg[1]) out.push([o.r, sg[1]]);
-            });
-            iv = out;
-          });
-
-          const outward = (bx.l + bx.r) / 2 >= heroCx ? 1 : -1;
-          let best: { sg: [number, number]; sc: number } | null = null;
-
-          for (const sg of iv) {
-            const wid = sg[1] - sg[0];
-            if (wid < 44) continue;
-            const sc2 =
-              wid +
-              (Math.sign((sg[0] + sg[1]) / 2 - heroCx) === outward ? 260 : 0);
-            if (!best || sc2 > best.sc) best = { sg, sc: sc2 };
-          }
-
-          if (best) {
-            const ax = (best.sg[0] + best.sg[1]) / 2;
-            const span = bx.tr.x - bx.tl.x;
-            const tt = Math.max(
-              0,
-              Math.min(1, span ? (ax - bx.tl.x) / span : 0),
-            );
-            const ay = bx.tl.y + (bx.tr.y - bx.tl.y) * tt;
-            let cx = ax + outward * hw * 0.3;
-            let top = ay - 9 - hh;
-
-            const hits = () =>
-              boxes.some(
-                (o, k) =>
-                  o &&
-                  o.ok &&
-                  k !== ti &&
-                  o.dist < bx.dist &&
-                  cx - hw / 2 < o.r - 2 &&
-                  cx + hw / 2 > o.l + 2 &&
-                  top < o.b - 2 &&
-                  top + hh > o.t + 2,
-              );
-
-            let guard = 0;
-            while (hits() && guard++ < 8) {
-              const nx = cx + outward * 14;
-              if (nx - hw / 2 > 12 && nx + hw / 2 < colL) cx = nx;
-              else if (top > 40) top -= 16;
-              else break;
-            }
-
-            cx = Math.max(hw / 2 + 14, Math.min(colL - hw / 2, cx));
-            top = Math.max(24, top);
-
-            if (!hits()) {
-              const rank = Math.max(0, ranked.indexOf(ti!));
-              const tilt = Math.max(
-                -14,
-                Math.min(
-                  14,
-                  (Math.atan2(bx.tr.y - bx.tl.y, span || 1) * 180) / Math.PI,
-                ),
-              );
-              el.style.zIndex = String(20 - rank);
-              el.style.transform = `translate3d(${(cx - hw / 2).toFixed(1)}px, ${top.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg)`;
-
-              const arw = E.arrows![s];
-              if (arw) {
-                const want =
-                  (Math.atan2(ay - 3 - (top + hh - 11), ax - cx) * 180) /
-                    Math.PI -
-                  tilt;
-                arw.style.transform =
-                  outward > 0
-                    ? `rotate(${(want - 138).toFixed(1)}deg)`
-                    : `rotate(${(want - 42).toFixed(1)}deg) scaleX(-1)`;
-              }
-
-              tgt = dockO * (rank === 0 ? 0.94 : rank === 1 ? 0.8 : 0.68);
-            }
-          }
-        }
-
-        _hop[s] += (tgt - _hop[s]) * (1 - Math.exp(-dt * 0.011));
-        el.style.opacity = _hop[s].toFixed(3);
-      });
     }
 
     if (E.outro) {
@@ -1695,10 +1358,6 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
             if (bitmap instanceof ImageBitmap) bitmap.close();
           }
           if (en.ph.c) en.ph.c.remove?.();
-        });
-        st.textFade.forEach((m) => {
-          if (m.map) m.map.dispose();
-          m.dispose();
         });
         if (st.sideMat) st.sideMat.dispose();
       });

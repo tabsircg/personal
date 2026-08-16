@@ -91,30 +91,6 @@
   transform-origin: top center;
 }
 
-.projects__mininav {
-  display: none;
-  gap: clamp(4px, 0.5cqw, 8px);
-  margin-bottom: clamp(8px, 1cqw, 14px);
-}
-
-.projects__mintick {
-  cursor: pointer;
-  font-size: var(--size-label);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  padding: clamp(3px, 0.35cqw, 6px) clamp(6px, 0.62cqw, 10px);
-  border: 1px solid var(--line-strong);
-  color: var(--ink-3);
-  transition:
-    border-color 0.25s,
-    color 0.25s;
-}
-
-.projects__mintick[data-active="true"] {
-  border-color: var(--accent);
-  color: var(--ink-1);
-}
-
 .projects__rail {
   display: flex;
   flex-direction: column;
@@ -252,10 +228,6 @@
   display: contents;
 }
 
-.projects__hints-coarse {
-  display: none;
-}
-
 .projects__actions .cta:not(.cta--ghost) {
   min-height: 36px;
 }
@@ -274,25 +246,110 @@
     height: 44px;
     translate: 0 -50%;
   }
+}
 
-  .projects__hints-fine {
+@media (max-width: 780px), (max-aspect-ratio: 95/100) {
+  .projects__col {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    border-left: none;
+    padding: var(--space-4) var(--gutter)
+      max(var(--space-3), env(safe-area-inset-bottom));
+    background: linear-gradient(
+      to bottom,
+      transparent 0,
+      color-mix(in srgb, var(--void) 90%, transparent) var(--space-4),
+      var(--void) 64px
+    );
+  }
+
+  .projects__prog {
+    left: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .projects__rail {
+    border-top: none;
+  }
+
+  .projects__head {
+    padding: var(--space-2) 0;
+    align-items: center;
+  }
+
+  .projects__name {
+    font-size: var(--size-statement);
+    line-height: 1.1;
+  }
+
+  .projects__head[data-active="false"] {
+    min-height: 40px;
+    padding: 6px 0;
+  }
+
+  .projects__head[data-active="false"] .projects__name {
+    font-size: var(--size-meta);
+  }
+
+  .projects__head[data-active="false"] .projects__year {
+    color: var(--ink-5);
+  }
+
+  .projects__row:has([data-active="true"]) {
+    border-bottom-color: var(--line);
+  }
+
+  .projects__exp-content {
+    padding: 0 0 var(--space-4) var(--space-3);
+    border-left: 1px solid var(--accent-line);
+  }
+
+  .projects__description {
+    margin-top: var(--space-2);
+    font-size: var(--size-meta);
+    line-height: 1.6;
+  }
+
+  .projects__stack-pill {
+    padding: 2px var(--space-1);
+    border-color: var(--line);
+  }
+
+  .projects__stack {
+    margin-top: var(--space-2);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      var(--void) calc(100% - var(--space-4)),
+      transparent
+    );
+  }
+
+  .projects__stack::-webkit-scrollbar {
     display: none;
   }
 
-  .projects__hints-coarse {
-    display: inline;
+  .projects__actions {
+    margin-top: var(--space-3);
   }
 
-  .projects__mininav {
-    gap: var(--space-1);
+  .projects__actions .cta:not(.cta--ghost) {
+    min-height: 0;
+    padding: 7px var(--space-3);
   }
 
-  .projects__mintick {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
+  .projects__header .body {
+    width: min(100%, 34ch);
   }
 }
 
@@ -324,37 +381,6 @@
   letter-spacing: var(--track-label);
   text-align: center;
   color: var(--ink-4);
-}
-
-.projects__hints {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: clamp(64px, 6.4cqw, 96px);
-  opacity: 0;
-  transform-origin: 50% 100%;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-.projects__hints-text {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: var(--size-label);
-  font-weight: 400;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  line-height: 1.15;
-  color: var(--ink-3);
-  text-align: center;
-  white-space: nowrap;
-  text-shadow: 0 2px 14px var(--scrim);
-}
-
-.projects__arrow {
-  display: block;
-  margin: 3px auto 0;
-  color: var(--ink-3);
 }
 
 .projects__outro {
