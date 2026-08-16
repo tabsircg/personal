@@ -1,5 +1,4 @@
 import { postsData } from "@/content/notes";
-import { NotesIsland } from "./island";
 import "./notes.css";
 
 export function Notes() {
@@ -21,53 +20,27 @@ export function Notes() {
           <a href="/notes" className="cta">
             ALL NOTES →
           </a>
-
-          <div className="notes__index">
-            <div className="label notes__index-label">UNDER THIS PAGE</div>
-            <div data-rail className="notes__rail">
-              {postsData.map((post, idx) => (
-                <div key={post.id} data-cell={idx} className="notes__cell">
-                  {post.title}
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
 
-        <div className="notes__stage-fit">
-          <div className="notes__carousel">
-            {postsData.map((post, idx) => (
-              <article key={post.id} data-page={idx} className="notes__page">
-                <div className="notes__under" data-under />
-
-                <div className="notes__sheet" data-sheet>
-                  <div className="notes__thumb" data-label={post.category} />
-
-                  <div className="notes__caption">
-                    <div className="notes__caption-inner">
-                      <div className="label notes__caption-meta">
-                        {post.date} · {post.readTime} · {post.category}
-                      </div>
-                      <h3 className="notes__caption-title title">{post.title}</h3>
-                      <div className="notes__caption-dek body">{post.dek}</div>
-                    </div>
-                    <a href={`/notes/${post.id}`} className="cta">
-                      READ THE NOTE →
-                    </a>
+        <ol className="notes__list">
+          {postsData.map((post) => (
+            <li key={post.id} className="notes__item">
+              <a href={`/notes/${post.id}`} className="notes__entry">
+                <div className="notes__entry-text">
+                  <div className="label notes__entry-meta">
+                    {post.date} · {post.readTime} · {post.category}
                   </div>
-
-                  <div className="notes__dim" data-dim />
+                  <h3 className="notes__entry-title">{post.title}</h3>
+                  <p className="notes__entry-dek body">{post.dek}</p>
                 </div>
-
-                <div className="notes__flap" data-flap />
-                <div className="notes__hot" data-hot />
-              </article>
-            ))}
-          </div>
-        </div>
+                <span aria-hidden="true" className="notes__entry-arrow">
+                  →
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
       </div>
-
-      <NotesIsland />
     </section>
   );
 }
