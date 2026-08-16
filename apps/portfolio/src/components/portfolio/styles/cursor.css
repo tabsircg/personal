@@ -1,25 +1,3 @@
-html {
-  cursor:
-    image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 5 3,
-    auto;
-}
-
-:is(
-  a,
-  button,
-  summary,
-  label,
-  select,
-  [role="button"],
-  [role="link"],
-  [data-work-row-idx],
-  .cursor-pointer
-) {
-  cursor:
-    image-set(url("/cursors/hand.png") 1x, url("/cursors/hand@2x.png") 2x) 5 3,
-    pointer;
-}
-
 :is(
   input:not(
     [type="button"],
