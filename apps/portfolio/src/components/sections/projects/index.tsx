@@ -10,7 +10,6 @@ export function Projects() {
           <div data-ref="wrap" className="projects__wrap" />
 
           <div className="projects__vignette" />
-          <div className="projects__frame" />
 
           <div data-ref="header" className="projects__header">
             <h2 className="projects__title">

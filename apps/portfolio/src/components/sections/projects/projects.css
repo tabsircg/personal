@@ -1,7 +1,6 @@
 .projects {
   container-type: inline-size;
   width: 100%;
-  background: var(--void);
   color: var(--ink-1);
   font-family: var(--font-mono);
 }
@@ -33,13 +32,6 @@
     transparent 46%,
     var(--scrim) 100%
   );
-}
-
-.projects__frame {
-  position: absolute;
-  inset: clamp(10px, 1.3cqw, 22px);
-  border: 1px solid var(--line);
-  pointer-events: none;
 }
 
 .projects__header {

@@ -12,7 +12,6 @@
 
   container-type: inline-size;
   overflow: hidden;
-  background: var(--void);
   color: var(--ink-1);
 }
 
@@ -54,13 +53,6 @@
     color-mix(in oklab, var(--accent) 6%, transparent),
     transparent 70%
   );
-}
-
-.services__border {
-  position: absolute;
-  inset: clamp(10px, 1cqw, 20px);
-  border: 1px solid var(--line);
-  pointer-events: none;
 }
 
 .services__content {
@@ -131,7 +123,7 @@
   margin: 0 auto;
   aspect-ratio: 1 / 1;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   outline: none;
 }
 
@@ -174,14 +166,6 @@
   width: 26px;
   height: 1px;
   background: color-mix(in oklab, var(--accent) 60%, transparent);
-}
-
-.services__drag-hint {
-  margin-top: clamp(8px, 0.75cqw, 14px);
-  font-family: "JetBrains Mono", monospace;
-  font-size: var(--size-label);
-  letter-spacing: var(--track-label);
-  color: var(--ink-5);
 }
 
 .services__symptom-label {
@@ -652,8 +636,7 @@
   .services__price-label,
   .services__benefits-row,
   .services__faq-header-label,
-  .services__footer-link,
-  .services__drag-hint {
+  .services__footer-link {
     letter-spacing: 0.1em;
   }
 

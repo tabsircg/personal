@@ -12,6 +12,16 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
+  background-image:
+    repeating-linear-gradient(
+      var(--grid-line) 0 1px,
+      transparent 1px var(--grid-step)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--grid-line) 0 1px,
+      transparent 1px var(--grid-step)
+    );
 }
 
 .hero > *:not(.hero__field) {
