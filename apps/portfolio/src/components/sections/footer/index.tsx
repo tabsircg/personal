@@ -24,12 +24,7 @@ export function Footer({ showKeywords = true }: FooterProps) {
         <canvas
           role="img"
           aria-label="A full-width conveyor line carrying five product crates through an inspection gate. Grab a crate to throw it, click one to read about it, pull the lever to change line speed."
-          style={{
-            display: "block",
-            width: "100%",
-            height: "clamp(600px, 42cqw, 800px)",
-            touchAction: "none",
-          }}
+          className="footer__belt"
         />
 
         <div className="footer__sky">

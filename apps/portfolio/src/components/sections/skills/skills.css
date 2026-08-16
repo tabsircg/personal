@@ -117,7 +117,7 @@
   white-space: nowrap;
   cursor: grab;
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .crate--daily {

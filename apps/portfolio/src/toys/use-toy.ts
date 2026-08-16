@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { ToyMount } from "./types";
 
 const WARMUP_MARGIN = "300px";
+const ARRIVAL_MARGIN = "0px 0px -35% 0px";
 
 export function useToy<P>(mount: ToyMount<P>, props: P, targetId: string) {
   const propsRef = useRef(props);
@@ -15,7 +16,7 @@ export function useToy<P>(mount: ToyMount<P>, props: P, targetId: string) {
 
     const handle = mount(root, propsRef.current);
 
-    const observer = new IntersectionObserver(
+    const warmup = new IntersectionObserver(
       (entries) => {
         const onScreen = entries.some((entry) => entry.isIntersecting);
         if (onScreen) handle.resume?.();
@@ -23,10 +24,22 @@ export function useToy<P>(mount: ToyMount<P>, props: P, targetId: string) {
       },
       { rootMargin: WARMUP_MARGIN },
     );
-    observer.observe(root);
+    warmup.observe(root);
+
+    const arrival = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        arrival.disconnect();
+        root.dataset.arrived = "true";
+        handle.play?.();
+      },
+      { rootMargin: ARRIVAL_MARGIN },
+    );
+    arrival.observe(root);
 
     return () => {
-      observer.disconnect();
+      warmup.disconnect();
+      arrival.disconnect();
       handle.destroy();
     };
   }, [mount, targetId]);

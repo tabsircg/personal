@@ -2,11 +2,17 @@
   position: relative;
   overflow: hidden;
   container-type: inline-size;
-  background-color: var(--void);
 }
 
 .footer__scene {
   position: relative;
+}
+
+.footer__belt {
+  display: block;
+  width: 100%;
+  height: clamp(600px, 42cqw, 800px);
+  touch-action: pan-y;
 }
 
 .footer__sky {
@@ -15,11 +21,14 @@
   left: var(--gutter);
   width: min(760px, 72%);
   pointer-events: none;
+}
+
+.footer[data-arrived] .footer__sky {
   animation: fadeUp 0.4s ease both;
 }
 
-.footer__selling,
-.footer__product {
+.footer[data-arrived] .footer__selling,
+.footer[data-arrived] .footer__product {
   animation: fadeUp 0.35s ease both;
 }
 

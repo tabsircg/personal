@@ -17,6 +17,8 @@ const DROP_MIN = 0.2;
 const DROP_SPREAD = 0.5;
 const DROP_STAGGER = 0.3;
 const GRAVITY = 2400 / YARD_H;
+const CRATE_GAP = 7;
+const SEPARATION_PASSES = 8;
 
 type State = {
   el: HTMLElement;
@@ -37,6 +39,8 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   let dead = false;
   let raf: number | null = null;
   let offscreen = false;
+  let arrived = false;
+  let last = performance.now();
   let loop: ((now: number) => void) | null = null;
   let drag: Drag | null = null;
   let st: State[] = [];
@@ -167,8 +171,6 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     measureYard();
     scatter();
 
-    let last = performance.now();
-
     const tick = (now: number) => {
       if (dead) return;
       const dt = Math.min(0.032, (now - last) / 1000);
@@ -188,13 +190,15 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
         s.y += s.vy * dt;
       }
 
-      for (let it = 0; it < 3; it++) {
+      for (let it = 0; it < SEPARATION_PASSES; it++) {
         for (let i = 0; i < st.length; i++) {
           for (let j = i + 1; j < st.length; j++) {
             const a = st[i];
             const c = st[j];
-            const ox = Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x);
-            const oy = Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y);
+            const ox =
+              Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) + CRATE_GAP;
+            const oy =
+              Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) + CRATE_GAP;
             if (ox <= 0 || oy <= 0) continue;
 
             const tm = a.m + c.m;
@@ -258,7 +262,12 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     };
 
     loop = tick;
-    if (!offscreen) raf = requestAnimationFrame(tick);
+  };
+
+  const run = () => {
+    if (dead || offscreen || !arrived || !loop || raf !== null) return;
+    last = performance.now();
+    raf = requestAnimationFrame(loop);
   };
 
   const handleCratePointerDown = (e: PointerEvent, s: State) => {
@@ -268,6 +277,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   yard.addEventListener("pointermove", yardMove);
   yard.addEventListener("pointerup", yardUp);
   yard.addEventListener("pointerleave", yardUp);
+  yard.addEventListener("pointercancel", yardUp);
 
   const crateListeners: Array<{
     el: HTMLElement;
@@ -291,6 +301,13 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   boot();
 
   return {
+    play() {
+      if (arrived) return;
+      arrived = true;
+      measureYard();
+      scatter();
+      run();
+    },
     pause() {
       offscreen = true;
       if (raf !== null) {
@@ -300,7 +317,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     },
     resume() {
       offscreen = false;
-      if (loop && raf === null && !dead) raf = requestAnimationFrame(loop);
+      run();
     },
     destroy() {
       dead = true;
@@ -310,6 +327,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
       yard.removeEventListener("pointermove", yardMove);
       yard.removeEventListener("pointerup", yardUp);
       yard.removeEventListener("pointerleave", yardUp);
+      yard.removeEventListener("pointercancel", yardUp);
 
       crateListeners.forEach(({ el, handler }) => {
         el.removeEventListener("pointerdown", handler);
