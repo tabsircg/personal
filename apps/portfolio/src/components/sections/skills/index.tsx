@@ -10,7 +10,7 @@ const TIER_CLASS: Record<string, string> = {
 
 export function Skills() {
   return (
-    <section id="skills" className="plate plate--recessed skills">
+    <section id="skills" className="plate skills">
       <div className="skills__head">
         <div className="skills__intro">
           <h2 className="skills__title">

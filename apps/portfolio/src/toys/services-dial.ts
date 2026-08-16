@@ -71,6 +71,9 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     const c = getContext(cv, dialUnit);
     if (!c) return;
     const acc = readAccent(root);
+    const line = readToken(root, "--dial-line", "rgba(255,255,255,.10)");
+    const lineSoft = readToken(root, "--dial-line-soft", "rgba(255,255,255,.065)");
+    const lineStrong = readToken(root, "--dial-line-strong", "rgba(255,255,255,.22)");
     const C = dialUnit / 2;
     const ang = a;
     const pt = (angle: number, r: number): [number, number] => [
@@ -93,16 +96,16 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     c.globalAlpha = 1;
     c.lineWidth = 1;
 
-    c.strokeStyle = "rgba(255,255,255,.10)";
+    c.strokeStyle = line;
     c.beginPath();
     c.arc(C, C, 232, 0, TAU);
     c.stroke();
-    c.strokeStyle = "rgba(255,255,255,.05)";
+    c.strokeStyle = lineSoft;
     c.beginPath();
     c.arc(C, C, 152, 0, TAU);
     c.stroke();
 
-    c.strokeStyle = "rgba(255,255,255,.075)";
+    c.strokeStyle = lineSoft;
     for (let j = 0; j < 48; j++) {
       const angle = (j / 48) * TAU;
       const [x1, y1] = pt(angle, 220);
@@ -125,7 +128,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     for (let j = 0; j < 4; j++) {
       const angle = j * Q;
       const on = j === i;
-      c.strokeStyle = on ? acc : "rgba(255,255,255,.19)";
+      c.strokeStyle = on ? acc : lineStrong;
       c.lineWidth = on ? 2 : 1.2;
       const [x1, y1] = pt(angle, 202);
       const [x2, y2] = pt(angle, 232);
@@ -137,7 +140,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     c.lineWidth = 1;
 
     const span = 0.42;
-    c.strokeStyle = "rgba(230,236,234,.24)";
+    c.strokeStyle = lineStrong;
     c.beginPath();
     c.arc(C, C, 238, ang - span - Math.PI / 2, ang + span - Math.PI / 2);
     c.stroke();
@@ -188,6 +191,8 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     const c = getContext(overlay, overlay.clientWidth, overlay.clientHeight);
     if (!c) return;
     const acc = readAccent(root);
+    const line = readToken(root, "--dial-line", "rgba(255,255,255,.10)");
+    const lineSoft = readToken(root, "--dial-line-soft", "rgba(255,255,255,.065)");
     const O = overlay.getBoundingClientRect();
     const k = overlay.offsetWidth ? O.width / overlay.offsetWidth : 1;
     const m = (el: Element) => {
@@ -208,7 +213,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
       const oc = m(orderCol);
       if (oc.t - dc.t >= 40) return;
       const mr = m(mainRow);
-      c.strokeStyle = "rgba(255,255,255,.09)";
+      c.strokeStyle = line;
       c.lineWidth = 1;
       const x = Math.round((dc.r + oc.l) / 2) + 0.5;
       c.beginPath();
@@ -251,7 +256,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     };
 
     c.lineWidth = 1;
-    c.strokeStyle = "rgba(255,255,255,.07)";
+    c.strokeStyle = lineSoft;
     const by = Math.round(bandM.cy) + 0.5;
     c.beginPath();
     c.moveTo(inset * 2, by);
@@ -262,7 +267,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     c.lineTo(W, by);
     c.stroke();
 
-    c.strokeStyle = "rgba(255,255,255,.09)";
+    c.strokeStyle = line;
     route(rows[rows.length - 1] + 36, false);
     for (const r of rows) {
       c.beginPath();
@@ -316,6 +321,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     if (wrap) wrap.style.cursor = "grab";
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
   };
 
   const onDown = (e: PointerEvent): void => {
@@ -327,6 +333,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     }
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
     e.preventDefault();
   };
 
@@ -432,6 +439,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
       }
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     },
   };
 };

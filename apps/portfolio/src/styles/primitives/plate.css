@@ -33,6 +33,11 @@
   --plate-tint: var(--recess);
 }
 
+.plate--light {
+  --plate-tint: var(--void);
+  color: var(--ink-1);
+}
+
 .plate--recessed::before {
   background-image:
     radial-gradient(

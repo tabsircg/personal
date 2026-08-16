@@ -16,14 +16,13 @@ export function Services({ showPrices = true }: Props) {
 
   return (
     <section
-      className="plate plate--recessed services"
+      className="plate plate--light services"
       id="services"
       data-active={startIndex}
     >
       <div className="services__inner">
         <div className="services__container">
           <div className="services__gradient-bg" />
-          <div className="services__border" />
 
           <div className="services__content">
             <canvas data-ref="overlay" className="services__overlay" />
@@ -60,9 +59,6 @@ export function Services({ showPrices = true }: Props) {
                         </div>
                       ))}
                       <div className="services__dial-divider" />
-                      <div className="services__drag-hint">
-                        ( DRAG TO TURN )
-                      </div>
                     </div>
                   </div>
 

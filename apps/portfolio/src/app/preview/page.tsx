@@ -15,11 +15,11 @@ export default function PreviewPage() {
     <>
       <StructuredData />
       <Hero />
-      <Skills />
-      <About />
-      <Services />
       <Projects />
       <Voice />
+      <Services />
+      <Skills />
+      <About />
       <Notes />
       <Footer />
     </>

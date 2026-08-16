@@ -17,6 +17,10 @@
   --line-strong: rgb(255 255 255 / 0.14);
   --line: rgb(255 255 255 / 0.09);
   --line-faint: rgb(255 255 255 / 0.025);
+  --grid-line: rgb(255 255 255 / 0.04);
+  --dial-line: rgb(255 255 255 / 0.1);
+  --dial-line-soft: rgb(255 255 255 / 0.065);
+  --dial-line-strong: rgb(255 255 255 / 0.22);
 
   --scrim: rgb(0 0 0 / 0.44);
   --recess: rgb(0 0 0 / 0.45);
@@ -24,21 +28,59 @@
   --shadow-2: 0 44px 96px rgb(0 0 0 / 0.62);
   --shadow-drop: drop-shadow(-10px 12px 18px rgb(0 0 0 / 0.5));
 
-  --accent: #59ffa0;
-  --accent-ink: var(--void);
+  --accent-base: #59ffa0;
+  --accent: var(--accent-base);
+  --accent-ink: #04070a;
   --accent-line: color-mix(in oklab, var(--accent) 45%, transparent);
   --accent-wash: color-mix(in oklab, var(--accent) 6%, transparent);
   --accent-wash-soft: color-mix(in oklab, var(--accent) 4%, transparent);
 }
 
 [data-accent="cyan"] {
-  --accent: #5fd8ff;
+  --accent-base: #5fd8ff;
 }
 
 [data-accent="amber"] {
-  --accent: #ffd23f;
+  --accent-base: #ffd23f;
 }
 
 [data-accent="coral"] {
-  --accent: #ff6b6b;
+  --accent-base: #ff6b6b;
+}
+
+.plate--light {
+  --void: #f1f6f3;
+  --body: #e5ece8;
+  --face: #fbfdfc;
+  --sunk: #d8e1dc;
+
+  --ink: 13 20 16;
+  --ink-1: rgb(var(--ink));
+  --ink-2: rgb(var(--ink) / 0.8);
+  --ink-3: rgb(var(--ink) / 0.66);
+  --ink-4: rgb(var(--ink) / 0.54);
+  --ink-5: rgb(var(--ink) / 0.4);
+
+  --ink-wash: rgb(0 0 0 / 0.028);
+  --ink-wash-hover: rgb(0 0 0 / 0.052);
+
+  --line-strong: rgb(0 0 0 / 0.24);
+  --line: rgb(0 0 0 / 0.14);
+  --line-faint: rgb(0 0 0 / 0.055);
+  --grid-line: rgb(0 0 0 / 0.09);
+  --dial-line: rgb(0 0 0 / 0.16);
+  --dial-line-soft: rgb(0 0 0 / 0.1);
+  --dial-line-strong: rgb(0 0 0 / 0.34);
+
+  --scrim: rgb(0 0 0 / 0.1);
+  --recess: rgb(0 0 0 / 0.045);
+  --shadow-1: 0 22px 44px -20px rgb(0 0 0 / 0.22);
+  --shadow-2: 0 44px 96px rgb(0 0 0 / 0.2);
+  --shadow-drop: drop-shadow(-10px 12px 18px rgb(0 0 0 / 0.18));
+
+  --accent: color-mix(in oklab, var(--accent-base) 52%, #03291a);
+  --accent-ink: #fbfdfc;
+  --accent-line: color-mix(in oklab, var(--accent) 45%, transparent);
+  --accent-wash: color-mix(in oklab, var(--accent-base) 7%, transparent);
+  --accent-wash-soft: color-mix(in oklab, var(--accent-base) 5%, transparent);
 }

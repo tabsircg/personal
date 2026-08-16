@@ -3,7 +3,7 @@ import "./notes.css";
 
 export function Notes() {
   return (
-    <section id="notes" className="plate notes">
+    <section id="notes" className="plate plate--light notes">
       <div className="notes__wrap">
         <div className="notes__intro">
           <h2 className="notes__title">
