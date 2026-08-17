@@ -1,0 +1,20 @@
+{
+  "name": "@tabsircg/keyword-research",
+  "version": "1.0.0",
+  "description": "Ahrefs free keyword generator scraper",
+  "type": "module",
+  "bin": {
+    "keyword-research": "./keyword-research.mjs"
+  },
+  "scripts": {
+    "start": "node keyword-research.mjs"
+  },
+  "dependencies": {
+    "@tabsircg/keyword-research": "link:",
+    "playwright-core": "^1.51.0",
+    "puppeteer-core": "^25.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.12.3"
+  }
+}

@@ -1,0 +1,4 @@
+temp/
+*.png
+results.json
+results.md
