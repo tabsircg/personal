@@ -1,4 +1,20 @@
+import type { Metadata } from "next";
 import LegalPage from "@/components/ui/legal-layout";
+import { BRAND_NAME } from "@/lib/identity";
+
+export const metadata: Metadata = {
+  title: `Terms of Service — ${BRAND_NAME}`,
+  description:
+    "The terms governing web development, SaaS products and automation services provided by TabsirCG Web & AI Solutions LLC.",
+  alternates: { canonical: "/terms" },
+  openGraph: {
+    title: `Terms of Service — ${BRAND_NAME}`,
+    description:
+      "The terms governing web development, SaaS products and automation services provided by TabsirCG Web & AI Solutions LLC.",
+    type: "website",
+    url: "/terms",
+  },
+};
 
 const sections = [
   {

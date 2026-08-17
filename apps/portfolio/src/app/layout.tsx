@@ -8,6 +8,7 @@ import {
   Instrument_Serif,
 } from "next/font/google";
 import { ScrollIsland } from "@/components/ui/scroll-island";
+import { BRAND_NAME, PERSON_NAME, SITE_URL } from "@/lib/identity";
 
 const antonFont = Anton({
   weight: "400",
@@ -41,7 +42,7 @@ const DESCRIPTION =
   "Full-stack developer in React, Next.js and Node. I build production web apps for agencies and startups, solo and end to end. Two years shipping, including a SaaS in production.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tabsircg.com"),
+  metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
   icons: "https://media.tabsircg.com/logo.png",
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     type: "website",
     url: "/",
-    siteName: "Tabsir CG",
+    siteName: BRAND_NAME,
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: TITLE }],
   },
   twitter: {
@@ -59,8 +60,9 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: ["/og.jpg"],
   },
-  alternates: { canonical: "/" },
-  authors: [{ name: "Tabsir CG" }],
+  authors: [{ name: PERSON_NAME }],
+  creator: PERSON_NAME,
+  publisher: BRAND_NAME,
   robots: { index: true, follow: true },
 };
 

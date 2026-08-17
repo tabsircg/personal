@@ -1,4 +1,20 @@
+import type { Metadata } from "next";
 import LegalPage from "@/components/ui/legal-layout";
+import { BRAND_NAME } from "@/lib/identity";
+
+export const metadata: Metadata = {
+  title: `Refund Policy — ${BRAND_NAME}`,
+  description:
+    "Refund terms for custom development projects and SaaS subscriptions, including milestone and prorating rules.",
+  alternates: { canonical: "/refund-policy" },
+  openGraph: {
+    title: `Refund Policy — ${BRAND_NAME}`,
+    description:
+      "Refund terms for custom development projects and SaaS subscriptions, including milestone and prorating rules.",
+    type: "website",
+    url: "/refund-policy",
+  },
+};
 
 const sections = [
   {

@@ -1,4 +1,20 @@
+import type { Metadata } from "next";
 import LegalPage from "@/components/ui/legal-layout";
+import { BRAND_NAME } from "@/lib/identity";
+
+export const metadata: Metadata = {
+  title: `Privacy Policy — ${BRAND_NAME}`,
+  description:
+    "How tabsircg.com collects, uses and stores your information, including analytics and Stripe payment processing.",
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    title: `Privacy Policy — ${BRAND_NAME}`,
+    description:
+      "How tabsircg.com collects, uses and stores your information, including analytics and Stripe payment processing.",
+    type: "website",
+    url: "/privacy",
+  },
+};
 
 const sections = [
   {
