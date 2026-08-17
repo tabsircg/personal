@@ -24,7 +24,7 @@ export default function TocIsland() {
           .sort(
             (a, b) => b.boundingClientRect.top - a.boundingClientRect.top,
           )[0];
-        if (!win) return; // nothing in the slice → keep last active
+        if (!win) return;
 
         const id = win.target.id;
         if (id === activeId) return;

@@ -1,6 +1,5 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
-import { H3 } from "@/components/ui/H2";
 import { HeartButton } from "./HeartButton";
 
 const MAX = 50;
@@ -45,23 +44,19 @@ export default function FeltMeter({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <H3 variant="widget">// felt</H3>
+    <div className="felt">
       <HeartButton
         fill={mine / MAX}
         size={84}
         onTap={tap}
         ariaLabel={maxed ? "Felt maxed out" : "Tap to add warmth"}
       />
-      <div className="flex flex-col gap-1" aria-live="polite">
-        <span className="font-serif italic text-sm leading-none text-cream-2">
-          felt by{" "}
-          <span className="not-italic font-normal tabular-nums text-accent">
-            {loading ? "—" : score}
-          </span>
+      <div className="felt__readout" aria-live="polite">
+        <span className="felt__score">
+          felt by <b>{loading ? "—" : score}</b>
         </span>
-        <span className="label text-muted-2">
-          [<span className="tabular-nums">{loading ? "—" : mine}</span>/{MAX}]
+        <span className="felt__mine">
+          [{loading ? "—" : mine}/{MAX}]
         </span>
       </div>
     </div>

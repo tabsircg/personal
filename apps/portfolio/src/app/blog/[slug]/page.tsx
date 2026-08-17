@@ -7,11 +7,13 @@ import { getBlogNav, getPost } from "@/lib/posts";
 import PostHeader from "@/components/Blog/post/PostHeader";
 import PostFooter from "@/components/Blog/post/PostFooter";
 import Toc from "@/components/Blog/post/Toc";
+import TocIsland from "@/components/Blog/post/TocIsland";
 import FeltMeter from "@/components/Blog/post/FeltMeter";
 import Share from "@/components/Blog/post/Share";
 import BlogPostJsonLd from "@/components/Blog/post/BlogPostJsonLd";
 import Script from "next/script";
-import TocIsland from "@/components/Blog/post/TocIsland";
+import "@/components/Blog/blog.css";
+import "@/components/Blog/post/post.css";
 
 type RouteParams = Promise<{ slug: string }>;
 
@@ -59,7 +61,7 @@ export default async function PostPage({ params }: { params: RouteParams }) {
   const url = `https://tabsircg.com/blog/${post.slug}`;
 
   return (
-    <article className="bg-ink-2 text-cream min-h-full w-full py-8 px-8">
+    <article className="plate plate--light post">
       <Script
         src="https://cdn.jsdelivr.net/npm/@open-notion/assets@latest/hydration.js/+esm"
         type="module"
@@ -68,32 +70,28 @@ export default async function PostPage({ params }: { params: RouteParams }) {
 
       <BlogPostJsonLd post={post} />
 
-      <div className="max-w-7xl mx-auto grid grid-cols-[220px_minmax(0,1fr)_80px] max-lg:grid-cols-[220px_minmax(0,1fr)] max-md:grid-cols-1 gap-x-10 gap-y-6 items-start">
-        <aside
-          className="sticky top-8 max-md:static"
-          aria-label="Table of contents"
-        >
+      <div className="post__grid">
+        <aside className="post__rail" aria-label="Table of contents">
           <Toc items={toc} />
         </aside>
 
-        <div className="min-w-0 max-w-3xl justify-self-center w-full">
+        <div className="post__main">
           <PostHeader post={post} />
 
-          <div className="dark pb-14">
+          <Toc items={toc} variant="inline" />
+
+          <div className="post__body">
             <DocRenderer doc={post.body} />
           </div>
+
+          <PostFooter prev={post.prev ?? null} next={post.next ?? null} />
         </div>
 
-        <aside
-          className="sticky top-8 flex flex-col gap-8 max-md:flex-row"
-          aria-label="Article actions"
-        >
+        <aside className="post__aside" aria-label="Article actions">
           <FeltMeter slug={post.slug} />
           <Share url={url} title={post.title} />
         </aside>
       </div>
-
-      <PostFooter prev={post.prev ?? null} next={post.next ?? null} />
 
       <TocIsland />
     </article>

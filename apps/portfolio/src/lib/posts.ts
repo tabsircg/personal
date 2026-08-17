@@ -28,47 +28,10 @@ type BlogListItem = Pick<
   | "schemaType"
 >;
 
-export interface Neighbour {
-  slug: string;
-  title: string;
-}
+import type { Neighbour, Post, PostMeta } from "@/lib/postView";
 
-export interface PostMeta {
-  slug: string;
-  title: string;
-  dek: string;
-  excerpt: string;
-  tags: string[];
-  kind: string;
-  date: string;
-  updatedAtIso: string;
-  readTime: number;
-  featuredAt: number | null;
-  publishedAt: number;
-  updatedAt: number;
-  coverImageUrl: string;
-}
-
-export type Post = PostMeta & {
-  body: DocContent;
-  prev: Neighbour | null;
-  next: Neighbour | null;
-};
-
-export const KIND_LABEL: Record<PostMeta["kind"], string> = {
-  essay: "essay",
-  "deep-dive": "deep-dive",
-  "war-story": "war story",
-  notes: "notes",
-};
-
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
+export type { Neighbour, Post, PostMeta };
+export { kindLabel, KIND_LABEL, formatDate } from "@/lib/postView";
 
 // ISR via force-cache, revalidated by tag. Admin POSTs the tags to
 // /api/revalidate after a mutation (blogUtils.ts revalidateBlog).

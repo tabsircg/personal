@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getBlogTags, getRecentBlogs, getSiteConfig } from "@/lib/posts";
 import PageTitle from "@/components/Blog/PageTitle";
 import BlogArchive from "@/components/Blog/BlogArchive";
+import "@/components/Blog/blog.css";
 
 type RouteParams = Promise<{ tag: string }>;
 
@@ -40,9 +41,12 @@ export default async function BlogTagPage({ params }: { params: RouteParams }) {
     landing?.heroTagline || "Field notes from a software engineer.";
 
   return (
-    <div className="page-shell pb-20">
-      <PageTitle heading={heading} tagline={tagline} />
-      <BlogArchive posts={filtered} tags={tags} active={active} />
+    <div className="plate plate--light blog-page">
+      <div className="blog-page__inner">
+        <PageTitle heading={heading} tagline={tagline} />
+
+        <BlogArchive posts={filtered} tags={tags} active={active} />
+      </div>
     </div>
   );
 }

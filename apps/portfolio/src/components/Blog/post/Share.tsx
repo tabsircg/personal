@@ -1,8 +1,6 @@
-import { H3 } from "@/components/ui/H2";
 import { CopyShareLink } from "./Copy";
 
-export const CARD =
-  "share-card group/sc relative inline-flex size-16 items-center justify-center rounded-plate border border-line bg-ink-2 text-cream-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+export const CARD = "share__btn";
 
 export default function Share({ url, title }: { url: string; title: string }) {
   const intent = encodeURIComponent(`${title} — ${url}`);
@@ -11,9 +9,9 @@ export default function Share({ url, title }: { url: string; title: string }) {
   const bskyHref = `https://bsky.app/intent/compose?text=${intent}`;
 
   return (
-    <div className="flex flex-col gap-4">
-      <H3 variant="widget">// share</H3>
-      <div className="flex flex-col gap-3 max-md:flex-row">
+    <div className="share">
+      <h2 className="share__heading">Share</h2>
+      <div className="share__set">
         <CopyShareLink url={url} />
         <a
           className={CARD}

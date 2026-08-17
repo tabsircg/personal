@@ -1,14 +1,6 @@
 import Link from "next/link";
 import type { Neighbour } from "@/lib/posts";
 
-const CARD_BASE =
-  "group flex flex-col gap-2 px-6 py-[22px] border border-line rounded-plate bg-transparent no-underline text-cream [transition:background-color_220ms_ease,border-color_220ms_ease,translate_220ms_var(--ease-soft)] min-h-[116px] hover:bg-ink-2 hover:border-cream";
-const CARD_EMPTY =
-  "flex flex-col gap-2 px-6 py-[22px] border border-line border-dashed rounded-plate bg-transparent cursor-default min-h-[116px]";
-const DIR_BASE = "inline-flex items-center gap-2 label";
-const TITLE_CLASS =
-  "font-serif italic text-lead text-cream tracking-tight";
-
 function NeighbourCard({
   direction,
   neighbour,
@@ -17,47 +9,37 @@ function NeighbourCard({
   neighbour: Neighbour | null | undefined;
 }) {
   const isPrev = direction === "prev";
+  const side = isPrev ? "post-nav__card--prev" : "post-nav__card--next";
+
   if (!neighbour) {
     return (
       <div
-        className={isPrev ? CARD_EMPTY : `${CARD_EMPTY} text-right items-end`}
+        className={`post-nav__card post-nav__card--empty ${side}`}
         aria-hidden="true"
       >
-        <span className={`${DIR_BASE} text-muted`}>
+        <span className="post-nav__dir">
           {isPrev ? "— oldest" : "newest —"}
         </span>
       </div>
     );
   }
+
   return (
-    <Link
-      href={`/blog/${neighbour.slug}`}
-      className={
-        isPrev
-          ? `${CARD_BASE} hover:-translate-x-1`
-          : `${CARD_BASE} text-right items-end hover:translate-x-1`
-      }
-    >
-      <span className={`${DIR_BASE} text-muted`}>
+    <Link href={`/blog/${neighbour.slug}`} className={`post-nav__card ${side}`}>
+      <span className="post-nav__dir">
         {isPrev && (
-          <span
-            className="text-sm text-accent transition-transform duration-220 ease-soft group-hover:-translate-x-1"
-            aria-hidden="true"
-          >
+          <span className="post-nav__arrow" aria-hidden="true">
             ←
           </span>
         )}
         {isPrev ? "previous" : "next"}
         {!isPrev && (
-          <span
-            className="text-sm text-accent transition-transform duration-220 ease-soft group-hover:translate-x-1"
-            aria-hidden="true"
-          >
+          <span className="post-nav__arrow" aria-hidden="true">
             →
           </span>
         )}
       </span>
-      <span className={TITLE_CLASS}>{neighbour.title}</span>
+      <span className="post-nav__title">{neighbour.title}</span>
     </Link>
   );
 }
@@ -70,23 +52,17 @@ export default function PostFooter({
   next?: Neighbour | null;
 }) {
   return (
-    <footer className="mt-20 mb-10">
-      <div
-        className="h-px bg-line mb-12 relative before:content-['✦'] before:absolute before:left-1/2 before:top-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:bg-ink before:px-3.5 before:text-accent before:text-sm"
-        aria-hidden="true"
-      />
+    <footer className="post-nav">
+      <div className="post-nav__rule" aria-hidden="true" />
 
-      <div className="grid grid-cols-2 gap-6 mb-14 max-md:grid-cols-1">
+      <div className="post-nav__pair">
         <NeighbourCard direction="prev" neighbour={prev} />
         <NeighbourCard direction="next" neighbour={next} />
       </div>
 
-      <div className="flex justify-center">
-        <Link
-          href="/blog"
-          className="font-mono inline-flex items-center gap-2 px-[18px] py-2.5 text-xs text-cream-2 no-underline rounded-full border border-transparent tracking-wider [transition:color_200ms_ease,border-color_200ms_ease,background-color_200ms_ease] hover:text-accent hover:border-accent hover:bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]"
-        >
-          <span aria-hidden="true">←</span> all writing
+      <div className="post-nav__home">
+        <Link href="/blog" className="cta cta--quiet">
+          ← ALL WRITING
         </Link>
       </div>
     </footer>

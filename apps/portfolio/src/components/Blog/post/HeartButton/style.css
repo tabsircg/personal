@@ -1,10 +1,10 @@
-/* ─── Heart button (component only) ─── */
 .heart-btn {
-  /* the only knobs: one color per role */
-  --heart-empty: var(--color-ink-3);
-  --heart-fill: var(--color-accent);
-  --heart-vignette: var(--color-ink);
-  --heart-spark: var(--color-accent);
+  --heart-empty: var(--sunk);
+  --heart-fill: var(--accent);
+  --heart-vignette: var(--void);
+  --heart-spark: var(--accent);
+  --heart-shade: var(--ink-1);
+  --heart-tint: var(--face);
 
   position: relative;
   display: inline-block;
@@ -16,24 +16,23 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* gradient stops — color math lives here, JSX just names them */
 .heart-empty-top {
-  stop-color: color-mix(in oklab, var(--heart-empty) 62%, var(--color-muted));
+  stop-color: color-mix(in oklab, var(--heart-empty) 62%, var(--heart-tint));
 }
 .heart-empty-mid {
   stop-color: var(--heart-empty);
 }
 .heart-empty-bot {
-  stop-color: color-mix(in oklab, var(--heart-empty) 78%, var(--color-ink));
+  stop-color: color-mix(in oklab, var(--heart-empty) 78%, var(--heart-shade));
 }
 .heart-fill-top {
-  stop-color: color-mix(in oklab, var(--heart-fill) 78%, #fff);
+  stop-color: color-mix(in oklab, var(--heart-fill) 78%, var(--heart-tint));
 }
 .heart-fill-mid {
   stop-color: var(--heart-fill);
 }
 .heart-fill-bot {
-  stop-color: color-mix(in oklab, var(--heart-fill) 62%, var(--color-ink));
+  stop-color: color-mix(in oklab, var(--heart-fill) 62%, var(--heart-shade));
 }
 .heart-vignette-stop {
   stop-color: var(--heart-vignette);
@@ -102,9 +101,9 @@
   border-radius: 50%;
   background: radial-gradient(
     circle at 35% 30%,
-    #fff,
+    var(--heart-tint),
     var(--heart-spark) 55%,
-    color-mix(in oklab, var(--heart-spark) 70%, var(--color-ink))
+    color-mix(in oklab, var(--heart-spark) 70%, var(--heart-shade))
   );
   transform: translate(-50%, -50%);
   opacity: 0;

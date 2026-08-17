@@ -1,42 +1,12 @@
-import { KIND_LABEL, formatDate, type PostMeta } from "@/lib/posts";
+import { kindLabel, formatDate, type PostMeta } from "@/lib/posts";
 import { Breadcrumb } from "../Breadcrumb";
 import { TagPill } from "../TagPill";
 
-const KIND_KICKER: Record<PostMeta["kind"], string> = {
-  essay: "bg-cream text-ink",
-  "deep-dive": "bg-phosphor text-ink",
-  "war-story": "bg-accent text-cream",
-  notes: "bg-ink-2 text-cream-2",
-};
-
-function MetadataRow({
-  label,
-  ddExtra = "",
-  children,
-}: {
-  label: string;
-  ddExtra?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center gap-3 m-0">
-      <dt className="uppercase tracking-widest text-nano after:content-['_›'] after:opacity-50">
-        {label}
-      </dt>
-      <dd
-        className={`m-0 flex items-center gap-2.5 text-cream ${ddExtra}`.trim()}
-      >
-        {children}
-      </dd>
-    </div>
-  );
-}
-
 export default function PostHeader({ post }: { post: PostMeta }) {
   return (
-    <header className="pb-12 border-b border-line mb-12">
+    <header className="post-head">
       <Breadcrumb
-        className="mb-8"
+        className="post-head__crumbs"
         crumbs={[
           { label: "tabsircg.com", href: "/" },
           { label: "blog", href: "/blog" },
@@ -44,44 +14,37 @@ export default function PostHeader({ post }: { post: PostMeta }) {
         ]}
       />
 
-      <div className="flex items-center gap-3 mb-7">
-        <span
-          className={`inline-block px-3 py-1 rounded-full font-mono text-xs lowercase tracking-wider ${KIND_KICKER[post.kind]}`}
-        >
-          {KIND_LABEL[post.kind]}
-        </span>
-        <span className="shrink-0 w-6 h-px bg-muted/50" aria-hidden="true" />
-        <time className="font-mono text-muted text-xs" dateTime={post.date}>
+      <div className="post-head__kicker">
+        <span className="post-head__kind">{kindLabel(post.kind)}</span>
+        <span className="post-head__rule" aria-hidden="true" />
+        <time className="post-head__date" dateTime={post.date}>
           {formatDate(post.date)}
         </time>
       </div>
 
-      <h1 className="text-display tracking-tighter font-serif mb-6">
-        {post.title}
-      </h1>
+      <h1 className="post-head__title">{post.title}</h1>
 
-      <p className="text-lead text-cream-2 max-w-[56ch] m-0 mb-9 font-normal text-pretty">
-        {post.dek}
-      </p>
+      <p className="post-head__dek">{post.dek}</p>
 
-      <dl className="font-mono flex flex-wrap gap-7 m-0 text-xs text-muted">
-        <MetadataRow label="read">
-          <span
-            className="inline-block w-[60px] h-[3px] rounded-plate bg-cream/8 overflow-hidden"
-            aria-hidden="true"
-          >
-            <span
-              className="block h-full bg-cream origin-left animate-fill"
-              style={{ width: `${Math.min(100, post.readTime * 4)}%` }}
-            />
-          </span>
-          {post.readTime} min
-        </MetadataRow>
-        <MetadataRow label="tags" ddExtra="inline-flex flex-wrap">
-          {post.tags.map((t) => (
-            <TagPill key={t} tag={t} />
-          ))}
-        </MetadataRow>
+      <dl className="post-head__facts">
+        <div className="post-head__fact">
+          <dt>read</dt>
+          <dd>
+            <span className="post-head__gauge" aria-hidden="true">
+              <span style={{ width: `${Math.min(100, post.readTime * 4)}%` }} />
+            </span>
+            {post.readTime} min
+          </dd>
+        </div>
+
+        <div className="post-head__fact">
+          <dt>tags</dt>
+          <dd>
+            {post.tags.map((t) => (
+              <TagPill key={t} tag={t} />
+            ))}
+          </dd>
+        </div>
       </dl>
     </header>
   );

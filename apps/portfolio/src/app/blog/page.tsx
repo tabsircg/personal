@@ -6,8 +6,11 @@ import {
   getSiteConfig,
 } from "@/lib/posts";
 import PageTitle from "@/components/Blog/PageTitle";
-import FeaturedCard from "@/components/Blog/FeaturedCard";
+import PostSection from "@/components/Blog/PostSection";
 import BlogArchive from "@/components/Blog/BlogArchive";
+import "@/components/Blog/blog.css";
+
+const LATEST_SHOWN = 3;
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteConfig();
@@ -43,13 +46,19 @@ export default async function BlogIndexPage() {
     landing?.heroTagline || "Field notes from a software engineer.";
 
   return (
-    <div className="page-shell pb-20">
-      <PageTitle heading={heading} tagline={tagline} />
-      <div className="flex gap-20">
-        {featured && <FeaturedCard post={featured} />}
-      </div>
+    <div className="plate plate--light blog-page">
+      <div className="blog-page__inner">
+        <PageTitle heading={heading} tagline={tagline} />
 
-      <BlogArchive posts={rest} tags={tags} active="all" />
+        <PostSection
+          label="Featured Posts"
+          posts={featured ? [featured] : []}
+        />
+
+        <PostSection label="Latest Posts" posts={rest.slice(0, LATEST_SHOWN)} />
+
+        <BlogArchive posts={page.items} tags={tags} active="all" />
+      </div>
     </div>
   );
 }
