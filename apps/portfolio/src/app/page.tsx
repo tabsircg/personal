@@ -10,9 +10,48 @@ import { Writing } from "@/components/portfolio/writing";
 import { getPageData } from "@/lib/pageData";
 import { getRecentBlogs } from "@/lib/posts";
 import { Header } from "@/components/portfolio/header";
+import type { Metadata } from "next";
+import {
+  BRAND_NAME,
+  LEGAL_ENTITY_NAME,
+  NAME_ALIASES,
+  ORGANIZATION_ID,
+  PERSON_ID,
+  PERSON_NAME,
+  SITE_URL,
+  WEBSITE_ID,
+} from "@/lib/identity";
 
-const SITE_URL = "https://tabsircg.com";
-const BRAND_ALIASES = ["tabsircg", "TabsirCG", "Tabsir", "tabsircg.com"];
+const FALLBACK_TITLE = "Full-Stack Developer (React, Next.js, Node) — Tabsir CG";
+const FALLBACK_DESCRIPTION =
+  "Full-stack developer in React, Next.js and Node. I build production web apps for agencies and startups, solo and end to end. Two years shipping, including a SaaS in production.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await getPageData();
+  const title = pageData.title || FALLBACK_TITLE;
+  const description = pageData.description || FALLBACK_DESCRIPTION;
+
+  return {
+    title,
+    description,
+    ...(pageData.keywords.length ? { keywords: pageData.keywords } : {}),
+    alternates: { canonical: "/" },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      url: "/",
+      siteName: BRAND_NAME,
+      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/og.jpg"],
+    },
+  };
+}
 
 export default async function Home() {
   const [pageData, recent] = await Promise.all([
@@ -33,26 +72,24 @@ export default async function Home() {
     (t) => t.isActive && t.displaySlot === "voices",
   );
 
-  const personId = `${SITE_URL}/#person`;
-
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": `${SITE_URL}/#website`,
+        "@id": WEBSITE_ID,
         url: SITE_URL,
-        name: "Tabsir CG",
-        alternateName: BRAND_ALIASES,
+        name: BRAND_NAME,
+        alternateName: NAME_ALIASES,
         description: pageData.description || undefined,
         inLanguage: "en",
-        publisher: { "@id": personId },
+        publisher: { "@id": PERSON_ID },
       },
       {
         "@type": "Person",
-        "@id": personId,
-        name: "Tabsir CG",
-        alternateName: BRAND_ALIASES,
+        "@id": PERSON_ID,
+        name: PERSON_NAME,
+        alternateName: NAME_ALIASES,
         url: SITE_URL,
         mainEntityOfPage: SITE_URL,
         jobTitle: "Full-Stack Developer",
@@ -63,17 +100,27 @@ export default async function Home() {
           : {}),
         sameAs: pageData.contact.social.map((s) => s.url).filter(Boolean),
         knowsAbout: pageData.skills.flatMap((g) => g.skills.map((s) => s.name)),
-        ...(pageData.studioName
-          ? { worksFor: { "@type": "Organization", name: pageData.studioName } }
+        worksFor: { "@id": ORGANIZATION_ID },
+      },
+      {
+        "@type": "Organization",
+        "@id": ORGANIZATION_ID,
+        name: pageData.studioName || LEGAL_ENTITY_NAME,
+        alternateName: NAME_ALIASES,
+        url: SITE_URL,
+        ...(pageData.contact.email
+          ? { email: `mailto:${pageData.contact.email}` }
           : {}),
+        founder: { "@id": PERSON_ID },
+        sameAs: pageData.contact.social.map((s) => s.url).filter(Boolean),
       },
       {
         "@type": "ProfilePage",
         "@id": `${SITE_URL}/#profilepage`,
         url: SITE_URL,
-        name: pageData.title || "Tabsir CG",
-        isPartOf: { "@id": `${SITE_URL}/#website` },
-        mainEntity: { "@id": personId },
+        name: pageData.title || BRAND_NAME,
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntity: { "@id": PERSON_ID },
       },
     ],
   };

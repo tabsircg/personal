@@ -4,12 +4,17 @@ import { skills } from "@/content/skills";
 import { testimonials } from "@/content/voice";
 import { products } from "@/content/footer";
 
-const SITE_URL = "https://tabsircg.com";
-const BRAND_ALIASES = ["tabsircg", "TabsirCG", "Tabsir", "tabsircg.com"];
-const EMAIL = "hello@tabsircg.com";
-
-const PERSON_ID = `${SITE_URL}/#person`;
-const WEBSITE_ID = `${SITE_URL}/#website`;
+import {
+  BRAND_NAME,
+  CONTACT_EMAIL,
+  LEGAL_ENTITY_NAME,
+  NAME_ALIASES,
+  ORGANIZATION_ID,
+  PERSON_ID,
+  PERSON_NAME,
+  SITE_URL,
+  WEBSITE_ID,
+} from "@/lib/identity";
 
 const SOCIAL_PROFILES = [
   "https://github.com/tabsircg",
@@ -25,12 +30,12 @@ const externalUrl = (href: string) =>
 const person = {
   "@type": "Person",
   "@id": PERSON_ID,
-  name: "Tabsir CG",
-  alternateName: BRAND_ALIASES,
+  name: PERSON_NAME,
+  alternateName: NAME_ALIASES,
   url: SITE_URL,
   mainEntityOfPage: SITE_URL,
   jobTitle: "Full-Stack Developer",
-  email: `mailto:${EMAIL}`,
+  email: `mailto:${CONTACT_EMAIL}`,
   image: `${SITE_URL}/headshot.webp`,
   address: {
     "@type": "PostalAddress",
@@ -39,14 +44,26 @@ const person = {
   },
   sameAs: SOCIAL_PROFILES,
   knowsAbout: skills.map((skill) => skill.name),
+  worksFor: { "@id": ORGANIZATION_ID },
+};
+
+const organization = {
+  "@type": "Organization",
+  "@id": ORGANIZATION_ID,
+  name: LEGAL_ENTITY_NAME,
+  alternateName: NAME_ALIASES,
+  url: SITE_URL,
+  email: `mailto:${CONTACT_EMAIL}`,
+  founder: { "@id": PERSON_ID },
+  sameAs: SOCIAL_PROFILES,
 };
 
 const website = {
   "@type": "WebSite",
   "@id": WEBSITE_ID,
   url: SITE_URL,
-  name: "Tabsir CG",
-  alternateName: BRAND_ALIASES,
+  name: BRAND_NAME,
+  alternateName: NAME_ALIASES,
   inLanguage: "en",
   publisher: { "@id": PERSON_ID },
 };
@@ -146,6 +163,7 @@ export const homeGraph = {
   "@graph": [
     website,
     person,
+    organization,
     profilePage,
     ...services,
     faqPage,
