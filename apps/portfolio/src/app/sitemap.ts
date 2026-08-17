@@ -1,10 +1,8 @@
 import { MetadataRoute } from "next";
 import { getPageData } from "@/lib/pageData";
 import { getBlogNav } from "@/lib/posts";
+import { SITE_URL } from "@/lib/identity";
 
-const BASE_URL = "https://tabsircg.com";
-
-// Daily backstop; also regenerates on-demand via the "blogs"/"page-data" tags.
 export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -20,32 +18,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticEntries: MetadataRoute.Sitemap = [
     {
-      url: BASE_URL,
+      url: SITE_URL,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
       images: homepageImages,
     },
     {
-      url: `${BASE_URL}/blog`,
+      url: `${SITE_URL}/blog`,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
-      url: `${BASE_URL}/privacy`,
+      url: `${SITE_URL}/privacy`,
       lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
-      url: `${BASE_URL}/terms`,
+      url: `${SITE_URL}/terms`,
       lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
-      url: `${BASE_URL}/refund-policy`,
+      url: `${SITE_URL}/refund-policy`,
       lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.3,
@@ -53,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const blogEntries: MetadataRoute.Sitemap = blogs.map((blog) => ({
-    url: `${BASE_URL}/blog/${blog.slug}`,
+    url: `${SITE_URL}/blog/${blog.slug}`,
     lastModified: new Date(blog.updatedAt ?? blog.publishedAt),
     changeFrequency: "monthly",
     priority: 0.8,

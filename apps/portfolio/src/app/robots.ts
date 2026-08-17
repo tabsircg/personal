@@ -1,12 +1,16 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/identity";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
-    sitemap: "https://tabsircg.com/sitemap.xml",
-    host: "https://tabsircg.com",
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/preview", "/api/"],
+      },
+    ],
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }
