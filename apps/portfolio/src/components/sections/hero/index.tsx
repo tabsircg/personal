@@ -34,7 +34,7 @@ export function Hero() {
           </p>
 
           <div className="hero__actions">
-            <a className="cta" href="/work">
+            <a className="cta" href="#projects">
               [ SEE SHIPPED WORK → ]
             </a>
             <a className="cta cta--quiet" href="mailto:hello@tabsircg.com">

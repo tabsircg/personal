@@ -1,4 +1,7 @@
+import { PERSON_NAME } from "@/lib/identity";
 import "./about.css";
+
+const PORTRAIT_ALT = `${PERSON_NAME} — full-stack developer, Dhaka`;
 
 type Callout = {
   label: string;
@@ -70,7 +73,7 @@ export function About() {
           <div className="about__frame">
             <img
               src="/headshot.webp"
-              alt="Tabsir Ahammed"
+              alt={PORTRAIT_ALT}
               width={536}
               height={798}
               loading="lazy"

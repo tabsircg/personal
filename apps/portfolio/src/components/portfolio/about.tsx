@@ -1,4 +1,7 @@
 import { splitAccent } from "@/components/ui/rich-text";
+import { PERSON_NAME } from "@/lib/identity";
+
+const PORTRAIT_ALT = `${PERSON_NAME} — full-stack developer, Dhaka`;
 
 export function About({ text, photo }: { text: string; photo: string }) {
   if (!text) return null;
@@ -18,7 +21,12 @@ export function About({ text, photo }: { text: string; photo: string }) {
       <div className="about-panel">
         {photo && (
           <div data-reveal className="about-portrait">
-            <img src={photo} alt="" loading="lazy" decoding="async" />
+            <img
+              src={photo}
+              alt={PORTRAIT_ALT}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         )}
 
