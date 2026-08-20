@@ -16,6 +16,31 @@ const AMOUNT_PATTERN = /[^0-9]/g;
 
 type Params = { params: Promise<{ slug: string }> };
 
+type ChapterProps = {
+  title: string;
+  surface?: "paper" | "offer";
+  className?: string;
+  children: React.ReactNode;
+};
+
+function Chapter({ title, surface, className, children }: ChapterProps) {
+  const classes = [
+    "svcp__chapter",
+    surface ? `svcp__chapter--${surface}` : "",
+    surface === "offer" ? "ink-invert" : "",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <section className={classes}>
+      <h2 className="svcp__chapter-title">{title}</h2>
+      <div className="svcp__chapter-body">{children}</div>
+    </section>
+  );
+}
+
 export function generateStaticParams() {
   return SYMPTOMS.map((symptom) => ({ slug: symptom.slug }));
 }
@@ -139,33 +164,34 @@ export default async function ServiceDetail({ params }: Params) {
               <span aria-current="page">{symptom.nameA}</span>
             </nav>
 
-            <h1 className="services__title">
-              {symptom.seo.h1} <span>{symptom.seo.h1Accent}</span>
-            </h1>
+            <header className="svcp__masthead">
+              <h1 className="services__title">
+                {symptom.seo.h1} <span>{symptom.seo.h1Accent}</span>
+              </h1>
 
-            <p className="svcp__lede">{symptom.seo.lead}</p>
+              <p className="svcp__lede">{symptom.seo.lead}</p>
 
-            <div className="services__divider-1" />
-
-            <div className="svcp__statement">
-              <div className="svcp__badge">
-                <span className="services__symptom-name-a">
-                  {symptom.nameA}
+              <div className="svcp__facts">
+                <span className="svcp__fact">
+                  TYPICALLY <b>{symptom.time}</b>
                 </span>
-                <span className="services__symptom-name-b">
-                  {symptom.nameB}
+                <span className="svcp__fact">
+                  FIXED PRICE FROM <b>{symptom.price}</b>
                 </span>
-                <span className="services__dial-divider" />
+                <span className="svcp__fact">
+                  REPLY IN <b>12 HOURS</b>
+                </span>
               </div>
+            </header>
 
-              <p className="services__quote svcp__quote">{symptom.quote}</p>
-              <p className="services__gain svcp__gain">{symptom.gain}</p>
-            </div>
+            <Chapter title="The symptom">
+              <div className="svcp__symptom">
+                <p className="svcp__quote">{symptom.quote}</p>
+                <p className="svcp__gain">{symptom.gain}</p>
+              </div>
+            </Chapter>
 
-            <section className="svcp__region">
-              <span className="svcp__region-label">
-                WHAT LANDS IN YOUR ACCOUNTS
-              </span>
+            <Chapter title="What lands in your accounts" surface="paper">
               <div className="services__items-grid svcp__items">
                 {symptom.items.map((item) => (
                   <div key={item} className="services__item">
@@ -173,25 +199,21 @@ export default async function ServiceDetail({ params }: Params) {
                   </div>
                 ))}
               </div>
-            </section>
+            </Chapter>
 
-            <section className="svcp__region">
-              <span className="svcp__region-label">HOW IT RUNS</span>
+            <Chapter title="How it runs">
               <ol className="svcp__steps">
-                {symptom.process.map((step, index) => (
+                {symptom.process.map((step) => (
                   <li key={step.name} className="svcp__step">
-                    <span className="svcp__step-index">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <h2 className="svcp__step-name">{step.name}</h2>
+                    <h3 className="svcp__step-name">{step.name}</h3>
                     <p className="svcp__step-detail">{step.detail}</p>
                   </li>
                 ))}
               </ol>
-            </section>
+            </Chapter>
 
-            <section className="svcp__region svcp__terms">
-              <div className="services__pricing-row">
+            <Chapter title="The terms" surface="offer" className="svcp__terms">
+              <div className="svcp__terms-grid">
                 <div className="services__time-block">
                   <div className="services__time-label">TYPICALLY</div>
                   <div className="services__time-value">{symptom.time}</div>
@@ -221,37 +243,26 @@ export default async function ServiceDetail({ params }: Params) {
                 <span className="services__benefit-divider" />
                 <span>REFUNDABLE START</span>
               </div>
-            </section>
+            </Chapter>
 
-            <section className="services__faq-wrapper svcp__faq">
-              <div className="services__faq-header">
-                <span className="services__faq-header-label">
-                  BEFORE YOU ASK
-                </span>
-              </div>
-
-              <div className="services__faq-box">
+            <Chapter title="Before you ask" surface="paper">
+              <div className="svcp__faq">
                 {symptom.faq.map((row) => (
                   <div key={row.q} className="svcp__faq-item">
                     <div className="services__faq-question">
-                      <h2 className="services__faq-q-text">{row.q}</h2>
+                      <h3 className="services__faq-q-text">{row.q}</h3>
                     </div>
                     <div className="services__faq-answer-wrapper">
                       <div className="services__faq-answer">
                         <p className="services__faq-answer-text">{row.a}</p>
                       </div>
                     </div>
-                    <div className="svcp__faq-tags">
-                      <span>{row.d1}</span>
-                      <span>{row.d2}</span>
-                    </div>
                   </div>
                 ))}
               </div>
-            </section>
+            </Chapter>
 
-            <section className="svcp__region">
-              <span className="svcp__region-label">THE OTHER THREE</span>
+            <Chapter title="The other three">
               <div className="svcp__more">
                 {others.map((other) => (
                   <Link
@@ -269,7 +280,7 @@ export default async function ServiceDetail({ params }: Params) {
                   </Link>
                 ))}
               </div>
-            </section>
+            </Chapter>
           </div>
         </div>
       </div>

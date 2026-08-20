@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SYMPTOMS } from "@/content/services";
 import { ServicesIsland } from "./island";
 import "./services.css";
@@ -196,9 +197,9 @@ export function Services({ showPrices = true }: Props) {
                   and what it costs. A question none of them answer? Send the
                   symptom in one sentence.
                 </span>
-                <a href="/services" className="services__footer-link">
+                <Link href="/services" className="services__footer-link">
                   ALL SERVICES
-                </a>
+                </Link>
               </div>
             </div>
           </div>

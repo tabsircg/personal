@@ -12,10 +12,20 @@
   --size-meta: clamp(12.5px, calc(12.12px + 0.098cqw), 14px);
   --size-label: clamp(11px, calc(10.87px + 0.033cqw), 11.5px);
 
+  --weight-text: 300;
+  --weight-strong: 500;
+
   --track-tight: 0.16em;
   --track-label: 0.18em;
   --track-wide: 0.22em;
   --track-cta: 0.14em;
+}
+
+.plate--light {
+  --weight-text: 400;
+  --weight-strong: 600;
+
+  font-weight: var(--weight-text);
 }
 
 @media (max-width: 640px) {

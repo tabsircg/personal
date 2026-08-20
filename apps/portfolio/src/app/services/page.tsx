@@ -87,43 +87,50 @@ export default function ServicesHub() {
               <span aria-current="page">SERVICES</span>
             </nav>
 
-            <h1 className="services__title">
-              FOUR SYMPTOMS, <span>FOUR FIXES.</span>
-            </h1>
+            <header className="svcp__masthead">
+              <h1 className="services__title">
+                FOUR SYMPTOMS, <span>FOUR FIXES.</span>
+              </h1>
 
-            <p className="svcp__lede">
-              Every one is a fixed price agreed before I start, run solo end to
-              end, and handed over in your accounts. Pick the one that sounds
-              like your week.
-            </p>
+              <p className="svcp__lede">
+                Every one is a fixed price agreed before I start, run solo end
+                to end, and handed over in your accounts. Pick the one that
+                sounds like your week.
+              </p>
+            </header>
 
-            <div className="services__divider-1" />
-
-            <div className="svcp__catalog">
-              {SYMPTOMS.map((symptom, index) => (
-                <Link
-                  key={symptom.slug}
-                  href={`/services/${symptom.slug}`}
-                  className="svcp__entry"
-                >
-                  <span className="svcp__entry-index">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="svcp__entry-main">
-                    <h2 className="svcp__entry-name">
-                      {symptom.nameA} <span>{symptom.nameB}</span>
-                    </h2>
-                    <span className="svcp__entry-desc">{symptom.seo.lead}</span>
-                  </span>
-                  <span className="svcp__entry-terms">
-                    <span className="svcp__entry-time">{symptom.time}</span>
-                    <span className="svcp__entry-price">
-                      FROM {symptom.price}
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </div>
+            <section className="svcp__chapter svcp__chapter--paper">
+              <h2 className="svcp__chapter-title">Pick a symptom</h2>
+              <div className="svcp__chapter-body">
+                <div className="svcp__catalog">
+                  {SYMPTOMS.map((symptom, index) => (
+                    <Link
+                      key={symptom.slug}
+                      href={`/services/${symptom.slug}`}
+                      className="svcp__entry"
+                    >
+                      <span className="svcp__entry-index">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="svcp__entry-main">
+                        <h3 className="svcp__entry-name">
+                          {symptom.nameA} <span>{symptom.nameB}</span>
+                        </h3>
+                        <span className="svcp__entry-desc">
+                          {symptom.seo.lead}
+                        </span>
+                      </span>
+                      <span className="svcp__entry-terms">
+                        <span className="svcp__entry-time">{symptom.time}</span>
+                        <span className="svcp__entry-price">
+                          FROM {symptom.price}
+                        </span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
 
             <div className="services__footer-section">
               <span className="services__footer-text">
