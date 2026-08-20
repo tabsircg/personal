@@ -8,6 +8,15 @@ export type Symptom = {
   time: string;
   price: string;
   subj: string;
+  seo: {
+    title: string;
+    h1: string;
+    lead: string;
+    description: string;
+    serviceType: string;
+    keywords: string[];
+  };
+  process: Array<{ name: string; detail: string }>;
   faq: Array<{ q: string; a: string; d1: string; d2: string }>;
 };
 
@@ -29,6 +38,43 @@ export const SYMPTOMS: Symptom[] = [
     time: "4-8 WEEKS",
     price: "$6,000",
     subj: "SaaS / MVP build",
+    seo: {
+      title: "MVP Development Company for SaaS Startups",
+      h1: "MVP development that reaches real users.",
+      lead: "A one-person MVP development company for founders who need a working SaaS, not a prototype. Fixed price, four to eight weeks, deployed in your accounts.",
+      description:
+        "SaaS MVP development for startups. A working, billable product in 4-8 weeks: typed API, auth, Stripe, admin panel, CI/CD. Fixed price, no retainer.",
+      serviceType: "MVP development",
+      keywords: [
+        "mvp development company",
+        "saas mvp development",
+        "startup mvp development",
+        "custom saas development",
+        "hire next.js developer",
+      ],
+    },
+    process: [
+      {
+        name: "Read what exists",
+        detail:
+          "Repo, database and deploy config before any quote. You get a keep, rewrite or start-fresh call per area, with a cost against each.",
+      },
+      {
+        name: "Agree the slice",
+        detail:
+          "We cut scope to the version that can take money. Anything outside it is written down as a later milestone, not silently dropped.",
+      },
+      {
+        name: "Build in your accounts",
+        detail:
+          "Your repo, your cloud, your Stripe from day one. A deployed preview link every Friday instead of a status email.",
+      },
+      {
+        name: "Hand it over",
+        detail:
+          "Handover doc, recorded walkthrough, and thirty days of bug cover. The next developer picks it up without calling me.",
+      },
+    ],
     faq: [
       {
         q: "We already have a half-built app. Do you start over?",
@@ -73,6 +119,43 @@ export const SYMPTOMS: Symptom[] = [
     time: "2-4 WEEKS",
     price: "$3,500",
     subj: "Interface & motion work",
+    seo: {
+      title: "Figma to React Components, Built by Hand",
+      h1: "Figma to React, without the plugin output.",
+      lead: "Converters give you a div soup nobody can maintain. This is a typed, documented React component library that matches the file and survives the next ten screens.",
+      description:
+        "Figma to React component conversion done by hand: typed, documented, responsive to 360px, WCAG 2.2 AA, Core Web Vitals in green. Fixed price from $3,500.",
+      serviceType: "Front-end development",
+      keywords: [
+        "figma to react component",
+        "figma to react code",
+        "convert figma to react",
+        "react component library",
+        "ui implementation service",
+      ],
+    },
+    process: [
+      {
+        name: "Audit the file",
+        detail:
+          "I list what the design is missing before quoting: empty states, error states, loading, the breakpoints nobody drew.",
+      },
+      {
+        name: "Set the tokens",
+        detail:
+          "Type scale, spacing, colour roles and motion rules land in the repo first, so screen ten looks like screen one.",
+      },
+      {
+        name: "Build the components",
+        detail:
+          "Typed, named, every state built, tested from 360px to ultrawide on a throttled mid-range Android.",
+      },
+      {
+        name: "Prove the numbers",
+        detail:
+          "Core Web Vitals measured throttled, contrast and focus checked against WCAG 2.2 AA, both reported before handover.",
+      },
+    ],
     faq: [
       {
         q: "Our designer left - can you work from what we have?",
@@ -117,6 +200,43 @@ export const SYMPTOMS: Symptom[] = [
     time: "1-3 WEEKS",
     price: "$2,500",
     subj: "AI automation / integration",
+    seo: {
+      title: "Business Process Automation Consultant, AI Workflows",
+      h1: "Workflow automation that tells you when it fails.",
+      lead: "A business process automation consultant who ships the pipeline, not a slide deck. The copy-paste between your tools becomes an LLM workflow with logs, approvals and a cost ceiling.",
+      description:
+        "A business process automation consultant who ships the pipeline: LLM workflows on your data, human approval on money paths, idempotent webhooks, cost ceiling per run. From $2,500.",
+      serviceType: "Business process automation",
+      keywords: [
+        "business process automation consultant",
+        "ai workflow automation",
+        "workflow automation services",
+        "openai api integration",
+        "llm workflow automation",
+      ],
+    },
+    process: [
+      {
+        name: "Time the manual work",
+        detail:
+          "We measure what the task actually costs today in hours and errors. That number is what the automation gets judged against.",
+      },
+      {
+        name: "Draw the failure paths",
+        detail:
+          "Before building, we agree what stops for a human, what retries, and what pages you. Money and customer contact always stop.",
+      },
+      {
+        name: "Ship it behind a ceiling",
+        detail:
+          "Your API keys, your storage, training opt-out on. Each workflow gets a spend cap per run so cost cannot surprise you.",
+      },
+      {
+        name: "Watch it for a month",
+        detail:
+          "Full run logs, replayable inputs, alerts when a provider changes shape. Thirty days of cover while it settles.",
+      },
+    ],
     faq: [
       {
         q: "Where does our data actually go?",
@@ -161,6 +281,43 @@ export const SYMPTOMS: Symptom[] = [
     time: "3-5 DAYS",
     price: "$900",
     subj: "Audit / rescue",
+    seo: {
+      title: "Code Audit Services and Legacy Rescue",
+      h1: "Code audit services for a codebase nobody owns.",
+      lead: "Three to five days of forensic reading, then a costed roadmap. You find out what is solid, what is rotting, and what each fix costs before you commit to anything.",
+      description:
+        "Code audit services for legacy and inherited codebases: security, dependency risk, Core Web Vitals, accessibility, and a keep/refactor/rewrite verdict per area. From $900.",
+      serviceType: "Software audit",
+      keywords: [
+        "code audit services",
+        "legacy code rescue",
+        "technical due diligence",
+        "codebase audit",
+        "web app performance audit",
+      ],
+    },
+    process: [
+      {
+        name: "Read it cold",
+        detail:
+          "Repo, deploy config and database. What the code cannot answer goes in the report as an open risk, never as a guess.",
+      },
+      {
+        name: "Measure, don't opine",
+        detail:
+          "Bundle weight, Core Web Vitals, dependency and security risk, accessibility pass. Numbers you can re-run yourself.",
+      },
+      {
+        name: "Call every area",
+        detail:
+          "Keep, refactor or rewrite, each with a cost and a reason, so you can argue with the reasoning instead of a vibe.",
+      },
+      {
+        name: "Hand you the roadmap",
+        detail:
+          "Ordered, costed, risky items flagged, written for whoever executes it. Hiring me for the fixes is optional.",
+      },
+    ],
     faq: [
       {
         q: "Can you read a codebase cold, with nobody left to ask?",

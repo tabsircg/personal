@@ -131,7 +131,7 @@ export function Services({ showPrices = true }: Props) {
                         )}
                         <div className="services__cta-container">
                           <a
-                            href={`mailto:hello@tabsircg.com?subject=${encodeURIComponent(symptom.subj + " - enquiry")}`}
+                            href={`/services/${symptom.slug}`}
                             className="cta cta--primary"
                           >
                             [ START WITH THIS → ]
@@ -192,14 +192,12 @@ export function Services({ showPrices = true }: Props) {
 
               <div className="services__footer-section">
                 <span className="services__footer-text">
-                  A question the dial doesn't answer? Send the symptom in one
-                  sentence - you get a scope and a price back, not a sales call.
+                  Every service has its own page with the process, the full FAQ
+                  and what it costs. A question none of them answer? Send the
+                  symptom in one sentence.
                 </span>
-                <a
-                  href="mailto:hello@tabsircg.com"
-                  className="services__footer-link"
-                >
-                  HELLO@TABSIRCG.COM
+                <a href="/services" className="services__footer-link">
+                  ALL SERVICES
                 </a>
               </div>
             </div>

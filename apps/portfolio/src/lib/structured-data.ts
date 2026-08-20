@@ -22,8 +22,6 @@ const SOCIAL_PROFILES = [
   "https://facebook.com/tabsircg",
 ];
 
-const AMOUNT_PATTERN = /[^0-9]/g;
-
 const externalUrl = (href: string) =>
   href.startsWith("http") ? href : undefined;
 
@@ -76,40 +74,16 @@ const profilePage = {
   mainEntity: { "@id": PERSON_ID },
 };
 
-const services = SYMPTOMS.map((symptom) => ({
-  "@type": "Service",
-  name: `${symptom.nameA} ${symptom.nameB}`,
-  description: symptom.gain,
-  serviceType: symptom.nameA,
-  provider: { "@id": PERSON_ID },
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: `${symptom.nameA} deliverables`,
-    itemListElement: symptom.items.map((item) => ({
-      "@type": "Offer",
-      itemOffered: { "@type": "Service", name: item },
-    })),
-  },
-  offers: {
-    "@type": "Offer",
-    priceSpecification: {
-      "@type": "PriceSpecification",
-      minPrice: Number(symptom.price.replace(AMOUNT_PATTERN, "")),
-      priceCurrency: "USD",
-    },
-  },
-}));
-
-const faqPage = {
-  "@type": "FAQPage",
-  "@id": `${SITE_URL}/#faq`,
-  mainEntity: SYMPTOMS.flatMap((symptom) =>
-    symptom.faq.map((row) => ({
-      "@type": "Question",
-      name: row.q,
-      acceptedAnswer: { "@type": "Answer", text: row.a },
-    })),
-  ),
+const serviceList = {
+  "@type": "ItemList",
+  "@id": `${SITE_URL}/#services`,
+  name: "Services",
+  itemListElement: SYMPTOMS.map((symptom, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    url: `${SITE_URL}/services/${symptom.slug}`,
+    name: symptom.seo.title,
+  })),
 };
 
 const projectList = {
@@ -165,8 +139,7 @@ export const homeGraph = {
     person,
     organization,
     profilePage,
-    ...services,
-    faqPage,
+    serviceList,
     projectList,
     productList,
     ...reviews,
