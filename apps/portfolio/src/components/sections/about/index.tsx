@@ -1,7 +1,7 @@
 import { PERSON_NAME } from "@/lib/identity";
 import "./about.css";
 
-const PORTRAIT_ALT = `${PERSON_NAME} — full-stack developer, Dhaka`;
+const PORTRAIT_ALT = `${PERSON_NAME} - full-stack developer, Dhaka`;
 
 type Callout = {
   label: string;
@@ -58,7 +58,8 @@ export function About() {
       <div className="about__head">
         <h2 className="display">Six years in.</h2>
         <p className="about__dek lead">
-          How the work actually gets made — and what you can hold me to.
+          A freelance full-stack developer working solo, end to end. How the
+          work actually gets made - and what you can hold me to.
         </p>
       </div>
 
@@ -82,7 +83,7 @@ export function About() {
           </div>
 
           <div className="about__caption label">
-            <span>TABSIR — FULL-STACK DEVELOPER</span>
+            <span>TABSIR - FULL-STACK DEVELOPER</span>
             <span>DHAKA · UTC+6</span>
           </div>
         </div>
@@ -102,8 +103,8 @@ export function About() {
 
       <div className="about__base">
         <p className="about__statement statement">
-          The job stopped being about code. I build the whole thing — interface
-          to database to deploy — and I stay until it{" "}
+          The job stopped being about code. I build the whole SaaS - interface
+          to database to deploy - and I stay until it{" "}
           <span className="about__mark">survives real users</span>.
         </p>
 

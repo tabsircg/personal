@@ -36,11 +36,6 @@
   -webkit-text-stroke: 2px var(--ink-5);
 }
 
-.skills__dek {
-  margin-top: var(--stack-label);
-  color: var(--ink-3);
-}
-
 .skills__controls {
   flex: none;
   display: flex;

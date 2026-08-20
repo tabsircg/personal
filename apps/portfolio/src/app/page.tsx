@@ -22,9 +22,10 @@ import {
   WEBSITE_ID,
 } from "@/lib/identity";
 
-const FALLBACK_TITLE = "Full-Stack Developer (React, Next.js, Node) — Tabsir CG";
+const FALLBACK_TITLE =
+  "SaaS Development & Next.js Developer for Hire - Tabsir CG";
 const FALLBACK_DESCRIPTION =
-  "Full-stack developer in React, Next.js and Node. I build production web apps for agencies and startups, solo and end to end. Two years shipping, including a SaaS in production.";
+  "Custom SaaS development, startup MVP builds and AI workflow automation in Next.js. Freelance full-stack developer, fixed price, shipped end to end.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const pageData = await getPageData();

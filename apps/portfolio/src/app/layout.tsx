@@ -37,9 +37,9 @@ const instrumentSerifFont = Instrument_Serif({
   style: ["normal", "italic"],
 });
 
-const TITLE = "Full-Stack Developer (React, Next.js, Node) — Tabsir CG";
+const TITLE = "SaaS Development & Next.js Developer for Hire - Tabsir CG";
 const DESCRIPTION =
-  "Full-stack developer in React, Next.js and Node. I build production web apps for agencies and startups, solo and end to end. Two years shipping, including a SaaS in production.";
+  "Custom SaaS development, startup MVP builds and AI workflow automation in Next.js. Freelance full-stack developer, fixed price, shipped end to end.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

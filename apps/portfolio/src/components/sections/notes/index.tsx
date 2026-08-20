@@ -13,11 +13,12 @@ export function Notes() {
           </h2>
 
           <p className="notes__dek body">
-            Long-form case studies on builds I still maintain. Written after
-            launch, not during.
+            Long-form case studies on SaaS builds I still maintain - schema
+            decisions, billing bugs, performance work. Written after launch, not
+            during.
           </p>
 
-          <a href="/notes" className="cta">
+          <a href="/blog" className="cta">
             ALL NOTES →
           </a>
         </div>
@@ -25,7 +26,7 @@ export function Notes() {
         <ol className="notes__list">
           {postsData.map((post) => (
             <li key={post.id} className="notes__item">
-              <a href={`/notes/${post.id}`} className="notes__entry">
+              <a href={`/blog/${post.id}`} className="notes__entry">
                 <div className="notes__entry-text">
                   <div className="label notes__entry-meta">
                     {post.date} · {post.readTime} · {post.category}

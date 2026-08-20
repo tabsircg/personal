@@ -17,11 +17,6 @@ export function Skills() {
             <span>CARRIED,</span>{" "}
             <span className="skills__title-ghost">NOT LISTED.</span>
           </h2>
-          <p className="skills__dek body">
-            Every tool is sized by how often I actually reach for it — the heavy
-            ones earn their keep daily. Nothing here is décor: grab a crate,
-            throw it, read its weight.
-          </p>
         </div>
 
         <div className="skills__controls">

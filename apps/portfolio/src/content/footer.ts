@@ -19,7 +19,7 @@ export const products = [
     url: "#",
     bw: 188,
     bh: 96,
-    desc: "The React component library behind my CMS — fields, tables, overlays, toasts.",
+    desc: "The React component library behind my CMS - fields, tables, overlays, toasts.",
   },
   {
     id: 3,

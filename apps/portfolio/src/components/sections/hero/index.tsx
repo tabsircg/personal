@@ -29,8 +29,9 @@ export function Hero() {
           </h1>
 
           <p className="hero__subheading">
-            Full-stack developer — for people whose prototypes keep dying on the
-            way to production.
+            Freelance full-stack developer - SaaS development, MVP builds and AI
+            workflow automation in Next.js. For founders whose prototype keeps
+            dying on the way to production.
           </p>
 
           <div className="hero__actions">
@@ -55,7 +56,7 @@ export function Hero() {
         </div>
         <div className="hero__stat">
           <span className="hero__stat-value">1</span>
-          <span className="hero__stat-label label">SAAS — BUILT SOLO</span>
+          <span className="hero__stat-label label">SAAS - BUILT SOLO</span>
         </div>
       </div>
 

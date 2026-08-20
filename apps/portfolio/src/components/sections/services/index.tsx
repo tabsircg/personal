@@ -131,8 +131,8 @@ export function Services({ showPrices = true }: Props) {
                         )}
                         <div className="services__cta-container">
                           <a
-                            href={`mailto:hello@tabsircg.com?subject=${encodeURIComponent(symptom.subj + " — enquiry")}`}
-                            className="cta"
+                            href={`mailto:hello@tabsircg.com?subject=${encodeURIComponent(symptom.subj + " - enquiry")}`}
+                            className="cta cta--primary"
                           >
                             [ START WITH THIS → ]
                           </a>
@@ -140,13 +140,13 @@ export function Services({ showPrices = true }: Props) {
                       </div>
 
                       <div className="services__benefits-row">
-                        <span>REPLY IN 12 HOURS</span>
+                        <span>12H REPLY</span>
                         <span className="services__benefit-divider" />
-                        <span>FIXED PRICE — NO RETAINER</span>
+                        <span>FIXED PRICE</span>
                         <span className="services__benefit-divider" />
-                        <span>30 DAYS OF BUG COVER</span>
+                        <span>30-DAY BUG COVER</span>
                         <span className="services__benefit-divider" />
-                        <span>FIRST MILESTONE REFUNDABLE</span>
+                        <span>REFUNDABLE START</span>
                       </div>
                     </div>
                   </div>
@@ -159,7 +159,7 @@ export function Services({ showPrices = true }: Props) {
             <div className="services__faq-wrapper">
               <div className="services__faq-header">
                 <span className="services__faq-header-label">
-                  BEFORE YOU ASK —
+                  BEFORE YOU ASK
                 </span>
               </div>
 
@@ -193,7 +193,7 @@ export function Services({ showPrices = true }: Props) {
               <div className="services__footer-section">
                 <span className="services__footer-text">
                   A question the dial doesn't answer? Send the symptom in one
-                  sentence — you get a scope and a price back, not a sales call.
+                  sentence - you get a scope and a price back, not a sales call.
                 </span>
                 <a
                   href="mailto:hello@tabsircg.com"
