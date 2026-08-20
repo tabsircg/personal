@@ -53,10 +53,10 @@ export default function FeltMeter({ slug }: { slug: string }) {
       />
       <div className="felt__readout" aria-live="polite">
         <span className="felt__score">
-          felt by <b>{loading ? "—" : score}</b>
+          felt by <b>{loading ? "-" : score}</b>
         </span>
         <span className="felt__mine">
-          [{loading ? "—" : mine}/{MAX}]
+          [{loading ? "-" : mine}/{MAX}]
         </span>
       </div>
     </div>

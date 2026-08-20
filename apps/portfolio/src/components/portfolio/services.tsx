@@ -43,28 +43,28 @@ const OFFERS: Offer[] = [
     id: "svc-saas",
     title: "SaaS & MVP product builds",
     desc: "An idea, a Figma file or a stalled repo becomes a deployed SaaS product: data model, typed API, auth and billing, admin panel, CI/CD, staging and prod, handover doc.",
-    duration: "4–8 weeks",
+    duration: "4-8 weeks",
     rate: "from $6,000",
   },
   {
     id: "svc-interfaces",
     title: "Interfaces & motion",
     desc: "Pixel-faithful Figma-to-code plus the motion layer that makes a product feel expensive. Documented components, 360px to ultrawide, a 60fps budget, WCAG 2.2 AA.",
-    duration: "2–4 weeks",
+    duration: "2-4 weeks",
     rate: "from $3,500",
   },
   {
     id: "svc-automation",
     title: "AI automation & integrations",
     desc: "The manual work between your tools, handed to a machine: LLM workflows, document and support triage, Meta Graph API pipelines, Stripe billing, idempotent webhooks with retries and alerts.",
-    duration: "1–3 weeks",
+    duration: "1-3 weeks",
     rate: "from $2,500",
   },
   {
     id: "svc-audits",
     title: "Audits, performance & rescues",
-    desc: "A week of forensic reading, then a written verdict: Core Web Vitals, bundle weight, security, accessibility, dependency risk — and a costed fix roadmap you can hand to anyone.",
-    duration: "3–5 days",
+    desc: "A week of forensic reading, then a written verdict: Core Web Vitals, bundle weight, security, accessibility, dependency risk - and a costed fix roadmap you can hand to anyone.",
+    duration: "3-5 days",
     rate: "from $900",
   },
 ];
@@ -86,22 +86,22 @@ const GUARANTEES = [
 
 const FAQ = [
   {
-    question: "“We already have a half-built app.”",
+    question: "\"We already have a half-built app.\"",
     answer:
-      "Most of my work starts mid-flight. I read the repo first and tell you honestly what's worth keeping — and what's cheaper to rewrite than to nurse along.",
+      "Most of my work starts mid-flight. I read the repo first and tell you honestly what's worth keeping - and what's cheaper to rewrite than to nurse along.",
   },
   {
-    question: "“Isn't one person a risk?”",
+    question: "\"Isn't one person a risk?\"",
     answer:
       "Everything ships to your repo and your accounts from day one, documented as we go. Nothing is hostage to me being around.",
   },
   {
-    question: "“What if scope changes?”",
+    question: "\"What if scope changes?\"",
     answer:
-      "It always does. Changes get priced as a small addendum before I build them — never as a surprise on the invoice.",
+      "It always does. Changes get priced as a small addendum before I build them - never as a surprise on the invoice.",
   },
   {
-    question: "“How involved do we need to be?”",
+    question: "\"How involved do we need to be?\"",
     answer:
       "One 30-minute call a week and quick answers in Slack. You get a deployed preview link every Friday, not a status email.",
   },
@@ -113,7 +113,7 @@ export function Services() {
       <div className="svc-inner">
         <div className="svc-head">
           <div data-reveal className="svc-rail label text-muted">
-            <span>(03) — Services</span>
+            <span>(03) - Services</span>
             <span>Fixed scope or retainer</span>
           </div>
 

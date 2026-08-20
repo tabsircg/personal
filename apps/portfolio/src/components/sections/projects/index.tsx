@@ -18,7 +18,7 @@ export function Projects() {
               NO DEMOS.
             </h2>
             <p className="projects__dek body">
-              Four products in production — built end to end, running today.
+              Four products in production - built end to end, running today.
             </p>
           </div>
 
@@ -34,9 +34,7 @@ export function Projects() {
                     className="projects__head"
                   >
                     <span className="projects__name">{proj.name}</span>
-                    <span className="projects__year">
-                      {proj.year.replace(/—/g, "⁠—⁠")}
-                    </span>
+                    <span className="projects__year">{proj.year}</span>
                   </div>
 
                   <div data-ref="exps" className="projects__exp">

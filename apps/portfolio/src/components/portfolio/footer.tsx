@@ -31,7 +31,7 @@ const PRODUCTS: Product[] = [
   {
     name: "premium-ds",
     tagline:
-      "The React component library behind my CMS — fields, tables, overlays, toasts.",
+      "The React component library behind my CMS - fields, tables, overlays, toasts.",
     href: "https://www.npmjs.com/package/premium-ds",
     status: "live",
   },
@@ -204,7 +204,7 @@ export async function Footer() {
   return (
     <footer id="contact" className="page-shell mb-0 flex flex-col gap-16 pb-2">
       <div data-reveal className="ftr-rail label text-muted">
-        <span>({CONTACT_NO}) — Contact</span>
+        <span>({CONTACT_NO}) - Contact</span>
         <span>Replies within 12 hours, weekdays</span>
       </div>
 
@@ -252,7 +252,7 @@ export async function Footer() {
         className="ftr-products border-t border-line pt-10"
       >
         <div className="ftr-rail label text-muted">
-          <span id="ftr-products-heading">({PRODUCTS_NO}) — Products</span>
+          <span id="ftr-products-heading">({PRODUCTS_NO}) - Products</span>
           <span>Things I built and shipped for anyone to use</span>
         </div>
 

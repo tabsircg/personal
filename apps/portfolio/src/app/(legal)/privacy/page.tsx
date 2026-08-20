@@ -3,12 +3,12 @@ import LegalPage from "@/components/ui/legal-layout";
 import { BRAND_NAME } from "@/lib/identity";
 
 export const metadata: Metadata = {
-  title: `Privacy Policy — ${BRAND_NAME}`,
+  title: `Privacy Policy - ${BRAND_NAME}`,
   description:
     "How tabsircg.com collects, uses and stores your information, including analytics and Stripe payment processing.",
   alternates: { canonical: "/privacy" },
   openGraph: {
-    title: `Privacy Policy — ${BRAND_NAME}`,
+    title: `Privacy Policy - ${BRAND_NAME}`,
     description:
       "How tabsircg.com collects, uses and stores your information, including analytics and Stripe payment processing.",
     type: "website",
@@ -49,7 +49,7 @@ const sections = [
   {
     title: "5. Third-Party Services",
     content:
-      "We may use third-party services that collect data under their own privacy policies. Key providers include: Stripe (payments — stripe.com/privacy), Hetzner (hosting — hetzner.com/legal/privacy-policy), and Vercel (edge delivery — vercel.com/legal/privacy-policy).",
+      "We may use third-party services that collect data under their own privacy policies. Key providers include: Stripe (payments - stripe.com/privacy), Hetzner (hosting - hetzner.com/legal/privacy-policy), and Vercel (edge delivery - vercel.com/legal/privacy-policy).",
   },
   {
     title: "6. Cookies",

@@ -2,7 +2,7 @@ import type { Project } from "@tabsircg/schemas/portfolio";
 import { ProjectStill } from "./project-still";
 
 /* The stage (stacked ProjectStills) owns the 16:9 aspect ratio and fills with
-   the asset; the thumb switcher stacks in its own row below — no overlap. */
+   the asset; the thumb switcher stacks in its own row below - no overlap. */
 export function WorkViewport({ projects }: { projects: Project[] }) {
   return (
     <div className="work-frame group/frame relative self-start bg-ink-2 border border-line w-full overflow-hidden rounded-plate">

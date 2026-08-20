@@ -55,7 +55,7 @@ export function ScrollIsland() {
   }, [pathname]);
 
   // Work stills are stacked and only opacity-toggled, so they all intersect at
-  // once — load just the active one; WorkStateIsland loads the rest.
+  // once - load just the active one; WorkStateIsland loads the rest.
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => {
@@ -76,7 +76,7 @@ export function ScrollIsland() {
   }, [pathname]);
 
   const SCROLL_EASE = 0.05; // gap covered per frame. higher = settles fast / stops when you stop · lower = floaty, keeps gliding after you stop
-  const SETTLE_PX = 0.4; // snap to target inside this gap — kills the end-of-travel crawl
+  const SETTLE_PX = 0.4; // snap to target inside this gap - kills the end-of-travel crawl
   const LINE_STEP_PX = 30; // px per line for wheels reporting in line mode (deltaMode 1)
 
   useEffect(() => {

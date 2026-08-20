@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { RichText, splitAccent } from "@/components/ui/rich-text";
 import { NavLink } from "../ui/nav-link";
 
-const desc = `I built a Facebook scheduling platform that's been live a year —
+const desc = `I built a Facebook scheduling platform that's been live a year -
 real users, real payments, hundreds of pages, ::built solo.::
 React and Node, plus the reliability work most people skip.`;
 
@@ -22,7 +22,7 @@ export function Hero({ stats }: { stats: HeroStat[] }) {
       className="page-shell flex min-h-dvh flex-col justify-center gap-[clamp(1.25rem,3.2vh,3.5rem)] overflow-hidden pt-[clamp(6rem,12vh,9rem)] z-50"
     >
       <div className="hero-rail label text-muted">
-        <span>(00) — Intro</span>
+        <span>(00) - Intro</span>
       </div>
 
       <h1 data-hero-rise className="hero-title face-serif m-0 text-cream">

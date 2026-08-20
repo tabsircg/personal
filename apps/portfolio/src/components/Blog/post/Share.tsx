@@ -3,7 +3,7 @@ import { CopyShareLink } from "./Copy";
 export const CARD = "share__btn";
 
 export default function Share({ url, title }: { url: string; title: string }) {
-  const intent = encodeURIComponent(`${title} — ${url}`);
+  const intent = encodeURIComponent(`${title} - ${url}`);
 
   const xHref = `https://twitter.com/intent/tweet?text=${intent}`;
   const bskyHref = `https://bsky.app/intent/compose?text=${intent}`;

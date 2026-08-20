@@ -15,7 +15,7 @@ const LATEST_SHOWN = 3;
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteConfig();
   const landing = site?.blogLanding;
-  const title = landing?.metaTitle || "Writing — tabsircg.com";
+  const title = landing?.metaTitle || "Writing - tabsircg.com";
   const description =
     landing?.metaDescription || "Field notes from a software engineer.";
   return {

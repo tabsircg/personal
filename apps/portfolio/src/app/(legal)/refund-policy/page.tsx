@@ -3,12 +3,12 @@ import LegalPage from "@/components/ui/legal-layout";
 import { BRAND_NAME } from "@/lib/identity";
 
 export const metadata: Metadata = {
-  title: `Refund Policy — ${BRAND_NAME}`,
+  title: `Refund Policy - ${BRAND_NAME}`,
   description:
     "Refund terms for custom development projects and SaaS subscriptions, including milestone and prorating rules.",
   alternates: { canonical: "/refund-policy" },
   openGraph: {
-    title: `Refund Policy — ${BRAND_NAME}`,
+    title: `Refund Policy - ${BRAND_NAME}`,
     description:
       "Refund terms for custom development projects and SaaS subscriptions, including milestone and prorating rules.",
     type: "website",
@@ -29,7 +29,7 @@ const sections = [
   {
     title: "2. SaaS Subscriptions",
     content: [
-      "You may cancel your subscription at any time. Cancellation takes effect at the end of your current billing period — you retain access until then.",
+      "You may cancel your subscription at any time. Cancellation takes effect at the end of your current billing period - you retain access until then.",
       "We do not provide partial refunds for unused time within a billing period.",
       "If you experience a critical issue that prevents you from using the product and we are unable to resolve it within a reasonable timeframe, you may request a refund for the current billing period.",
     ],
@@ -42,7 +42,7 @@ const sections = [
   {
     title: "4. Processing",
     content:
-      "Approved refunds are processed through Stripe and returned to the original payment method. Refunds typically appear within 5–10 business days depending on your bank or card issuer.",
+      "Approved refunds are processed through Stripe and returned to the original payment method. Refunds typically appear within 5-10 business days depending on your bank or card issuer.",
   },
   {
     title: "5. Disputes",

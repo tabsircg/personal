@@ -18,7 +18,7 @@ function NeighbourCard({
         aria-hidden="true"
       >
         <span className="post-nav__dir">
-          {isPrev ? "— oldest" : "newest —"}
+          {isPrev ? "- oldest" : "newest -"}
         </span>
       </div>
     );

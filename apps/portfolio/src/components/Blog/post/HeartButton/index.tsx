@@ -22,7 +22,7 @@ interface Burst {
 }
 
 interface WaveHeartProps {
-  fill: number; // 0..1, owned by parent — single source of truth
+  fill: number; // 0..1, owned by parent - single source of truth
   size?: number;
   onTap?: () => void;
   ariaLabel?: string;

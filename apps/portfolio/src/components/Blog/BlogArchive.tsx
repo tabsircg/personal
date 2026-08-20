@@ -67,7 +67,7 @@ export default function BlogArchive({
           type="search"
           value={query}
           onChange={(e) => search(e.target.value)}
-          placeholder="Search posts…"
+          placeholder="Search posts..."
           aria-label="Search posts"
         />
       </div>
@@ -82,11 +82,11 @@ export default function BlogArchive({
           <p className="body">
             {query.trim() ? (
               <>
-                nothing matches <code>{query.trim()}</code> — try another?
+                nothing matches <code>{query.trim()}</code> - try another?
               </>
             ) : (
               <>
-                nothing tagged <code>#{active}</code> yet — try another?
+                nothing tagged <code>#{active}</code> yet - try another?
               </>
             )}
           </p>

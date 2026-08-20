@@ -69,10 +69,10 @@ export function Header({ resume }: { resume?: Resume }) {
         </div>
       </header>
 
-      {/* The overlay opens/closes purely via :target — no JS, no checkbox:
+      {/* The overlay opens/closes purely via :target - no JS, no checkbox:
           - the burger links to #menu; the overlay is position:fixed (always in
             view), so the browser has nothing to scroll when it becomes the
-            target — unlike a focused hidden checkbox, which sat at document
+            target - unlike a focused hidden checkbox, which sat at document
             top and dragged the page up on every toggle
           - a section link replaces the hash, so the overlay loses :target and
             closes itself while the page scrolls to that section
@@ -80,7 +80,7 @@ export function Header({ resume }: { resume?: Resume }) {
             without scrolling
           It sits OUTSIDE <header> because the header carries a transform (from
           data-reveal), and a transformed ancestor becomes the containing block
-          for position:fixed children — which would trap the overlay inside the
+          for position:fixed children - which would trap the overlay inside the
           80px bar instead of letting it cover the viewport. */}
       <div
         id="menu"

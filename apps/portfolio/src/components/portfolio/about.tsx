@@ -1,7 +1,7 @@
 import { splitAccent } from "@/components/ui/rich-text";
 import { PERSON_NAME } from "@/lib/identity";
 
-const PORTRAIT_ALT = `${PERSON_NAME} — full-stack developer, Dhaka`;
+const PORTRAIT_ALT = `${PERSON_NAME} - full-stack developer, Dhaka`;
 
 export function About({ text, photo }: { text: string; photo: string }) {
   if (!text) return null;

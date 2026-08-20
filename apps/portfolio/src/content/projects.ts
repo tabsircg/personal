@@ -1,7 +1,7 @@
 export const projectsData = [
   {
     name: "OPEN NOTION",
-    year: "2025—26",
+    year: "2025-26",
     dek: "Realtime collaborative notes, built solo to 100+ users.",
     role: "FOUNDER · SOLO BUILD",
     type: "SAAS",
@@ -28,7 +28,7 @@ export const projectsData = [
     role: "CONTRACT · FULL-STACK",
     type: "CLIENT",
     status: "LIVE",
-    url: "internal — NDA",
+    url: "internal - NDA",
     cta: "DEMO ON A CALL →",
     href: "mailto:hello@tabsircg.com",
     media: [
@@ -44,7 +44,7 @@ export const projectsData = [
   },
   {
     name: "ANALYTICS SDK",
-    year: "2024—26",
+    year: "2024-26",
     dek: "Drop-in product analytics. 4.2 kB, cookie-free.",
     role: "AUTHOR · MAINTAINER",
     type: "OPEN SOURCE",

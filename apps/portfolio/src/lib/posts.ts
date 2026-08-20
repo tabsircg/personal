@@ -103,7 +103,7 @@ export interface BlogNavItem {
 }
 
 // Lightweight list of all published posts (slug + a few fields) for the sitemap
-// and generateStaticParams — one projected fetch, no corpus walk.
+// and generateStaticParams - one projected fetch, no corpus walk.
 export async function getBlogNav(): Promise<BlogNavItem[]> {
   return (await fetchJson<BlogNavItem[]>("/api/blogs/nav", ["blogs"])) ?? [];
 }

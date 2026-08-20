@@ -19,7 +19,7 @@ export async function generateMetadata({
   const { tag } = await params;
   const active = decodeURIComponent(tag);
   return {
-    title: `#${active} — Writing`,
+    title: `#${active} - Writing`,
     alternates: { canonical: `/blog/tag/${tag}` },
   };
 }
