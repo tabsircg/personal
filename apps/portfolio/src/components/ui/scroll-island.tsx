@@ -1,83 +1,10 @@
 "use client";
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { loadVideoSources } from "@/lib/utils";
 
 export function ScrollIsland() {
-  const pathname = usePathname();
-  useEffect(() => {
-    const ioReveal = new IntersectionObserver(
-      (es) => {
-        for (const e of es)
-          if (e.isIntersecting) {
-            e.target.classList.add("is-in");
-            ioReveal.unobserve(e.target);
-          }
-      },
-      { threshold: 0.3, rootMargin: "0px 0px -20% 0px" },
-    );
-    document
-      .querySelectorAll<HTMLElement>(
-        "[data-reveal],[data-reveal-stagger],[data-reveal-words]",
-      )
-      .forEach((el) => ioReveal.observe(el));
-
-    const pin = document.querySelector<HTMLElement>("[data-pin-steps]");
-    const pinSteps = pin ? Number(pin.dataset.pinSteps) : 0;
-    let raf = 0;
-    let lastStep = -1;
-
-    function tick() {
-      const r = pin?.getBoundingClientRect();
-      raf = 0;
-      if (pin && r) {
-        const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-        const i = Math.min(pinSteps - 1, (p * pinSteps) | 0);
-        if (i !== lastStep) {
-          lastStep = i;
-          pin.style.setProperty("--pin-step", String(i));
-        }
-        pin.style.setProperty("--pin-sub", (p * pinSteps - i).toFixed(3));
-      }
-    }
-
-    const onScroll = () => {
-      raf ||= requestAnimationFrame(tick);
-    };
-    addEventListener("scroll", onScroll, { passive: true });
-    tick();
-
-    return () => {
-      ioReveal.disconnect();
-      removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [pathname]);
-
-  // Work stills are stacked and only opacity-toggled, so they all intersect at
-  // once - load just the active one; WorkStateIsland loads the rest.
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const v = e.target as HTMLVideoElement;
-          if (v.closest<HTMLElement>("[data-work-proj-idx]")?.inert) continue;
-          loadVideoSources(v);
-          io.unobserve(v);
-        }
-      },
-      { rootMargin: "200px 0px" },
-    );
-    document.querySelectorAll<HTMLVideoElement>("video").forEach((v) => {
-      if (v.querySelector("source[data-src]")) io.observe(v);
-    });
-    return () => io.disconnect();
-  }, [pathname]);
-
-  const SCROLL_EASE = 0.05; // gap covered per frame. higher = settles fast / stops when you stop · lower = floaty, keeps gliding after you stop
-  const SETTLE_PX = 0.4; // snap to target inside this gap - kills the end-of-travel crawl
-  const LINE_STEP_PX = 30; // px per line for wheels reporting in line mode (deltaMode 1)
+  const SCROLL_EASE = 0.05;
+  const SETTLE_PX = 0.4;
+  const LINE_STEP_PX = 30;
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

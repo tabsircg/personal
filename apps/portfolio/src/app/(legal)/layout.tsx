@@ -10,9 +10,9 @@ export default function LegalLayout({
       <div className="max-w-3xl mx-auto">
         {children}
 
-        <div className="mt-12 rounded-card border border-line bg-ink-2/40 p-4 flex gap-3">
-          <Info className="h-4 w-4 text-muted shrink-0 mt-0.5" />
-          <p className="text-xs text-muted leading-relaxed">
+        <div className="mt-12 border border-[var(--line)] bg-[var(--face)] p-4 flex gap-3">
+          <Info className="h-4 w-4 text-[var(--ink-4)] shrink-0 mt-0.5" />
+          <p className="text-xs text-[var(--ink-4)] leading-relaxed">
             Individual products and services operated by TabsirCG Web & AI
             Solutions LLC may have their own additional terms, privacy policies,
             and refund policies. Where product-specific policies exist, they

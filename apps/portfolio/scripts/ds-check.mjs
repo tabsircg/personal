@@ -44,7 +44,7 @@ const failures = [];
 for (const file of files) {
   const rel = relative(ROOT, file);
   if (file.startsWith(TOKEN_DIR)) continue;
-  if (rel.includes("components/portfolio/") || rel.includes("components/Blog/"))
+  if (rel.includes("components/Blog/"))
     continue;
   if (rel.endsWith("app/globals.css")) continue;
   if (rel.includes("/toys/")) continue;

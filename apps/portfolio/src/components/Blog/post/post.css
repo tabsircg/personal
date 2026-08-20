@@ -348,6 +348,12 @@
   border-color: var(--accent-line);
 }
 
+.share__btn.share-card-stamped {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
 .post-nav {
   margin-top: var(--stack-head);
 }
