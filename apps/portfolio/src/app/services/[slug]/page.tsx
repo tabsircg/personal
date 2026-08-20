@@ -9,6 +9,7 @@ import {
   SITE_URL,
   WEBSITE_ID,
 } from "@/lib/identity";
+import "@/components/sections/services/services.css";
 import "../services-page.css";
 
 const AMOUNT_PATTERN = /[^0-9]/g;
@@ -117,7 +118,7 @@ export default async function ServiceDetail({ params }: Params) {
   };
 
   return (
-    <div className="plate">
+    <article className="plate plate--light services svcp">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -125,115 +126,163 @@ export default async function ServiceDetail({ params }: Params) {
         }}
       />
 
-      <article className="svc">
-        <nav aria-label="Breadcrumb" className="svc__crumbs label">
-          <Link href="/">Home</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/services">Services</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{symptom.nameA}</span>
-        </nav>
+      <div className="services__inner">
+        <div className="services__container">
+          <div className="services__gradient-bg" />
 
-        <header className="svc__head">
-          <h1 className="svc__h1">{symptom.seo.h1}</h1>
-          <p className="svc__lead lead">{symptom.seo.lead}</p>
-        </header>
+          <div className="services__content">
+            <nav aria-label="Breadcrumb" className="svcp__crumbs">
+              <Link href="/">HOME</Link>
+              <span aria-hidden="true">/</span>
+              <Link href="/services">SERVICES</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{symptom.nameA}</span>
+            </nav>
 
-        <section className="svc__block">
-          <p className="svc__quote">{symptom.quote}</p>
-          <p className="svc__gain body">{symptom.gain}</p>
-        </section>
+            <h1 className="services__title">
+              {symptom.seo.h1} <span>{symptom.seo.h1Accent}</span>
+            </h1>
 
-        <section className="svc__block">
-          <div className="svc__block-head">
-            <h2 className="svc__block-title">What lands in your accounts</h2>
-            <span className="label">{symptom.items.length} DELIVERABLES</span>
-          </div>
-          <div className="svc__items">
-            {symptom.items.map((item) => (
-              <div key={item} className="svc__item">
-                {item}
-              </div>
-            ))}
-          </div>
-        </section>
+            <p className="svcp__lede">{symptom.seo.lead}</p>
 
-        <section className="svc__block">
-          <div className="svc__block-head">
-            <h2 className="svc__block-title">How it runs</h2>
-            <span className="label">{symptom.time}</span>
-          </div>
-          <ol className="svc__steps">
-            {symptom.process.map((step) => (
-              <li key={step.name} className="svc__step">
-                <span className="svc__step-name body">{step.name}</span>
-                <span className="svc__step-detail body">{step.detail}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+            <div className="services__divider-1" />
 
-        <section className="svc__terms">
-          <div>
-            <span className="svc__term-label label">TYPICALLY</span>
-            <span className="svc__term-value">{symptom.time}</span>
-          </div>
-          <div>
-            <span className="svc__term-label label">FIXED PRICE FROM</span>
-            <span className="svc__term-value">{symptom.price}</span>
-          </div>
-          <a
-            className="cta cta--primary"
-            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-              `${symptom.subj} - enquiry`,
-            )}`}
-          >
-            [ START WITH THIS → ]
-          </a>
-        </section>
+            <div className="svcp__main">
+              <aside className="svcp__aside">
+                <div className="svcp__badge">
+                  <span className="services__symptom-name-a">
+                    {symptom.nameA}
+                  </span>
+                  <span className="services__symptom-name-b">
+                    {symptom.nameB}
+                  </span>
+                  <span className="services__dial-divider" />
+                </div>
 
-        <section className="svc__block">
-          <div className="svc__block-head">
-            <h2 className="svc__block-title">Before you ask</h2>
-          </div>
-          <div className="svc__faq">
-            {symptom.faq.map((row) => (
-              <div key={row.q} className="svc__faq-item">
-                <h3 className="svc__faq-q">{row.q}</h3>
-                <p className="svc__faq-a body">{row.a}</p>
-                <div className="svc__faq-tags label">
-                  <span>{row.d1}</span>
-                  <span>{row.d2}</span>
+                <span className="svcp__region-label">THE SYMPTOM</span>
+                <p className="services__quote svcp__quote">{symptom.quote}</p>
+              </aside>
+
+              <div className="svcp__body">
+                <p className="services__gain svcp__gain">{symptom.gain}</p>
+
+                <div className="services__items-section svcp__items">
+                  <div className="services__items-label">
+                    WHAT LANDS IN YOUR ACCOUNTS
+                  </div>
+                  <div className="services__items-grid">
+                    {symptom.items.map((item) => (
+                      <div key={item} className="services__item">
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="services__pricing-section svcp__pricing">
+                  <div className="services__pricing-row">
+                    <div className="services__time-block">
+                      <div className="services__time-label">TYPICALLY</div>
+                      <div className="services__time-value">{symptom.time}</div>
+                    </div>
+                    <div className="services__price-block">
+                      <div className="services__price-label">
+                        FIXED PRICE FROM
+                      </div>
+                      <div className="services__price-value">
+                        {symptom.price}
+                      </div>
+                    </div>
+                    <div className="services__cta-container">
+                      <a
+                        className="cta cta--primary"
+                        href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+                          `${symptom.subj} - enquiry`,
+                        )}`}
+                      >
+                        [ START WITH THIS → ]
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="services__benefits-row">
+                    <span>12H REPLY</span>
+                    <span className="services__benefit-divider" />
+                    <span>FIXED PRICE</span>
+                    <span className="services__benefit-divider" />
+                    <span>30-DAY BUG COVER</span>
+                    <span className="services__benefit-divider" />
+                    <span>REFUNDABLE START</span>
+                  </div>
                 </div>
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
 
-        <section className="svc__block">
-          <div className="svc__block-head">
-            <h2 className="svc__block-title">Other things I do</h2>
+            <section className="svcp__region">
+              <span className="svcp__region-label">HOW IT RUNS</span>
+              <ol className="svcp__steps">
+                {symptom.process.map((step, index) => (
+                  <li key={step.name} className="svcp__step">
+                    <span className="svcp__step-index">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h2 className="svcp__step-name">{step.name}</h2>
+                    <p className="svcp__step-detail">{step.detail}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section className="services__faq-wrapper svcp__faq">
+              <div className="services__faq-header">
+                <span className="services__faq-header-label">
+                  BEFORE YOU ASK
+                </span>
+              </div>
+
+              <div className="services__faq-box">
+                {symptom.faq.map((row) => (
+                  <div key={row.q} className="svcp__faq-item">
+                    <div className="services__faq-question">
+                      <h2 className="services__faq-q-text">{row.q}</h2>
+                    </div>
+                    <div className="services__faq-answer-wrapper">
+                      <div className="services__faq-answer">
+                        <p className="services__faq-answer-text">{row.a}</p>
+                      </div>
+                    </div>
+                    <div className="svcp__faq-tags">
+                      <span>{row.d1}</span>
+                      <span>{row.d2}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="svcp__region">
+              <span className="svcp__region-label">THE OTHER THREE</span>
+              <div className="svcp__more">
+                {others.map((other) => (
+                  <Link
+                    key={other.slug}
+                    href={`/services/${other.slug}`}
+                    className="svcp__more-link"
+                  >
+                    <span className="svcp__more-name">
+                      {other.nameA} {other.nameB}
+                    </span>
+                    <span className="svcp__more-meta">
+                      {other.time} · FROM {other.price}
+                    </span>
+                    <span className="svcp__more-desc">{other.seo.lead}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
           </div>
-          <div className="svc__grid">
-            {others.map((other) => (
-              <Link
-                key={other.slug}
-                href={`/services/${other.slug}`}
-                className="svc__card"
-              >
-                <h3 className="svc__card-name">
-                  {other.nameA} {other.nameB}
-                </h3>
-                <p className="svc__card-desc body">{other.seo.lead}</p>
-                <div className="svc__card-meta label">
-                  <span>{other.time}</span>
-                  <span>FROM {other.price}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </article>
-    </div>
+        </div>
+      </div>
+    </article>
   );
 }

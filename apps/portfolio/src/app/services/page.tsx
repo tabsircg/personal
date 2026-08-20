@@ -8,6 +8,7 @@ import {
   SITE_URL,
   WEBSITE_ID,
 } from "@/lib/identity";
+import "@/components/sections/services/services.css";
 import "./services-page.css";
 
 const TITLE = `Web & SaaS Development Services - ${BRAND_NAME}`;
@@ -48,18 +49,13 @@ export default function ServicesHub() {
           "@type": "ListItem",
           position: index + 1,
           url: `${SITE_URL}/services/${symptom.slug}`,
-          name: `${symptom.nameA} ${symptom.nameB}`,
+          name: symptom.seo.title,
         })),
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: SITE_URL,
-          },
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
           {
             "@type": "ListItem",
             position: 2,
@@ -72,7 +68,7 @@ export default function ServicesHub() {
   };
 
   return (
-    <div className="plate">
+    <article className="plate plate--light services svcp">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -80,51 +76,70 @@ export default function ServicesHub() {
         }}
       />
 
-      <article className="svc">
-        <nav aria-label="Breadcrumb" className="svc__crumbs label">
-          <Link href="/">Home</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">Services</span>
-        </nav>
+      <div className="services__inner">
+        <div className="services__container">
+          <div className="services__gradient-bg" />
 
-        <header className="svc__head">
-          <h1 className="svc__h1">Web and SaaS development services.</h1>
-          <p className="svc__lead lead">
-            Four things people hire me for. Every one is a fixed price agreed
-            before I start, run solo end to end, and handed over in your
-            accounts.
-          </p>
-        </header>
+          <div className="services__content">
+            <nav aria-label="Breadcrumb" className="svcp__crumbs">
+              <Link href="/">HOME</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">SERVICES</span>
+            </nav>
 
-        <div className="svc__grid">
-          {SYMPTOMS.map((symptom) => (
-            <Link
-              key={symptom.slug}
-              href={`/services/${symptom.slug}`}
-              className="svc__card"
-            >
-              <h2 className="svc__card-name">
-                {symptom.nameA} {symptom.nameB}
-              </h2>
-              <p className="svc__card-desc body">{symptom.gain}</p>
-              <div className="svc__card-meta label">
-                <span>{symptom.time}</span>
-                <span>FROM {symptom.price}</span>
-              </div>
-            </Link>
-          ))}
+            <h1 className="services__title">
+              FOUR SYMPTOMS, <span>FOUR FIXES.</span>
+            </h1>
+
+            <p className="svcp__lede">
+              Every one is a fixed price agreed before I start, run solo end to
+              end, and handed over in your accounts. Pick the one that sounds
+              like your week.
+            </p>
+
+            <div className="services__divider-1" />
+
+            <div className="svcp__catalog">
+              {SYMPTOMS.map((symptom, index) => (
+                <Link
+                  key={symptom.slug}
+                  href={`/services/${symptom.slug}`}
+                  className="svcp__entry"
+                >
+                  <span className="svcp__entry-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="svcp__entry-main">
+                    <h2 className="svcp__entry-name">
+                      {symptom.nameA} <span>{symptom.nameB}</span>
+                    </h2>
+                    <span className="svcp__entry-desc">{symptom.seo.lead}</span>
+                  </span>
+                  <span className="svcp__entry-terms">
+                    <span className="svcp__entry-time">{symptom.time}</span>
+                    <span className="svcp__entry-price">
+                      FROM {symptom.price}
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            <div className="services__footer-section">
+              <span className="services__footer-text">
+                Not sure which one fits? Send the symptom in one sentence and
+                you get a scope and a price back, not a sales call.
+              </span>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="services__footer-link"
+              >
+                HELLO@TABSIRCG.COM
+              </a>
+            </div>
+          </div>
         </div>
-
-        <div className="svc__close">
-          <p className="svc__close-text body">
-            Not sure which one fits? Send the symptom in one sentence and you
-            get a scope and a price back, not a sales call.
-          </p>
-          <a className="cta cta--primary" href={`mailto:${CONTACT_EMAIL}`}>
-            [ DESCRIBE THE PROBLEM → ]
-          </a>
-        </div>
-      </article>
-    </div>
+      </div>
+    </article>
   );
 }

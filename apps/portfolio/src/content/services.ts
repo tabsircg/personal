@@ -11,6 +11,7 @@ export type Symptom = {
   seo: {
     title: string;
     h1: string;
+    h1Accent: string;
     lead: string;
     description: string;
     serviceType: string;
@@ -40,7 +41,8 @@ export const SYMPTOMS: Symptom[] = [
     subj: "SaaS / MVP build",
     seo: {
       title: "MVP Development Company for SaaS Startups",
-      h1: "MVP development that reaches real users.",
+      h1: "MVP development",
+      h1Accent: "that reaches real users.",
       lead: "A one-person MVP development company for founders who need a working SaaS, not a prototype. Fixed price, four to eight weeks, deployed in your accounts.",
       description:
         "SaaS MVP development for startups. A working, billable product in 4-8 weeks: typed API, auth, Stripe, admin panel, CI/CD. Fixed price, no retainer.",
@@ -121,7 +123,8 @@ export const SYMPTOMS: Symptom[] = [
     subj: "Interface & motion work",
     seo: {
       title: "Figma to React Components, Built by Hand",
-      h1: "Figma to React, without the plugin output.",
+      h1: "Figma to React,",
+      h1Accent: "without the plugin output.",
       lead: "Converters give you a div soup nobody can maintain. This is a typed, documented React component library that matches the file and survives the next ten screens.",
       description:
         "Figma to React component conversion done by hand: typed, documented, responsive to 360px, WCAG 2.2 AA, Core Web Vitals in green. Fixed price from $3,500.",
@@ -202,7 +205,8 @@ export const SYMPTOMS: Symptom[] = [
     subj: "AI automation / integration",
     seo: {
       title: "Business Process Automation Consultant, AI Workflows",
-      h1: "Workflow automation that tells you when it fails.",
+      h1: "Automation",
+      h1Accent: "that tells you when it fails.",
       lead: "A business process automation consultant who ships the pipeline, not a slide deck. The copy-paste between your tools becomes an LLM workflow with logs, approvals and a cost ceiling.",
       description:
         "A business process automation consultant who ships the pipeline: LLM workflows on your data, human approval on money paths, idempotent webhooks, cost ceiling per run. From $2,500.",
@@ -283,7 +287,8 @@ export const SYMPTOMS: Symptom[] = [
     subj: "Audit / rescue",
     seo: {
       title: "Code Audit Services and Legacy Rescue",
-      h1: "Code audit services for a codebase nobody owns.",
+      h1: "Code audit",
+      h1Accent: "for a codebase nobody owns.",
       lead: "Three to five days of forensic reading, then a costed roadmap. You find out what is solid, what is rotting, and what each fix costs before you commit to anything.",
       description:
         "Code audit services for legacy and inherited codebases: security, dependency risk, Core Web Vitals, accessibility, and a keep/refactor/rewrite verdict per area. From $900.",
