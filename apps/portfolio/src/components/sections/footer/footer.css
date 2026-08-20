@@ -367,15 +367,6 @@
   }
 }
 
-.footer__keywords {
-  margin: 30px 0 0;
-  font-weight: 300;
-  font-size: var(--size-label);
-  letter-spacing: 0.04em;
-  line-height: 1.9;
-  color: var(--ink-5);
-}
-
 @keyframes fadeUp {
   from {
     opacity: 0;

@@ -2,22 +2,18 @@ import { products } from "@/content/footer";
 import { FooterIsland } from "./island";
 import "./footer.css";
 
-type FooterProps = {
-  showKeywords?: boolean;
-};
-
 const SECTION_INDEX = [
   { href: "#hero", label: "Hero" },
-  { href: "#skills", label: "Skills" },
-  { href: "#about", label: "About" },
+  { href: "#projects", label: "Work" },
+  { href: "#voice", label: "Clients" },
   { href: "#services", label: "Services" },
-  { href: "#projects", label: "Projects" },
-  { href: "#voice", label: "Voice" },
+  { href: "#skills", label: "Stack" },
+  { href: "#about", label: "About" },
   { href: "#notes", label: "Notes" },
   { href: "#footer", label: "Contact" },
 ];
 
-export function Footer({ showKeywords = true }: FooterProps) {
+export function Footer() {
   return (
     <footer id="footer" className="plate plate--recessed footer" data-mode="0">
       <div className="footer__scene">
@@ -78,14 +74,14 @@ export function Footer({ showKeywords = true }: FooterProps) {
             <div className="footer__column">
               <div className="footer__column-head">Build</div>
               <div className="footer__items">
-                <div>SaaS & MVP development</div>
-                <div>Next.js & React development</div>
-                <div>TypeScript & Node APIs</div>
-                <div>Figma to code, pixel-faithful</div>
+                <div>Custom SaaS development</div>
+                <div>Startup MVP development</div>
+                <div>Hire a Next.js developer</div>
+                <div>Figma to React components</div>
               </div>
             </div>
             <div className="footer__column">
-              <div className="footer__column-head">Fix & scale</div>
+              <div className="footer__column-head">Fix &amp; scale</div>
               <div className="footer__items">
                 <div>Web app performance audit</div>
                 <div>Core Web Vitals repair</div>
@@ -96,10 +92,10 @@ export function Footer({ showKeywords = true }: FooterProps) {
             <div className="footer__column">
               <div className="footer__column-head">Automate</div>
               <div className="footer__items">
-                <div>AI automation & LLM workflows</div>
-                <div>Claude & OpenAI API integration</div>
-                <div>Stripe billing & webhooks</div>
-                <div>Meta Graph API pipelines</div>
+                <div>AI workflow automation</div>
+                <div>OpenAI API integration in Next.js</div>
+                <div>Stripe billing &amp; webhooks</div>
+                <div>Document &amp; support triage</div>
               </div>
             </div>
           </div>
@@ -186,26 +182,12 @@ export function Footer({ showKeywords = true }: FooterProps) {
               Web & AI Solutions LLC
             </span>
             <div className="footer__base-links">
-              <a href="#privacy">Privacy</a>
-              <a href="#terms">Terms</a>
+              <a href="/privacy">Privacy</a>
+              <a href="/terms">Terms</a>
+              <a href="/refund-policy">Refunds</a>
               <a href="#hero">↑ Back to top</a>
             </div>
           </div>
-          {showKeywords && (
-            <p className="footer__keywords sr-only">
-              full-stack developer · react developer · next.js developer · node.js
-              developer · freelance web developer · saas developer · api
-              integration · remote developer · SaaS & MVP development · Next.js &
-              React development · TypeScript & Node APIs · Figma to code,
-              pixel-faithful · Web app performance audit · Core Web Vitals repair
-              · Legacy codebase rescue · WCAG 2.2 AA accessibility · AI automation
-              & LLM workflows · Claude & OpenAI API integration · Stripe billing &
-              webhooks · Meta Graph API pipelines · React · Next.js · TypeScript ·
-              Tailwind · Node / Express · REST API design · Auth (JWT / sessions)
-              · Zod · PostgreSQL · MongoDB · Redis · AWS / Docker · Stripe ·
-              OpenAI / LLM · Claude Agent SDK · Facebook Graph API
-            </p>
-          )}
         </div>
       </div>
 
