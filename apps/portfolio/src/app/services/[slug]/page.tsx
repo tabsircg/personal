@@ -147,76 +147,33 @@ export default async function ServiceDetail({ params }: Params) {
 
             <div className="services__divider-1" />
 
-            <div className="svcp__main">
-              <aside className="svcp__aside">
-                <div className="svcp__badge">
-                  <span className="services__symptom-name-a">
-                    {symptom.nameA}
-                  </span>
-                  <span className="services__symptom-name-b">
-                    {symptom.nameB}
-                  </span>
-                  <span className="services__dial-divider" />
-                </div>
-
-                <span className="svcp__region-label">THE SYMPTOM</span>
-                <p className="services__quote svcp__quote">{symptom.quote}</p>
-              </aside>
-
-              <div className="svcp__body">
-                <p className="services__gain svcp__gain">{symptom.gain}</p>
-
-                <div className="services__items-section svcp__items">
-                  <div className="services__items-label">
-                    WHAT LANDS IN YOUR ACCOUNTS
-                  </div>
-                  <div className="services__items-grid">
-                    {symptom.items.map((item) => (
-                      <div key={item} className="services__item">
-                        {item}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="services__pricing-section svcp__pricing">
-                  <div className="services__pricing-row">
-                    <div className="services__time-block">
-                      <div className="services__time-label">TYPICALLY</div>
-                      <div className="services__time-value">{symptom.time}</div>
-                    </div>
-                    <div className="services__price-block">
-                      <div className="services__price-label">
-                        FIXED PRICE FROM
-                      </div>
-                      <div className="services__price-value">
-                        {symptom.price}
-                      </div>
-                    </div>
-                    <div className="services__cta-container">
-                      <a
-                        className="cta cta--primary"
-                        href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                          `${symptom.subj} - enquiry`,
-                        )}`}
-                      >
-                        [ START WITH THIS → ]
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="services__benefits-row">
-                    <span>12H REPLY</span>
-                    <span className="services__benefit-divider" />
-                    <span>FIXED PRICE</span>
-                    <span className="services__benefit-divider" />
-                    <span>30-DAY BUG COVER</span>
-                    <span className="services__benefit-divider" />
-                    <span>REFUNDABLE START</span>
-                  </div>
-                </div>
+            <div className="svcp__statement">
+              <div className="svcp__badge">
+                <span className="services__symptom-name-a">
+                  {symptom.nameA}
+                </span>
+                <span className="services__symptom-name-b">
+                  {symptom.nameB}
+                </span>
+                <span className="services__dial-divider" />
               </div>
+
+              <p className="services__quote svcp__quote">{symptom.quote}</p>
+              <p className="services__gain svcp__gain">{symptom.gain}</p>
             </div>
+
+            <section className="svcp__region">
+              <span className="svcp__region-label">
+                WHAT LANDS IN YOUR ACCOUNTS
+              </span>
+              <div className="services__items-grid svcp__items">
+                {symptom.items.map((item) => (
+                  <div key={item} className="services__item">
+                    {item}
+                  </div>
+                ))}
+              </div>
+            </section>
 
             <section className="svcp__region">
               <span className="svcp__region-label">HOW IT RUNS</span>
@@ -231,6 +188,39 @@ export default async function ServiceDetail({ params }: Params) {
                   </li>
                 ))}
               </ol>
+            </section>
+
+            <section className="svcp__region svcp__terms">
+              <div className="services__pricing-row">
+                <div className="services__time-block">
+                  <div className="services__time-label">TYPICALLY</div>
+                  <div className="services__time-value">{symptom.time}</div>
+                </div>
+                <div className="services__price-block">
+                  <div className="services__price-label">FIXED PRICE FROM</div>
+                  <div className="services__price-value">{symptom.price}</div>
+                </div>
+                <div className="services__cta-container">
+                  <a
+                    className="cta cta--primary"
+                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+                      `${symptom.subj} - enquiry`,
+                    )}`}
+                  >
+                    [ START WITH THIS → ]
+                  </a>
+                </div>
+              </div>
+
+              <div className="services__benefits-row">
+                <span>12H REPLY</span>
+                <span className="services__benefit-divider" />
+                <span>FIXED PRICE</span>
+                <span className="services__benefit-divider" />
+                <span>30-DAY BUG COVER</span>
+                <span className="services__benefit-divider" />
+                <span>REFUNDABLE START</span>
+              </div>
             </section>
 
             <section className="services__faq-wrapper svcp__faq">
