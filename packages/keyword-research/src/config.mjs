@@ -1,7 +1,18 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-export const TARGET_URL = 'https://ahrefs.com/keyword-generator/';
+export const TOOL_URLS = {
+  generator: 'https://ahrefs.com/keyword-generator/',
+  serp: 'https://ahrefs.com/serp-checker/',
+  kd: 'https://ahrefs.com/keyword-difficulty/',
+  dr: 'https://ahrefs.com/website-authority-checker/',
+  backlinks: 'https://ahrefs.com/backlink-checker/',
+  rank: 'https://ahrefs.com/keyword-rank-checker/',
+  ai: 'https://ahrefs.com/ai-visibility-checker/',
+  'ai-visibility': 'https://ahrefs.com/ai-visibility-checker/',
+  'ai-mode': 'https://ahrefs.com/ai-mode-tracker/',
+  'ai-overviews': 'https://ahrefs.com/ai-overviews-tracker/'
+};
 
 export const COUNTRY_MAP = {
   us: 'United States',
@@ -36,69 +47,137 @@ export function resolveCountryName(input) {
   return COUNTRY_MAP[normalized] || input;
 }
 
-export function parseConfig() {
-  const args = process.argv.slice(2);
-  const limitFromEnv = process.env.KEYWORD_LIMIT ? Number(process.env.KEYWORD_LIMIT) : null;
-  const headlessFromEnv = process.env.CLOAKB_HEADLESS ? /^(1|true|yes)$/i.test(process.env.CLOAKB_HEADLESS) : true;
+export function parseCliArgs() {
+  const rawArgs = process.argv.slice(2);
+  const headlessFromEnv = process.env.CLOAKB_HEADLESS === '1' || process.env.CLOAKB_HEADLESS === 'true';
   const portFromEnv = process.env.CLOAKB_PORT ? Number(process.env.CLOAKB_PORT) : 9337;
+  const limitFromEnv = process.env.KEYWORD_LIMIT ? Number(process.env.KEYWORD_LIMIT) : null;
 
-  const config = {
+  const options = {
+    command: '',
+    target: '',
+    extraTarget: '',
     seeds: [],
     country: 'us',
-    out: 'temp/results.json',
+    limit: limitFromEnv,
+    out: '',
     md: '',
+    plan: false,
+    useCache: true,
     headless: headlessFromEnv,
     port: portFromEnv,
-    delay: 2000,
-    limit: limitFromEnv
+    delay: 1500
   };
 
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    if (arg === '--seeds' && args[i + 1]) {
-      config.seeds = args[i + 1].split(',').map((s) => s.trim()).filter(Boolean);
+  const positional = [];
+
+  for (let i = 0; i < rawArgs.length; i++) {
+    const arg = rawArgs[i];
+    if (arg === '--country' && rawArgs[i + 1]) {
+      options.country = rawArgs[i + 1].trim().toLowerCase();
       i++;
-    } else if (arg === '--seed' && args[i + 1]) {
-      config.seeds.push(args[i + 1].trim());
+    } else if (arg === '--limit' && rawArgs[i + 1]) {
+      options.limit = Number(rawArgs[i + 1]) || null;
       i++;
-    } else if (arg === '--seeds-file' && args[i + 1]) {
-      const filePath = resolve(process.cwd(), args[i + 1]);
+    } else if (arg === '--out' && rawArgs[i + 1]) {
+      options.out = rawArgs[i + 1].trim();
+      i++;
+    } else if (arg === '--md' && rawArgs[i + 1]) {
+      options.md = rawArgs[i + 1].trim();
+      i++;
+    } else if (arg === '--port' && rawArgs[i + 1]) {
+      options.port = Number(rawArgs[i + 1]) || 9337;
+      i++;
+    } else if (arg === '--delay' && rawArgs[i + 1]) {
+      options.delay = Number(rawArgs[i + 1]) || 1500;
+      i++;
+    } else if (arg === '--seeds' && rawArgs[i + 1]) {
+      options.seeds = rawArgs[i + 1].split(',').map((s) => s.trim()).filter(Boolean);
+      i++;
+    } else if (arg === '--seeds-file' && rawArgs[i + 1]) {
+      const filePath = resolve(process.cwd(), rawArgs[i + 1]);
       if (existsSync(filePath)) {
         const fileContent = readFileSync(filePath, 'utf8');
-        const lines = fileContent.split('\n').map((l) => l.trim()).filter(Boolean);
-        config.seeds.push(...lines);
+        options.seeds = fileContent.split('\n').map((l) => l.trim()).filter(Boolean);
       }
       i++;
-    } else if (arg === '--country' && args[i + 1]) {
-      config.country = args[i + 1].trim().toLowerCase();
-      i++;
-    } else if (arg === '--limit' && args[i + 1]) {
-      config.limit = Number(args[i + 1]) || null;
-      i++;
-    } else if (arg === '--out' && args[i + 1]) {
-      config.out = args[i + 1].trim();
-      i++;
-    } else if (arg === '--md' && args[i + 1]) {
-      config.md = args[i + 1].trim();
-      i++;
-    } else if (arg === '--port' && args[i + 1]) {
-      config.port = Number(args[i + 1]) || 9337;
-      i++;
-    } else if (arg === '--delay' && args[i + 1]) {
-      config.delay = Number(args[i + 1]) || 2000;
-      i++;
-    } else if (arg === '--headful' || arg === '--no-headless') {
-      config.headless = false;
+    } else if (arg === '--plan') {
+      options.plan = true;
+    } else if (arg === '--no-cache' || arg === '--force') {
+      options.useCache = false;
     } else if (arg === '--headless') {
-      config.headless = true;
-    } else if (!arg.startsWith('-') && !config.seeds.length) {
-      config.seeds = arg.split(',').map((s) => s.trim()).filter(Boolean);
+      options.headless = true;
+    } else if (arg === '--headful' || arg === '--no-headless') {
+      options.headless = false;
+    } else if (!arg.startsWith('-')) {
+      positional.push(arg);
     }
   }
 
-  if (!config.md && config.out) {
-    config.md = config.out.replace(/\.json$/i, '') + '.md';
+  const KNOWN_COMMANDS = [
+    'serp',
+    'kd',
+    'dr',
+    'authority',
+    'backlinks',
+    'rank',
+    'ai',
+    'ai-visibility',
+    'ai-mode',
+    'ai-overviews',
+    'generator',
+    'batch'
+  ];
+
+  if (positional.length > 0) {
+    const first = positional[0].toLowerCase();
+    if (KNOWN_COMMANDS.includes(first)) {
+      options.command = first === 'authority' ? 'dr' : first;
+      positional.shift();
+    }
   }
 
-  return config;
+  if (!options.command) {
+    if (options.seeds.length > 0) {
+      options.command = 'generator';
+    } else if (positional.length > 0) {
+      options.command = 'kd';
+    } else {
+      options.command = 'help';
+    }
+  }
+
+  if (options.command === 'rank') {
+    if (positional.length >= 2) {
+      options.target = positional[0];
+      options.extraTarget = positional.slice(1).join(' ').trim();
+    } else if (positional.length === 1) {
+      options.target = positional[0];
+    }
+  } else if (options.command === 'generator') {
+    if (options.seeds.length > 0) {
+      options.target = options.seeds[0];
+    } else if (positional.length > 0) {
+      options.seeds = positional.join(' ').split(',').map((s) => s.trim()).filter(Boolean);
+      options.target = options.seeds[0] || '';
+    }
+  } else {
+    if (positional.length > 0) {
+      options.target = positional.join(' ').trim();
+    }
+  }
+
+  if (!options.out && options.command !== 'help') {
+    const sanitizedTarget = (options.target || 'output')
+      .replace(/[^a-z0-9_-]+/gi, '-')
+      .replace(/^-+|-+$/g, '')
+      .toLowerCase();
+    options.out = `temp/${options.command}-${sanitizedTarget || 'result'}.json`;
+  }
+
+  if (!options.md && options.out) {
+    options.md = options.out.replace(/\.json$/i, '.md');
+  }
+
+  return options;
 }

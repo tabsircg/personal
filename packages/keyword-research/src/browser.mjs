@@ -1,10 +1,11 @@
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
-import { TARGET_URL } from './config.mjs';
+import { TOOL_URLS, resolveCountryName } from './config.mjs';
+import { VisualPointer } from './pointer.mjs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function launchBrowserSession(port, headless) {
+export async function launchBrowserSession(port = 9337, headless = false) {
   const env = {
     ...process.env,
     CLOAKB_PORT: String(port),
@@ -39,14 +40,13 @@ export async function launchBrowserSession(port, headless) {
         connected = true;
         break;
       }
-    } catch {
-      await sleep(250);
-    }
+    } catch {}
+    await sleep(250);
   }
 
   if (!connected) {
     cleanup();
-    throw new Error(`Failed to establish connection to cloakb CDP on port ${port}`);
+    throw new Error(`Failed to connect to cloakb CDP on port ${port}`);
   }
 
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
@@ -54,52 +54,64 @@ export async function launchBrowserSession(port, headless) {
   const page = context.pages()[0] || (await context.newPage());
   await page.setViewportSize({ width: 1366, height: 900 });
 
-  return { browser, page, cleanup };
+  const pointer = new VisualPointer(page);
+  await pointer.install();
+
+  return { browser, page, pointer, cleanup };
 }
 
-export async function navigateToGenerator(page) {
+export async function navigateToTool(page, toolKey) {
+  const targetUrl = TOOL_URLS[toolKey] || TOOL_URLS.generator;
+
   for (let attempt = 1; attempt <= 6; attempt++) {
     try {
-      await page.goto(TARGET_URL, { waitUntil: 'domcontentloaded', timeout: 15000 });
+      await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
     } catch {}
-    await sleep(1200);
-    const cur = page.url();
-    if (cur.includes('ahrefs.com/keyword-generator')) {
-      const input = await page.$('input[placeholder*="keyword" i], input[placeholder*="Enter keyword" i]');
-      if (input) return;
+    await sleep(1000);
+
+    const currentUrl = page.url();
+    if (currentUrl.includes('ahrefs.com/')) {
+      const input = await page.$('input[type="text"], input[type="search"], input[placeholder*="keyword" i], input[placeholder*="domain" i], input[placeholder*="brand" i]');
+      if (input) break;
     }
   }
-  throw new Error('Failed to load Ahrefs keyword generator after multiple attempts');
+
+  await dismissCookieBanner(page);
+  await page.keyboard.press('Escape').catch(() => {});
+  await sleep(300);
 }
 
 export async function dismissCookieBanner(page) {
-  const cookieBtn = await page.$('button:has-text("Accept All"), button:has-text("Reject All")');
-  if (cookieBtn) {
-    await cookieBtn.click().catch(() => {});
-    await sleep(600);
-  }
+  try {
+    const cookieBtn = await page.$('button:has-text("Accept All"), button:has-text("Reject All")');
+    if (cookieBtn) {
+      await cookieBtn.click({ force: true }).catch(() => {});
+      await sleep(300);
+    }
+  } catch {}
 }
 
-export async function selectCountry(page, countryName) {
-  if (!countryName || countryName.toLowerCase() === 'united states') {
+export async function selectCountry(page, countryCodeOrName) {
+  const targetCountry = resolveCountryName(countryCodeOrName);
+  if (!targetCountry || targetCountry.toLowerCase() === 'united states') {
     return;
   }
 
   const countryBtn = await page.$('button:has-text("United States"), button[class*="button"]:has(svg)');
   if (!countryBtn) return;
 
-  await countryBtn.click();
-  await sleep(600);
+  await countryBtn.click({ force: true }).catch(() => {});
+  await sleep(400);
 
   const searchInput = await page.$('input[placeholder="Search"], input[type="search"]');
   if (searchInput) {
-    await searchInput.fill(countryName);
-    await sleep(400);
+    await searchInput.fill(targetCountry).catch(() => {});
+    await sleep(300);
 
-    const countryOption = await page.$(`button:has-text("${countryName}"), [role="option"]:has-text("${countryName}")`);
+    const countryOption = await page.$(`button:has-text("${targetCountry}"), [role="option"]:has-text("${targetCountry}")`);
     if (countryOption) {
-      await countryOption.click();
-      await sleep(600);
+      await countryOption.click({ force: true }).catch(() => {});
+      await sleep(400);
     }
   }
 }
