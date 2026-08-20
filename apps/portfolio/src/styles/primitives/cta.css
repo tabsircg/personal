@@ -26,6 +26,19 @@
   border-color: var(--accent);
 }
 
+.cta.cta--primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.cta.cta--primary:hover {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .cta--quiet {
   border: 0;
   border-bottom: 1px solid var(--accent-line);
