@@ -349,15 +349,15 @@ importers:
 
   packages/keyword-research:
     dependencies:
+      '@tabsircg/keyword-research':
+        specifier: 'link:'
+        version: 'link:'
       playwright-core:
         specifier: ^1.51.0
         version: 1.62.1
-      puppeteer-core:
-        specifier: ^25.3.0
-        version: 25.3.0
     devDependencies:
       '@types/node':
-        specifier: 'catalog:'
+        specifier: ^24.12.3
         version: 24.13.3
 
   packages/schemas:
