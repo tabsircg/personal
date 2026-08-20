@@ -24,7 +24,7 @@ export function Voice({
       <div className="voice__blue-glow" />
 
       <div className="voice__inner">
-        <h2 className="voice__title display">THEIR WORDS, NOT MINE</h2>
+        <h2 className="voice__title display">WHAT CLIENTS SAY</h2>
 
         <div data-grid className="voice__grid">
           <div data-stage className="voice__stage">

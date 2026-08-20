@@ -14,8 +14,8 @@ export function Skills() {
       <div className="skills__head">
         <div className="skills__intro">
           <h2 className="skills__title">
-            <span>CARRIED,</span>{" "}
-            <span className="skills__title-ghost">NOT LISTED.</span>
+            <span>WHAT I</span>{" "}
+            <span className="skills__title-ghost">BUILD WITH.</span>
           </h2>
         </div>
 

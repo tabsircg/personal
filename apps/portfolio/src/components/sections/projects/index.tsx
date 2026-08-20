@@ -13,9 +13,9 @@ export function Projects() {
 
           <div data-ref="header" className="projects__header">
             <h2 className="projects__title">
-              NO CUTS,
+              THINGS I&rsquo;VE
               <br />
-              NO DEMOS.
+              SHIPPED.
             </h2>
             <p className="projects__dek body">
               Four products in production - built end to end, running today.

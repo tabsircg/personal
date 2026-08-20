@@ -7,9 +7,9 @@ export function Notes() {
       <div className="notes__wrap">
         <div className="notes__intro">
           <h2 className="notes__title">
-            <span>NOTES,</span>
+            <span>THINGS I&rsquo;VE</span>
             <br />
-            <span className="notes__title-dim">NOT TAKES</span>
+            <span className="notes__title-dim">WRITTEN</span>
           </h2>
 
           <p className="notes__dek body">

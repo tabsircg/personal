@@ -29,9 +29,8 @@ export function Hero() {
           </h1>
 
           <p className="hero__subheading">
-            Freelance full-stack developer - SaaS development, MVP builds and AI
-            workflow automation in Next.js. For founders whose prototype keeps
-            dying on the way to production.
+            Freelance Next.js developer - SaaS builds, MVPs and AI automation.
+            For founders whose prototype keeps dying on the way to production.
           </p>
 
           <div className="hero__actions">

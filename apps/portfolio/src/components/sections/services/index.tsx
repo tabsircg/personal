@@ -30,7 +30,7 @@ export function Services({ showPrices = true }: Props) {
 
             <div className="services__intro">
               <h2 className="services__title">
-                SYMPTOMS, <span>THEN A FIX.</span>
+                WHAT I CAN <span>HELP WITH.</span>
               </h2>
             </div>
 
