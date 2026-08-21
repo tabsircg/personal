@@ -80,14 +80,11 @@ The JWT is minted in [`logInAction`](apps/admin/src/actions/authActions.ts) agai
 | `GET /api/blogs/nav` | `getBlogNav` — slug/title/date index for prev/next |
 | `GET /api/blogs/[slug]` | `getPost` — returns the post plus its `prev`/`next` |
 | `GET/POST /api/blogs/[slug]/score` | `FeltMeter` via portfolio's `/api/score` proxy |
-| `GET /api/site-config` | `getSiteConfig` |
-| `GET /api/config`, `GET /api/config/portfolio` | `getBlogTags`, portfolio config |
-| `GET/POST /api/page-data` | `getPageData`; admin write |
-| `POST /api/page-data/upload-urls` | Portfolio editor uploads (admin JWT) |
+| `GET /api/config` | `getBlogTags` (blog taxonomy: tags, kinds, schemaTypes) |
 | `GET /api/analytics/*` | Admin dashboard — `main`, `pages`, `sources`, `locations`, `system`, `goals`, `journey`, `funnel`, `funnels`, `bots`, `bots/pages` |
 | `POST /api/stripe/webhook` | Stripe revenue attribution |
 
-`score` is the one public-caller mutation; it goes through portfolio's `/api/score` so the `felt-id` cookie stays same-origin. The analytics and upload endpoints need the admin JWT, not `serverToken`.
+`score` is the one public-caller mutation; it goes through portfolio's `/api/score` so the `felt-id` cookie stays same-origin. The analytics endpoints need the admin JWT, not `serverToken`.
 
 ---
 
@@ -102,7 +99,7 @@ client UI
                           └─► revalidateTag(tag, { expire: 0 })
 ```
 
-`revalidateBlog(slug)` busts `blogs` (every list surfacing the post) and `blog:${slug}`. Page-data writes bust `page-data`; `updateSiteConfig` busts `site-config`; `addConfigValue` busts `blog-config`.
+`revalidateBlog(slug)` busts `blogs` (every list surfacing the post) and `blog:${slug}`. `addConfigValue` busts `blog-config`.
 
 `{ expire: 0 }` purges immediately — without it Next serves stale once.
 
@@ -118,25 +115,24 @@ Next 16 App Router, Cache Components not opted in.
 
 | Route | Strategy |
 |---|---|
-| `/` | ISR — async RSC + `fetch(..., { cache: "force-cache", next: { tags: ["page-data", "blogs"] }})` |
-| `/blog` | ISR — featured + first 30 + site config + tags in parallel; `tag` query filters in memory |
+| `/` | Pure static / hardcoded content |
+| `/blog` | ISR — featured + first 30 + hardcoded landing + tags in parallel; `tag` query filters in memory |
 | `/blog/[slug]` | SSG at build via `generateStaticParams`, ISR after; fetches tagged `blog:${slug}` |
-| `/privacy`, `/terms`, `/refund-policy` | Pure static |
-| `sitemap.xml` | `revalidate = 86400` daily backstop plus `blogs`/`page-data` tag invalidation |
+| `/privacy`, `/terms`, `/refund-policy`, `/services` | Pure static |
+| `sitemap.xml` | `revalidate = 86400` daily backstop plus `blogs` tag invalidation |
 | `robots.txt` | Pure static |
 | `/api/revalidate`, `/api/score` | Dynamic |
 
 Two caches: the **data cache** (Next's fetch cache, keyed by URL + headers + tags, busted by `revalidateTag`) and the **full-route cache** (rendered RSC output — for a page whose only async work is tagged fetches, the route stays cached as long as those fetches do).
 
-`React.cache()` wraps `getPost` and `getPageData` to dedupe within a request (e.g. `generateMetadata` + page render).
+`React.cache()` wraps `getPost` to dedupe within a request (e.g. `generateMetadata` + page render).
 
 ### Admin (mostly dynamic)
 
 | Route | Strategy |
 |---|---|
 | `/` | Client component (login form) |
-| `/dashboard/*` | Dynamic — auth-gated, never cached |
-| `/dashboard/blog-site` | `export const dynamic = "force-dynamic"`, explicit |
+| `/studio/*` | Dynamic — auth-gated, never cached |
 | `/api/*` | Dynamic — every handler hits Firestore or Tinybird |
 | Dashboard widgets | Client + SWR, `revalidateOnFocus: false`, `keepPreviousData: true` |
 

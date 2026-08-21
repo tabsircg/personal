@@ -5,9 +5,6 @@ export const routes = {
   posts: "/studio/posts",
   postDrafts: "/studio/posts/drafts",
   postEditor: (blogId: string) => `/studio/posts/${blogId}/edit`,
-  blogSettings: "/studio/blog-settings",
-  portfolio: "/studio/portfolio",
-  portfolioSection: (section: string) => `/studio/portfolio/${section}`,
 } as const;
 
 export const isPathInSection = (pathname: string, section: string) =>

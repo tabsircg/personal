@@ -1,7 +1,6 @@
 import type { DocContent } from "@open-notion/serializers";
 import type { ApiResponse, CursorPage } from "@tabsircg/schemas/api";
 import type { PublishedBlogDB } from "@tabsircg/schemas/blog";
-import type { SiteConfig } from "@tabsircg/schemas/site";
 import { cache } from "react";
 import { adminFetch } from "@/lib/adminFetch";
 
@@ -141,10 +140,6 @@ export const getPost = cache(async (slug: string): Promise<Post | null> => {
     next: blog.next,
   };
 });
-
-export async function getSiteConfig(): Promise<SiteConfig | null> {
-  return fetchJson<SiteConfig>("/api/site-config", ["site-config"]);
-}
 
 export async function getBlogTags(): Promise<string[]> {
   const cfg = await fetchJson<{ tags: string[] }>("/api/config", [

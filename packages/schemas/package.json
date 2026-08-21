@@ -7,12 +7,10 @@
     ".": "./src/index.ts",
     "./analytics": "./src/analytics.ts",
     "./blog": "./src/blog.ts",
-    "./portfolio": "./src/portfolio.ts",
     "./user": "./src/user.ts",
     "./dashboard": "./src/dashboard.ts",
     "./api": "./src/api.ts",
-    "./ai": "./src/ai.ts",
-    "./site": "./src/site.ts"
+    "./ai": "./src/ai.ts"
   },
   "dependencies": {
     "zod": "catalog:"

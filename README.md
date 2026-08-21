@@ -16,7 +16,7 @@ apps/portfolio  ──REST──►  apps/admin  ──►  Firestore + Cloudfla
 
 ### `apps/admin` — Next.js 16, port `5000`
 
-Private CMS. Notion-style block editor via `@open-notion/editor`, drafts → publish flow, featured-post management. CRUD over everything portfolio renders (projects, services, skills, testimonials, credentials, site metadata), plus an analytics dashboard reading Tinybird.
+Private CMS. Notion-style block editor via `@open-notion/editor`, drafts → publish flow, featured-post management, blog taxonomy, plus an analytics dashboard reading Tinybird.
 
 Image uploads go to Cloudflare R2 via presigned URLs. Auth is one `jose` JWT cookie gated by `ADMIN_USERNAME` / `ADMIN_PASSWORD` — no user table, single tenant. LinkedIn OAuth for cross-posting. Optional Claude Agent SDK for AI-assisted authoring.
 
@@ -34,7 +34,7 @@ Cloudflare Worker at `analytics.tabsircg.com`. Validates events against a KV ori
 
 | Package | Role |
 |---|---|
-| `@tabsircg/schemas` | Shared Zod schemas + types. Exports `.ts` source directly — no build, no `dist`. Modules: `blog`, `portfolio`, `site`, `analytics`, `api`, `ai` |
+| `@tabsircg/schemas` | Shared Zod schemas + types. Exports `.ts` source directly — no build, no `dist`. Modules: `blog`, `analytics`, `api`, `ai`, `user`, `dashboard` |
 | `@tabsircg/analytics` | Browser tracker SDK + server-side crawler middleware. Published to npm |
 | `@tabsircg/analytics-mcp` | MCP server exposing the analytics data |
 

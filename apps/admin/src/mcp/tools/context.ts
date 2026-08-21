@@ -10,8 +10,7 @@ import { guarded } from "../result";
 const OPERATING_RULES = `# How to work on this admin
 
 You are talking to the control plane for tabsircg.com: a Next.js admin that
-owns the blog CMS and the portfolio's content, plus the Tinybird warehouse
-behind the analytics dashboard.
+owns the blog CMS and the Tinybird warehouse behind the analytics dashboard.
 
 Rules that are easy to get wrong and expensive to get wrong:
 
@@ -25,8 +24,8 @@ Rules that are easy to get wrong and expensive to get wrong:
    until blog_publish. Do not try to write a published doc directly.
 
 3. Publishing and status changes are public. blog_publish, blog_set_status,
-   blog_feature, config_add_value and config_update_site all revalidate the
-   live portfolio. Confirm with the user before firing them.
+   blog_feature, and config_add_value all revalidate the live blog. Confirm with
+   the user before firing them.
 
 4. Featuring is one-way. featuredAt is a timestamp, not a boolean; featuring a
    post replaces whichever was featured before and there is no unfeature.

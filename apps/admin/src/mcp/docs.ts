@@ -89,7 +89,7 @@ export function firestoreSchemaDoc(): string {
     VALID_LINKS:
       "Published slugs for sitemap and link validation. Doc: `blogs`.",
     CONFIG:
-      "App config edited from the CMS. Docs: `blog` (taxonomy), `site`, `portfolio`, `analytics` (registered websites).",
+      "App config. Docs: `blog` (taxonomy), `analytics` (registered websites).",
     FUNNELS: "Funnel definitions, doc ids are funnel ids.",
   };
 

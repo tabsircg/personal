@@ -1,21 +1,17 @@
 import { MetadataRoute } from "next";
-import { getPageData } from "@/lib/pageData";
 import { getBlogNav } from "@/lib/posts";
 import { SITE_URL } from "@/lib/identity";
 import { SYMPTOMS } from "@/content/services";
 
+const HOMEPAGE_IMAGES = [
+  `${SITE_URL}/headshot.webp`,
+  `${SITE_URL}/og.jpg`,
+];
+
 export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [pageData, blogs] = await Promise.all([getPageData(), getBlogNav()]);
-
-  const homepageImages = [
-    pageData.profilePicture,
-    ...pageData.projects.flatMap((p) =>
-      p.stills.filter((s) => s.kind === "image").map((s) => s.url),
-    ),
-    ...pageData.credentials.map((c) => c.image),
-  ].filter(Boolean);
+  const blogs = await getBlogNav();
 
   const staticEntries: MetadataRoute.Sitemap = [
     {
@@ -23,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
-      images: homepageImages,
+      images: HOMEPAGE_IMAGES,
     },
     {
       url: `${SITE_URL}/blog`,

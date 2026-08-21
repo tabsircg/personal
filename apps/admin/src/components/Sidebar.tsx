@@ -5,8 +5,6 @@ import {
   SignOut,
   ChartBar as ChartBarIcon,
   FileText,
-  Briefcase,
-  Gear,
   type Icon,
   List,
 } from "@phosphor-icons/react";
@@ -45,18 +43,6 @@ const NAV_ITEMS: readonly NavItem[] = [
     label: "Drafts",
     href: routes.postDrafts,
     section: routes.postDrafts,
-  },
-  {
-    Icon: Briefcase,
-    label: "Portfolio",
-    href: routes.portfolioSection("metadata"),
-    section: routes.portfolio,
-  },
-  {
-    Icon: Gear,
-    label: "Blog Settings",
-    href: routes.blogSettings,
-    section: routes.blogSettings,
   },
 ];
 

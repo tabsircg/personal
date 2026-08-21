@@ -10,10 +10,10 @@ Non-obvious durable decisions; update when something would surprise a future you
 
 | path | what |
 |---|---|
-| `apps/admin/` | Next 16 admin/CMS for blog + portfolio data. Port 5000. |
-| `apps/portfolio/` | Next 16 public site consuming admin's REST API. Port 3001. |
+| `apps/admin/` | Next 16 admin/CMS for blog posts, drafts, and analytics. Port 5000. |
+| `apps/portfolio/` | Next 16 public site consuming admin's blog API and static content. Port 3001. |
 | `apps/analytics-worker/` | CF Worker at analytics.tabsircg.com — ingest + the Tinybird `.datasource` DDL. |
-| `packages/schemas/` | `@tabsircg/schemas` — Zod schemas, `ApiResponse`/`CursorPage`, and `@tabsircg/schemas/analytics` (the `analytics_events` column contract; used by worker ingest, admin's Stripe webhook, admin's dashboard). `@tabsircg/analytics-contract` was folded in here and deleted — one shared package, not two. |
+| `packages/schemas/` | `@tabsircg/schemas` — Zod schemas, `ApiResponse`/`CursorPage`, `@tabsircg/schemas/blog`, and `@tabsircg/schemas/analytics` (the `analytics_events` column contract; used by worker ingest, admin's Stripe webhook, admin's dashboard). `@tabsircg/analytics-contract` was folded in here and deleted — one shared package, not two. |
 | `packages/analytics/` | `@tabsircg/analytics` — browser tracker SDK + crawler middleware. On npm. |
 | `packages/analytics-mcp/` | `@tabsircg/analytics-mcp` — MCP server over the analytics contract. |
 
@@ -45,8 +45,9 @@ Non-obvious durable decisions; update when something would surprise a future you
 ## Portfolio
 
 - [posts.ts](apps/portfolio/src/lib/posts.ts): `getFeaturedBlog()` → `/api/blogs/featured`, the `/blog` featured slot · `getRecentBlogs(limit, cursor?)` → one page for the index list · `getBlogNav()` → `/api/blogs/nav` (`{slug, title, publishedAt}`, all published) where a full list is needed · `getPost(slug)` → post + `prev`/`next`, computed server-side by `/api/blogs/[slug]`. Neighbours are no longer computed by paginating every blog client-side → `/blog/:slug` doesn't scale with post count.
-- **A failed admin fetch must fail the build — never fall back to empty.** `fetchJson` (posts.ts) and `getPageData` ([pageData.ts](apps/portfolio/src/lib/pageData.ts)) **throw** on a transport error or a non-OK/`status: "error"` response. Only a literal 404 → `null` (genuinely absent post); only `data: null` → the empty `UNCONFIGURED` page shape (CMS with nothing in it).
-- Why: both used to `catch` and return empty → a bad admin response during `next build` became a **permanently empty static site**. Build green, Next prerendered `/`, `/blog`, `/sitemap.xml` with no content, and those pages only revalidate on the `page-data`/`blogs` tags admin POSTs on a *content mutation*, so nothing regenerated. Shipped 2026-08-05, empty until manually rebuilt.
+- **Portfolio content is hardcoded** in `apps/portfolio/src/content/` (`projects.ts`, `services.ts`, `skills.ts`, `voice.ts`, `notes.ts`, `footer.ts`, `blog.ts`).
+- **A failed admin fetch must fail the build — never fall back to empty.** `fetchJson` (posts.ts) **throws** on a transport error or a non-OK/`status: "error"` response. Only a literal 404 → `null` (genuinely absent post).
+- Why: `fetchJson` used to `catch` and return empty → a bad admin response during `next build` became a **permanently empty static site**. Build green, Next prerendered `/blog`, and those pages only revalidate on the `blogs` tags admin POSTs on a *content mutation*, so nothing regenerated. Shipped 2026-08-05, empty until manually rebuilt.
 - The API never had to be *unreachable*: `wrapRoute` turns any error into a 500 carrying `{status: "error"}`, and the old code read that as success-with-no-data — one Firestore hiccup sufficed. **Don't "fix" it with a time-based `export const revalidate`**: on-demand tag revalidation is the design, a timer duplicates it and doesn't touch the build-time hole.
 - **Intro removed** — the hero renders unconditionally on first paint; smooth wheel scrolling lives in `scroll-island.tsx`.
 - In `globals.css`: the `rise-in` keyframe animates the `translate:` longhand (not `transform:`) so it composes with Tailwind's `translate-*` utilities, which v4 emits to `translate:`.
@@ -96,8 +97,8 @@ Non-obvious durable decisions; update when something would surprise a future you
 - Admin sets `exactOptionalPropertyTypes: true` → **never** pass `undefined` for an optional prop; use `{...(x ? { prop: … } : {})}`. Portfolio lacks the flag.
 - `@open-notion/editor` is a `peerDependency` of `@tabsircg/schemas` (only `DocContent` referenced); both apps have it as a direct dep.
 - Each app has its own `.env` — Next doesn't load env files from the workspace root, so shared values like `SERVER_TOKEN` are duplicated.
-- `serverToken` is portfolio's auth to admin's API, enforced in [proxy.ts](apps/admin/src/proxy.ts) not per-route, and scoped to public portfolio-facing endpoints only: `/api/blogs*` · `/api/config*` · `/api/site-config` · `GET /api/page-data`. It deliberately does **not** reach the analytics dashboard, content writes, or the upload presigner — those need the admin JWT cookie.
-- Admin pushes content by POSTing tags to portfolio's `/api/revalidate` (`sendRevalidateRequest` in blogUtils.ts). Tags: `blogs` + `blog:${slug}` (via `revalidateBlog`) · `page-data` · `site-config` · `blog-config`. **Add a portfolio-visible config write and you must emit its tag**, or the public site stays stale until a redeploy.
+- `serverToken` is portfolio's auth to admin's API, enforced in [proxy.ts](apps/admin/src/proxy.ts) not per-route, and scoped to public portfolio-facing endpoints only: `/api/blogs*` · `/api/config*`. It deliberately does **not** reach the analytics dashboard, content writes, or the upload presigner — those need the admin JWT cookie.
+- Admin pushes content by POSTing tags to portfolio's `/api/revalidate` (`sendRevalidateRequest` in blogUtils.ts). Tags: `blogs` + `blog:${slug}` (via `revalidateBlog`) · `blog-config`. **Add a portfolio-visible config write and you must emit its tag**, or the public site stays stale until a redeploy.
 - Adding an optional field with a Zod `.default(…)` is non-breaking for existing Firestore docs — Zod fills it on read. Migration needed only to *backfill*; those go in [migrateBlogSchema.ts](apps/admin/src/scripts/migrateBlogSchema.ts), run `dryRun: true` first.
 
 ## Agent access (MCP)

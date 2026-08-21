@@ -7,8 +7,8 @@ import { registerConfigTools } from "./tools/config";
 import { registerResources } from "./resources";
 import { registerPrompts } from "./prompts";
 
-const INSTRUCTIONS = `Admin control plane for tabsircg.com — the blog CMS, the
-portfolio content, and the analytics warehouse behind both.
+const INSTRUCTIONS = `Admin control plane for tabsircg.com — the blog CMS
+and the analytics warehouse.
 
 Two data stores sit behind these tools. Firestore holds blog posts, drafts and
 config. Tinybird holds the analytics_events table, one row per tracked event.

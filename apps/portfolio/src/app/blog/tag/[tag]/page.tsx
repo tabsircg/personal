@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getBlogTags, getRecentBlogs, getSiteConfig } from "@/lib/posts";
+import { getBlogTags, getRecentBlogs } from "@/lib/posts";
+import { BLOG_LANDING } from "@/content/blog";
 import PageTitle from "@/components/Blog/PageTitle";
 import BlogArchive from "@/components/Blog/BlogArchive";
 import "@/components/Blog/blog.css";
@@ -28,22 +29,19 @@ export default async function BlogTagPage({ params }: { params: RouteParams }) {
   const { tag } = await params;
   const active = decodeURIComponent(tag);
 
-  const [page, site, tags] = await Promise.all([
+  const [page, tags] = await Promise.all([
     getRecentBlogs(),
-    getSiteConfig(),
     getBlogTags(),
   ]);
   const filtered = page.items.filter((b) => b.tags.includes(active));
 
-  const landing = site?.blogLanding;
-  const heading = landing?.heroHeading || "Writing";
-  const tagline =
-    landing?.heroTagline || "Field notes from a software engineer.";
-
   return (
     <div className="plate plate--light blog-page">
       <div className="blog-page__inner">
-        <PageTitle heading={heading} tagline={tagline} />
+        <PageTitle
+          heading={BLOG_LANDING.heading}
+          tagline={BLOG_LANDING.tagline}
+        />
 
         <BlogArchive posts={filtered} tags={tags} active={active} />
       </div>

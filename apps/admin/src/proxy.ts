@@ -18,19 +18,12 @@ const isApiRequest = (pathname: string) => pathname.startsWith("/api/");
 const isActionRequest = (request: NextRequest) =>
   request.headers.get("next-action") != null;
 
-// serverToken reaches public portfolio-facing reads only — never the dashboard,
-// content writes, or the upload presigner, which need a real admin login.
 const serverTokenAllowed = (request: NextRequest) => {
   const { pathname } = request.nextUrl;
-  if (
+  return (
     pathname.startsWith("/api/blogs") || // list, featured, [slug], score
-    pathname.startsWith("/api/config") || // blog config (tags / kinds)
-    pathname === "/api/site-config"
-  ) {
-    return true;
-  }
-  // page-data is publicly readable, but only writable behind a login.
-  return pathname === "/api/page-data" && request.method === "GET";
+    pathname.startsWith("/api/config") // blog config (tags / kinds)
+  );
 };
 
 const unauthorizedResponse = (request: NextRequest) => {
