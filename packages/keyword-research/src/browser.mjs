@@ -53,6 +53,7 @@ export async function launchBrowserSession(port = 9337, headless = false) {
   const context = browser.contexts()[0] || (await browser.newContext());
   const page = context.pages()[0] || (await context.newPage());
   await page.setViewportSize({ width: 1366, height: 900 });
+  await sleep(1500);
 
   const pointer = new VisualPointer(page);
   await pointer.install();
@@ -71,7 +72,7 @@ export async function navigateToTool(page, toolKey) {
 
     const currentUrl = page.url();
     if (currentUrl.includes('ahrefs.com/')) {
-      const input = await page.$('input[type="text"], input[type="search"], input[placeholder*="keyword" i], input[placeholder*="domain" i], input[placeholder*="brand" i]');
+      const input = await page.$('input[type="text"], input[type="search"], input[placeholder*="keyword" i], input[placeholder*="domain" i], input[placeholder*="Enter domain" i], input[placeholder*="brand" i], input[placeholder*="URL" i]');
       if (input) break;
     }
   }

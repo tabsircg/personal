@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { parseCliArgs } from './src/config.mjs';
-import { generatePlan } from './src/planner.mjs';
+import { buildPlan } from './src/planner.mjs';
 import { readCache, writeCache } from './src/cache.mjs';
 import { launchBrowserSession } from './src/browser.mjs';
 import { runSerpChecker } from './src/tools/serp.mjs';
@@ -12,79 +12,76 @@ import { runWebsiteAuthorityChecker } from './src/tools/dr.mjs';
 import { runBacklinkChecker } from './src/tools/backlinks.mjs';
 import { runKeywordRankChecker } from './src/tools/rank.mjs';
 import { runAiTracker } from './src/tools/ai.mjs';
+import { runWebsiteTrafficChecker } from './src/tools/traffic.mjs';
 import { runKeywordGenerator } from './src/tools/generator.mjs';
 import { runBatchOperations } from './src/batch.mjs';
-import { formatStdoutVerdict, formatFullMarkdownReport } from './src/formatter.mjs';
+import { formatFullMarkdownReport } from './src/formatter.mjs';
+import { renderReport, renderHelp, renderPlan, renderError, TOOL_TITLES } from './src/ui/views.mjs';
+import { createStatus } from './src/ui/status.mjs';
 
-function printHelp() {
-  console.log(`
-kwr — Ahrefs Free SEO Tools Suite CLI
+function writeOutputs(options, result) {
+  const outJsonPath = resolve(process.cwd(), options.out);
+  mkdirSync(dirname(outJsonPath), { recursive: true });
+  writeFileSync(outJsonPath, JSON.stringify(result, null, 2), 'utf8');
 
-Usage:
-  kwr <command> <target> [options]
-
-Commands:
-  serp <keyword>                Top Google results with DR, UR, backlinks, traffic
-  kd <keyword>                  Keyword Difficulty (0-100 score + referring domains)
-  dr <domain>                   Website Authority Checker (Domain Rating + linking sites)
-  backlinks <domain|url>        Backlink profile & top 20 backlinks
-  rank <domain> <keyword>       Google ranking position for domain on keyword
-  ai <brand>                    AI brand visibility & model citation breakdown
-  generator <seed>              Free keyword ideas & volume
-  batch <plan.json>             Execute JSON operation list in single browser session
-
-Options:
-  --country <code>              Target country code (default: us)
-  --limit <N>                   Limit output rows (default: 10)
-  --out <path>                  Output JSON file path (default: temp/<cmd>-<target>.json)
-  --md <path>                   Output Markdown report path (default: temp/<cmd>-<target>.md)
-  --plan                        Dry-run estimation without launching browser
-  --no-cache                    Bypass disk cache
-  --headless                    Run browser headless in background
-  --headful                     Run browser visible (default during development)
-`);
+  if (options.md) {
+    const mdText = formatFullMarkdownReport(options.command, result);
+    const outMdPath = resolve(process.cwd(), options.md);
+    mkdirSync(dirname(outMdPath), { recursive: true });
+    writeFileSync(outMdPath, mdText, 'utf8');
+  }
 }
 
 async function main() {
+  const startedAt = Date.now();
   const options = parseCliArgs();
 
   if (options.command === 'help' || !options.command) {
-    printHelp();
+    console.log(renderHelp());
     process.exit(0);
   }
 
   if (options.plan) {
-    const planText = generatePlan(options);
-    console.log(planText);
+    console.log(renderPlan(buildPlan(options)));
     process.exit(0);
   }
 
   if (!options.target && options.command !== 'batch') {
-    console.error('Error: No target query, keyword, or domain specified.');
-    printHelp();
+    console.error(renderError('No target query, keyword, or domain specified.'));
+    console.log(renderHelp());
     process.exit(1);
   }
 
   if (options.useCache && options.command !== 'batch') {
     const cachedData = readCache(options.command, options.target, options.country, options.extraTarget);
     if (cachedData) {
-      const outJsonPath = resolve(process.cwd(), options.out);
-      mkdirSync(dirname(outJsonPath), { recursive: true });
-      writeFileSync(outJsonPath, JSON.stringify(cachedData, null, 2), 'utf8');
-
-      if (options.md) {
-        const mdText = formatFullMarkdownReport(options.command, cachedData);
-        const outMdPath = resolve(process.cwd(), options.md);
-        mkdirSync(dirname(outMdPath), { recursive: true });
-        writeFileSync(outMdPath, mdText, 'utf8');
-      }
-
-      console.log(formatStdoutVerdict(options.command, cachedData));
+      writeOutputs(options, cachedData);
+      console.log(
+        renderReport(options.command, cachedData, {
+          cached: true,
+          durationMs: Date.now() - startedAt,
+          jsonPath: options.out,
+          mdPath: options.md
+        })
+      );
       return;
     }
   }
 
-  const { browser, page, pointer, cleanup } = await launchBrowserSession(options.port, options.headless);
+  const status = createStatus();
+  status.start(`launching browser on :${options.port}`);
+
+  let session;
+  try {
+    session = await launchBrowserSession(options.port, options.headless);
+  } catch (err) {
+    status.stop();
+    throw err;
+  }
+
+  const { browser, page, pointer, cleanup } = session;
+  const toolTitle = TOOL_TITLES[options.command] || options.command;
+  status.update(`${toolTitle} · ${options.target}`);
 
   try {
     let result = null;
@@ -106,6 +103,10 @@ async function main() {
       case 'rank':
         result = await runKeywordRankChecker(page, pointer, options.target, options.extraTarget, options.country);
         break;
+      case 'traffic':
+      case 'traffic-checker':
+        result = await runWebsiteTrafficChecker(page, pointer, options.target, options.limit || 10);
+        break;
       case 'ai':
       case 'ai-visibility':
       case 'ai-mode':
@@ -118,7 +119,11 @@ async function main() {
         break;
       }
       case 'batch':
-        result = await runBatchOperations(page, pointer, options.target, options);
+        result = await runBatchOperations(page, pointer, options.target, {
+          ...options,
+          onProgress: (index, total, tool, target) =>
+            status.update(`batch ${index}/${total} · ${tool} ${target}`)
+        });
         break;
       default:
         throw new Error(`Unknown command: ${options.command}`);
@@ -128,19 +133,18 @@ async function main() {
       writeCache(options.command, options.target, options.country, options.extraTarget, result);
     }
 
-    const outJsonPath = resolve(process.cwd(), options.out);
-    mkdirSync(dirname(outJsonPath), { recursive: true });
-    writeFileSync(outJsonPath, JSON.stringify(result, null, 2), 'utf8');
-
-    if (options.md) {
-      const mdText = formatFullMarkdownReport(options.command, result);
-      const outMdPath = resolve(process.cwd(), options.md);
-      mkdirSync(dirname(outMdPath), { recursive: true });
-      writeFileSync(outMdPath, mdText, 'utf8');
-    }
-
-    console.log(formatStdoutVerdict(options.command, result));
+    writeOutputs(options, result);
+    status.stop();
+    console.log(
+      renderReport(options.command, result, {
+        cached: false,
+        durationMs: Date.now() - startedAt,
+        jsonPath: options.out,
+        mdPath: options.md
+      })
+    );
   } finally {
+    status.stop();
     if (browser) {
       await browser.close().catch(() => {});
     }
@@ -149,6 +153,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('Execution error:', err.message);
+  console.error(renderError('Execution failed', err.message));
   process.exit(1);
 });

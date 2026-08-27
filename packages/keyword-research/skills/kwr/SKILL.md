@@ -45,19 +45,25 @@ Checks target domain's rank position (`#1`–`#100`), specific ranking URL, and 
 kwr rank ahrefs.com "seo" [--country us]
 ```
 
-### 7. AI Brand Visibility (`ai`)
+### 7. Website Traffic Checker (`traffic`)
+Extracts estimated monthly organic search traffic, traffic value (USD), 6-month historical traffic trend, top traffic countries, top organic keywords, and top performing pages.
+```bash
+kwr traffic ahrefs.com [--limit 10]
+```
+
+### 8. AI Brand Visibility (`ai`)
 Extracts total AI citations, citation breakdown across 8 LLM models (ChatGPT, Gemini, Perplexity, Copilot, Grok), top topics, and top citing domains.
 ```bash
 kwr ai stripe [--limit 10]
 # Sub-variants: kwr ai-mode <brand>, kwr ai-overviews <brand>
 ```
 
-### 8. Batch Runner (`batch`)
+### 9. Batch Runner (`batch`)
 Executes an arbitrary JSON list of operations in a single browser session.
 ```bash
 kwr batch plan.json
 ```
-*`plan.json` schema:* `[{"tool": "kd", "target": "saas boilerplate", "country": "us"}]`
+*`plan.json` schema:* `[{"tool": "traffic", "target": "ahrefs.com"}]`
 
 ---
 
@@ -71,15 +77,15 @@ kwr batch plan.json
 | `--md <path>` | string | Destination path for full Markdown export report | `temp/<cmd>-<target>.md` |
 | `--plan` | flag | Dry-run mode: prints execution stages and estimated time without launching browser | `false` |
 | `--no-cache` / `--force` | flag | Bypass local disk cache and force live query | `false` |
-| `--headless` | flag | Run browser headless in background | `false` in dev / `true` in env |
-| `--headful` | flag | Force visible browser window | `false` |
+| `--headless` | flag | Run browser headless in background | `true` |
+| `--headful` | flag | Force visible browser window (also `CLOAKB_HEADLESS=0`) | `false` |
 | `--port <N>` | number | Custom CDP port for browser isolation | `9337` |
 
 ---
 
 ## Agent Usage & Best Practices
 
-1. **Stdout is compact ($\le 40$ lines)**: The CLI prints concise summary tables to `stdout` designed for instant agent decisions without bloating the conversation context.
+1. **Stdout is compact ($\le 60$ lines)**: The CLI prints concise summary tables to `stdout` designed for instant agent decisions without bloating the conversation context.
 2. **Full Data in JSON**: If deep inspection of URLs or backlinks is needed, read the generated JSON file from `temp/` or specify `--out`.
 3. **Caching**: Results cache to `temp/.cache/` for **1 hour**. Re-running identical queries responds in `0.02s` without opening a browser. Use `--no-cache` when fresh data is strictly required.
 4. **Use `--plan` First**: When planning complex research runs, run with `--plan` to verify cache hits and runtime estimates.

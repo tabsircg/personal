@@ -78,6 +78,48 @@ export function formatStdoutVerdict(command, data) {
       break;
     }
 
+    case 'traffic':
+    case 'traffic-checker': {
+      lines.push(`## Website Traffic: ${data.target}`);
+      lines.push('');
+      lines.push(`- **Est. Monthly Organic Traffic:** ${data.monthlyTraffic}`);
+      lines.push(`- **Traffic Value (USD):** ${data.trafficValue} / mo`);
+      lines.push('');
+
+      if ((data.topCountries || []).length > 0) {
+        lines.push('### Top Countries');
+        lines.push('| Country | Share |');
+        lines.push('| :--- | :--- |');
+        data.topCountries.slice(0, 5).forEach((c) => {
+          lines.push(`| ${c.countryName || c.country.toUpperCase()} | ${c.share} |`);
+        });
+        lines.push('');
+      }
+
+      if ((data.topKeywords || []).length > 0) {
+        lines.push('### Top Keywords');
+        lines.push('| Keyword | Pos | Traffic |');
+        lines.push('| :--- | :- | :- |');
+        data.topKeywords.slice(0, 5).forEach((k) => {
+          lines.push(`| ${k.keyword.slice(0, 30)} | #${k.position} | ${k.trafficFormatted} |`);
+        });
+        lines.push('');
+      }
+
+      if ((data.topPages || []).length > 0) {
+        lines.push('### Top Pages');
+        lines.push('| Page URL | Traffic | Share |');
+        lines.push('| :--- | :- | :- |');
+        data.topPages.slice(0, 5).forEach((p) => {
+          const shortUrl = p.url.length > 40 ? p.url.slice(0, 37) + '...' : p.url;
+          lines.push(`| ${shortUrl} | ${p.trafficFormatted} | ${p.share} |`);
+        });
+        lines.push('');
+      }
+
+      break;
+    }
+
     case 'ai':
     case 'ai-visibility':
     case 'ai-mode':

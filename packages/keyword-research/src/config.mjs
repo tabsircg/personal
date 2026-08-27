@@ -11,7 +11,9 @@ export const TOOL_URLS = {
   ai: 'https://ahrefs.com/ai-visibility-checker/',
   'ai-visibility': 'https://ahrefs.com/ai-visibility-checker/',
   'ai-mode': 'https://ahrefs.com/ai-mode-tracker/',
-  'ai-overviews': 'https://ahrefs.com/ai-overviews-tracker/'
+  'ai-overviews': 'https://ahrefs.com/ai-overviews-tracker/',
+  traffic: 'https://ahrefs.com/traffic-checker/',
+  'traffic-checker': 'https://ahrefs.com/traffic-checker/'
 };
 
 export const COUNTRY_MAP = {
@@ -49,7 +51,7 @@ export function resolveCountryName(input) {
 
 export function parseCliArgs() {
   const rawArgs = process.argv.slice(2);
-  const headlessFromEnv = process.env.CLOAKB_HEADLESS === '1' || process.env.CLOAKB_HEADLESS === 'true';
+  const headfulFromEnv = process.env.CLOAKB_HEADLESS === '0' || process.env.CLOAKB_HEADLESS === 'false';
   const portFromEnv = process.env.CLOAKB_PORT ? Number(process.env.CLOAKB_PORT) : 9337;
   const limitFromEnv = process.env.KEYWORD_LIMIT ? Number(process.env.KEYWORD_LIMIT) : null;
 
@@ -64,7 +66,7 @@ export function parseCliArgs() {
     md: '',
     plan: false,
     useCache: true,
-    headless: headlessFromEnv,
+    headless: !headfulFromEnv,
     port: portFromEnv,
     delay: 1500
   };
@@ -109,18 +111,23 @@ export function parseCliArgs() {
       options.headless = true;
     } else if (arg === '--headful' || arg === '--no-headless') {
       options.headless = false;
+    } else if (arg === '--help' || arg === '-h') {
+      options.command = 'help';
     } else if (!arg.startsWith('-')) {
       positional.push(arg);
     }
   }
 
   const KNOWN_COMMANDS = [
+    'help',
     'serp',
     'kd',
     'dr',
     'authority',
     'backlinks',
     'rank',
+    'traffic',
+    'traffic-checker',
     'ai',
     'ai-visibility',
     'ai-mode',
@@ -132,7 +139,9 @@ export function parseCliArgs() {
   if (positional.length > 0) {
     const first = positional[0].toLowerCase();
     if (KNOWN_COMMANDS.includes(first)) {
-      options.command = first === 'authority' ? 'dr' : first;
+      if (first === 'authority') options.command = 'dr';
+      else if (first === 'traffic-checker') options.command = 'traffic';
+      else options.command = first;
       positional.shift();
     }
   }

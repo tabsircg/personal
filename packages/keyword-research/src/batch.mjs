@@ -7,6 +7,7 @@ import { runWebsiteAuthorityChecker } from './tools/dr.mjs';
 import { runBacklinkChecker } from './tools/backlinks.mjs';
 import { runKeywordRankChecker } from './tools/rank.mjs';
 import { runAiTracker } from './tools/ai.mjs';
+import { runWebsiteTrafficChecker } from './tools/traffic.mjs';
 import { readCache, writeCache } from './cache.mjs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -30,6 +31,10 @@ export async function runBatchOperations(page, pointer, batchFilePath, options =
     const target = op.target || op.query || op.domain || op.seed || op.brand || '';
     const country = op.country || options.country || 'us';
     const limit = op.limit || options.limit || null;
+
+    if (typeof options.onProgress === 'function') {
+      options.onProgress(i + 1, operations.length, tool, target);
+    }
 
     let opResult = null;
 
@@ -55,6 +60,10 @@ export async function runBatchOperations(page, pointer, batchFilePath, options =
             break;
           case 'rank':
             opResult = await runKeywordRankChecker(page, pointer, op.domain || target, op.keyword || op.extra || '', country);
+            break;
+          case 'traffic':
+          case 'traffic-checker':
+            opResult = await runWebsiteTrafficChecker(page, pointer, target, limit || 10);
             break;
           case 'ai':
           case 'ai-visibility':

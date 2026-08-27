@@ -12,7 +12,10 @@
   },
   "dependencies": {
     "@tabsircg/keyword-research": "link:",
-    "playwright-core": "^1.51.0"
+    "chalk": "^6.0.0",
+    "ora": "^9.4.1",
+    "playwright-core": "^1.51.0",
+    "string-width": "^8.2.2"
   },
   "devDependencies": {
     "@types/node": "^24.12.3"
