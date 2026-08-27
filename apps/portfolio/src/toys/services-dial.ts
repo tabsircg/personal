@@ -19,12 +19,17 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
   let calm = 0;
   let lastRowTarget = 0;
   let ro: ResizeObserver | null = null;
+  let odoTimer = 0;
+  let odoLive: Array<{ el: HTMLElement; text: string }> = [];
 
   const TAU = Math.PI * 2;
   const Q = Math.PI / 2;
   const ELBOW_DROP = 0.74;
   const CALM_FRAMES = 30;
   const STILL = 0.0005;
+  const ODO_SETTLE_MS = 660;
+
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const cv = root.querySelector<HTMLCanvasElement>('[data-ref="dialCanvas"]');
   const wrap = root.querySelector<HTMLDivElement>('[data-ref="dialWrap"]');
@@ -41,6 +46,15 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     root.querySelector<HTMLDivElement>('[data-symptom="2"]'),
     root.querySelector<HTMLDivElement>('[data-symptom="3"]'),
   ];
+  const valuePanels = [0, 1, 2, 3].map((i) =>
+    [".services__time-value", ".services__price-value"].map((sel) => {
+      const el = root.querySelector<HTMLElement>(
+        `[data-order-panel="${i}"] ${sel}`,
+      );
+      return el ? { el, text: el.textContent ?? "" } : null;
+    }),
+  );
+
   function getContext(
     canvasEl: HTMLCanvasElement,
     unitW: number,
@@ -328,6 +342,151 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     }
   }
 
+  const settleOdo = (): void => {
+    if (odoTimer) window.clearTimeout(odoTimer);
+    odoTimer = 0;
+    for (const { el, text } of odoLive) el.textContent = text;
+    odoLive = [];
+  };
+
+  const isDigit = (ch: string): boolean => ch >= "0" && ch <= "9";
+
+  const makeSpan = (cls: string, text?: string): HTMLSpanElement => {
+    const s = document.createElement("span");
+    s.className = cls;
+    if (text !== undefined) s.textContent = text;
+    return s;
+  };
+
+  const forceReflow = (node: HTMLElement): number => node.offsetWidth;
+
+  function buildOdo(el: HTMLElement, from: string, to: string): void {
+    const shorter = Math.min(from.length, to.length);
+    let pre = 0;
+    while (pre < shorter && from[pre] === to[pre]) pre++;
+    let suf = 0;
+    while (
+      suf < shorter - pre &&
+      from[from.length - 1 - suf] === to[to.length - 1 - suf]
+    )
+      suf++;
+
+    const fromMid = from.slice(pre, from.length - suf);
+    const toMid = to.slice(pre, to.length - suf);
+
+    const box = makeSpan("svc-odo");
+    if (pre) box.append(to.slice(0, pre));
+
+    type Roll = { reel: HTMLElement; cells: number; up: boolean };
+    type Fade = { el: HTMLElement; grow: boolean; w: number };
+    type Swap = {
+      el: HTMLElement;
+      oldEl: HTMLElement;
+      newEl: HTMLElement;
+      oldW: number;
+      newW: number;
+    };
+    const rolls: Roll[] = [];
+    const fades: Fade[] = [];
+    const swaps: Swap[] = [];
+
+    const slots = Math.max(fromMid.length, toMid.length);
+    for (let i = 0; i < slots; i++) {
+      const o = fromMid[i];
+      const n = toMid[i];
+      if (o !== undefined && n !== undefined) {
+        if (o === n) {
+          box.append(o);
+          continue;
+        }
+        if (isDigit(o) && isDigit(n)) {
+          const lo = Math.min(Number(o), Number(n));
+          const hi = Math.max(Number(o), Number(n));
+          const slot = makeSpan("svc-odo__slot");
+          const reel = makeSpan("svc-odo__reel");
+          for (let d = lo; d <= hi; d++) {
+            reel.append(makeSpan("svc-odo__cell", String(d)));
+          }
+          slot.append(reel);
+          box.append(slot);
+          rolls.push({ reel, cells: hi - lo + 1, up: Number(n) > Number(o) });
+          continue;
+        }
+        const swap = makeSpan("svc-odo__swap");
+        const oldEl = makeSpan("svc-odo__old", o);
+        const newEl = makeSpan("svc-odo__new", n);
+        swap.append(oldEl, newEl);
+        box.append(swap);
+        swaps.push({ el: swap, oldEl, newEl, oldW: 0, newW: 0 });
+        continue;
+      }
+      if (o !== undefined) {
+        const out = makeSpan("svc-odo__out", o);
+        box.append(out);
+        fades.push({ el: out, grow: false, w: 0 });
+      } else if (n !== undefined) {
+        const grown = makeSpan("svc-odo__in", n);
+        box.append(grown);
+        fades.push({ el: grown, grow: true, w: 0 });
+      }
+    }
+
+    if (suf) box.append(to.slice(to.length - suf));
+
+    el.textContent = "";
+    el.append(box);
+
+    for (const f of fades) f.w = f.el.offsetWidth;
+    for (const s of swaps) {
+      s.oldW = s.oldEl.offsetWidth;
+      s.newW = s.newEl.offsetWidth;
+    }
+
+    for (const r of rolls) {
+      r.reel.style.translate = r.up ? "0 0" : `0 ${1 - r.cells}em`;
+    }
+    for (const f of fades) {
+      f.el.style.width = f.grow ? "0px" : `${f.w}px`;
+      if (f.grow) f.el.style.opacity = "0";
+    }
+    for (const s of swaps) {
+      s.el.style.width = `${s.oldW}px`;
+      s.newEl.style.opacity = "0";
+    }
+
+    forceReflow(box);
+    box.classList.add("svc-odo--live");
+
+    for (const r of rolls) {
+      r.reel.style.translate = r.up ? `0 ${1 - r.cells}em` : "0 0";
+    }
+    for (const f of fades) {
+      f.el.style.width = f.grow ? `${f.w}px` : "0px";
+      f.el.style.opacity = f.grow ? "1" : "0";
+    }
+    for (const s of swaps) {
+      s.el.style.width = `${s.newW}px`;
+      s.oldEl.style.opacity = "0";
+      s.newEl.style.opacity = "1";
+    }
+  }
+
+  function rollValues(prevIdx: number, nextIdx: number): void {
+    settleOdo();
+    if (reduced) return;
+    const prevVals = valuePanels[prevIdx];
+    const nextVals = valuePanels[nextIdx];
+    if (!prevVals || !nextVals) return;
+    for (let k = 0; k < nextVals.length; k++) {
+      const prev = prevVals[k];
+      const next = nextVals[k];
+      if (!prev || !next || prev.text === next.text) continue;
+      buildOdo(next.el, prev.text, next.text);
+      odoLive.push({ el: next.el, text: next.text });
+    }
+    if (odoLive.length) odoTimer = window.setTimeout(settleOdo, ODO_SETTLE_MS);
+  }
+
   const onMove = (e: PointerEvent): void => {
     if (dragging) {
       target = nearAngle(getAngle(e) + grab);
@@ -412,9 +571,11 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     const newIdx = ((Math.round(a / Q) % 4) + 4) % 4;
     if (newIdx !== idx) {
       flash = 1;
+      const prevIdx = idx;
       idx = newIdx;
       root.dataset.active = String(idx);
       updateLabelColors();
+      rollValues(prevIdx, idx);
     }
     flash *= 0.9;
     draw(idx);
@@ -467,6 +628,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     },
     destroy() {
       dead = true;
+      settleOdo();
       if (ro) ro.disconnect();
       if (raf !== undefined) cancelAnimationFrame(raf);
       if (wrap) {

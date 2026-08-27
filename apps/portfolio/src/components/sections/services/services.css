@@ -213,10 +213,8 @@
   flex: 1.7 1 400px;
   min-width: 0;
   align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--svc-block);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .services__quote {
@@ -384,6 +382,8 @@
 
 .services__faq-box {
   margin-top: var(--svc-block);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .services__faq-item {
@@ -395,16 +395,31 @@
   --q-color: var(--ink-3);
 }
 
-.services [data-dial-panel],
-.services [data-order-panel],
-.services [data-faq-panel] {
+.services [data-dial-panel] {
   display: none;
 }
 
 .services[data-active="0"] [data-dial-panel="0"],
 .services[data-active="1"] [data-dial-panel="1"],
 .services[data-active="2"] [data-dial-panel="2"],
-.services[data-active="3"] [data-dial-panel="3"],
+.services[data-active="3"] [data-dial-panel="3"] {
+  display: contents;
+}
+
+.services [data-order-panel],
+.services [data-faq-panel] {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+
+.services [data-order-panel] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--svc-block);
+}
+
 .services[data-active="0"] [data-order-panel="0"],
 .services[data-active="1"] [data-order-panel="1"],
 .services[data-active="2"] [data-order-panel="2"],
@@ -413,7 +428,92 @@
 .services[data-active="1"] [data-faq-panel="1"],
 .services[data-active="2"] [data-faq-panel="2"],
 .services[data-active="3"] [data-faq-panel="3"] {
-  display: contents;
+  visibility: visible;
+}
+
+.services
+  [data-order-panel]
+  :is(.services__quote, .services__gain, .services__item) {
+  opacity: 0;
+  transition: opacity 340ms var(--ease-out);
+}
+
+.services[data-active="0"]
+  [data-order-panel="0"]
+  :is(.services__quote, .services__gain, .services__item),
+.services[data-active="1"]
+  [data-order-panel="1"]
+  :is(.services__quote, .services__gain, .services__item),
+.services[data-active="2"]
+  [data-order-panel="2"]
+  :is(.services__quote, .services__gain, .services__item),
+.services[data-active="3"]
+  [data-order-panel="3"]
+  :is(.services__quote, .services__gain, .services__item) {
+  opacity: 1;
+}
+
+.svc-odo {
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+
+.svc-odo__slot {
+  display: inline-flex;
+  height: 1em;
+  overflow: hidden;
+}
+
+.svc-odo__reel {
+  display: flex;
+  flex-direction: column;
+}
+
+.svc-odo__cell {
+  height: 1em;
+  line-height: 1;
+}
+
+.svc-odo__out,
+.svc-odo__in {
+  display: inline-block;
+  clip-path: inset(-0.3em 0);
+}
+
+.svc-odo__swap {
+  display: inline-grid;
+  justify-items: start;
+  clip-path: inset(-0.3em 0);
+}
+
+.svc-odo__old,
+.svc-odo__new {
+  grid-area: 1 / 1;
+}
+
+.svc-odo--live .svc-odo__reel {
+  transition: translate 560ms var(--ease-out);
+}
+
+.svc-odo--live .svc-odo__out,
+.svc-odo--live .svc-odo__in,
+.svc-odo--live .svc-odo__swap {
+  transition:
+    width 560ms var(--ease-out),
+    opacity 400ms var(--ease-out);
+}
+
+.svc-odo--live .svc-odo__old,
+.svc-odo--live .svc-odo__new {
+  transition: opacity 400ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services
+    [data-order-panel]
+    :is(.services__quote, .services__gain, .services__item) {
+    transition: none;
+  }
 }
 
 .services__faq-box[data-open="0"] [data-faq-row="0"],
