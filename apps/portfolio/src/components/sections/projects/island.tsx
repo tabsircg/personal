@@ -1,9 +1,11 @@
 "use client";
 
-import { mountProjectsDolly } from "@/toys/projects-dolly";
 import { useToy } from "@/toys/use-toy";
 
+const loadProjectsDolly = () =>
+  import("@/toys/projects-dolly").then((toy) => toy.mountProjectsDolly);
+
 export function ProjectsIsland() {
-  useToy(mountProjectsDolly, { snap: true, showDust: true }, "projects");
+  useToy(loadProjectsDolly, { snap: true, showDust: true }, "projects");
   return null;
 }

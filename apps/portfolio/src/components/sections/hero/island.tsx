@@ -1,9 +1,11 @@
 "use client";
 
-import { mountHeroParticles } from "@/toys/hero-particles";
 import { useToy } from "@/toys/use-toy";
 
+const loadHeroParticles = () =>
+  import("@/toys/hero-particles").then((toy) => toy.mountHeroParticles);
+
 export function HeroIsland() {
-  useToy(mountHeroParticles, {}, "hero");
+  useToy(loadHeroParticles, {}, "hero");
   return null;
 }

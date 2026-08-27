@@ -1,7 +1,9 @@
 "use client";
 
-import { mountVoiceDeck } from "@/toys/voice-deck";
 import { useToy } from "@/toys/use-toy";
+
+const loadVoiceDeck = () =>
+  import("@/toys/voice-deck").then((toy) => toy.mountVoiceDeck);
 
 type Props = {
   previewCount: number;
@@ -10,6 +12,6 @@ type Props = {
 };
 
 export function VoiceIsland(props: Props) {
-  useToy(mountVoiceDeck, props, "voice");
+  useToy(loadVoiceDeck, props, "voice");
   return null;
 }

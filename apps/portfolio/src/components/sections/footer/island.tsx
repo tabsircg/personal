@@ -1,9 +1,11 @@
 "use client";
 
-import { mountFooterBelt } from "@/toys/footer-belt";
 import { useToy } from "@/toys/use-toy";
 
+const loadFooterBelt = () =>
+  import("@/toys/footer-belt").then((toy) => toy.mountFooterBelt);
+
 export function FooterIsland() {
-  useToy(mountFooterBelt, {}, "footer");
+  useToy(loadFooterBelt, {}, "footer");
   return null;
 }
