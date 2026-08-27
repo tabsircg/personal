@@ -19,6 +19,8 @@ const DROP_STAGGER = 0.3;
 const GRAVITY = 2400 / YARD_H;
 const CRATE_GAP = 7;
 const SEPARATION_PASSES = 8;
+const SETTLE_EPS = 0.08;
+const SETTLE_FRAMES = 45;
 
 type State = {
   el: HTMLElement;
@@ -27,6 +29,8 @@ type State = {
   m: number;
   x: number;
   y: number;
+  px: number;
+  py: number;
   vx: number;
   vy: number;
   tilt: number;
@@ -44,6 +48,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   let loop: ((now: number) => void) | null = null;
   let drag: Drag | null = null;
   let st: State[] = [];
+  let calm = 0;
 
   const yard = root.querySelector<HTMLElement>('[data-ref="yard"]');
   const stage = root.querySelector<HTMLElement>('[data-ref="stage"]');
@@ -106,6 +111,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     e.preventDefault();
     const p = pt(e);
     drag = { s, ox: p.x - s.x, oy: p.y - s.y, pointerId: e.pointerId };
+    poke();
     yard.setPointerCapture(e.pointerId);
     s.vx = 0;
     s.vy = 0;
@@ -147,6 +153,7 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
   const reshuffle = () => {
     if (!st.length) return;
     scatter();
+    poke();
   };
 
   const boot = () => {
@@ -162,6 +169,8 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
         m: w * h,
         x: 0,
         y: 0,
+        px: 0,
+        py: 0,
         vx: 0,
         vy: 0,
         tilt: (Math.random() - 0.5) * 4,
@@ -258,7 +267,14 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
         place(s);
       }
 
-      raf = requestAnimationFrame(tick);
+      let stir = 0;
+      for (const s of st) {
+        stir = Math.max(stir, Math.abs(s.x - s.px) + Math.abs(s.y - s.py));
+        s.px = s.x;
+        s.py = s.y;
+      }
+      calm = drag || stir > SETTLE_EPS ? 0 : calm + 1;
+      raf = calm < SETTLE_FRAMES ? requestAnimationFrame(tick) : null;
     };
 
     loop = tick;
@@ -268,6 +284,11 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     if (dead || offscreen || !arrived || !loop || raf !== null) return;
     last = performance.now();
     raf = requestAnimationFrame(loop);
+  };
+
+  const poke = () => {
+    calm = 0;
+    run();
   };
 
   const handleCratePointerDown = (e: PointerEvent, s: State) => {
@@ -295,7 +316,10 @@ export const mountSkillsCrates: ToyMount<Props> = (root) => {
     reshuffleBtn.addEventListener("click", reshuffle);
   }
 
-  const resizeObserver = new ResizeObserver(measureYard);
+  const resizeObserver = new ResizeObserver(() => {
+    measureYard();
+    poke();
+  });
   resizeObserver.observe(yard);
 
   boot();

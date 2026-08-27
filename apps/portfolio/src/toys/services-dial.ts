@@ -15,10 +15,16 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
   let grab = 0;
   let raf: number | undefined;
   let dead = false;
+  let paused = false;
+  let calm = 0;
+  let lastRowTarget = 0;
+  let ro: ResizeObserver | null = null;
 
   const TAU = Math.PI * 2;
   const Q = Math.PI / 2;
   const ELBOW_DROP = 0.74;
+  const CALM_FRAMES = 30;
+  const STILL = 0.0005;
 
   const cv = root.querySelector<HTMLCanvasElement>('[data-ref="dialCanvas"]');
   const wrap = root.querySelector<HTMLDivElement>('[data-ref="dialWrap"]');
@@ -35,7 +41,6 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     root.querySelector<HTMLDivElement>('[data-symptom="2"]'),
     root.querySelector<HTMLDivElement>('[data-symptom="3"]'),
   ];
-
   function getContext(
     canvasEl: HTMLCanvasElement,
     unitW: number,
@@ -72,8 +77,16 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     if (!c) return;
     const acc = readAccent(root);
     const line = readToken(root, "--dial-line", "rgba(255,255,255,.10)");
-    const lineSoft = readToken(root, "--dial-line-soft", "rgba(255,255,255,.065)");
-    const lineStrong = readToken(root, "--dial-line-strong", "rgba(255,255,255,.22)");
+    const lineSoft = readToken(
+      root,
+      "--dial-line-soft",
+      "rgba(255,255,255,.065)",
+    );
+    const lineStrong = readToken(
+      root,
+      "--dial-line-strong",
+      "rgba(255,255,255,.22)",
+    );
     const C = dialUnit / 2;
     const ang = a;
     const pt = (angle: number, r: number): [number, number] => [
@@ -182,17 +195,19 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
   }
 
   const faqRows = (): Element[] =>
-    faqBox
-      ? [...faqBox.querySelectorAll(`[data-faq-panel="${idx}"] > *`)]
-      : [];
+    faqBox ? [...faqBox.querySelectorAll(`[data-faq-panel="${idx}"] > *`)] : [];
 
-  function wire(): void {
-    if (!overlay || !faqBox || !band || !faqRows().length) return;
+  function wire(): boolean {
+    if (!overlay || !faqBox || !band || !faqRows().length) return false;
     const c = getContext(overlay, overlay.clientWidth, overlay.clientHeight);
-    if (!c) return;
+    if (!c) return false;
     const acc = readAccent(root);
     const line = readToken(root, "--dial-line", "rgba(255,255,255,.10)");
-    const lineSoft = readToken(root, "--dial-line-soft", "rgba(255,255,255,.065)");
+    const lineSoft = readToken(
+      root,
+      "--dial-line-soft",
+      "rgba(255,255,255,.065)",
+    );
     const O = overlay.getBoundingClientRect();
     const k = overlay.offsetWidth ? O.width / overlay.offsetWidth : 1;
     const m = (el: Element) => {
@@ -211,7 +226,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     if (mainRow && dialCol && orderCol) {
       const dc = m(dialCol.firstElementChild || dialCol);
       const oc = m(orderCol);
-      if (oc.t - dc.t >= 40) return;
+      if (oc.t - dc.t >= 40) return false;
       const mr = m(mainRow);
       c.strokeStyle = line;
       c.lineWidth = 1;
@@ -238,10 +253,13 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     const busX = Math.max(2, boxM.l - gut);
     const nodeEnd = boxM.l - gut * 0.4;
     const rr = Math.min(9, gut * 0.3);
-    const elbowY =
-      startY + Math.max(rr * 2, (bandM.b - startY) * ELBOW_DROP);
-    if (ny == null) ny = rows[faqOpen] ?? rows[0];
-    ny += ((rows[faqOpen] ?? rows[0]) - ny) * 0.17;
+    const elbowY = startY + Math.max(rr * 2, (bandM.b - startY) * ELBOW_DROP);
+    const rowTarget = rows[faqOpen] ?? rows[0];
+    if (ny == null) ny = rowTarget;
+    const drift =
+      Math.abs(rowTarget - ny) + Math.abs(rowTarget - lastRowTarget);
+    lastRowTarget = rowTarget;
+    ny += (rowTarget - ny) * 0.17;
 
     const route = (endY: number, node: boolean) => {
       c.beginPath();
@@ -284,6 +302,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     c.fillStyle = acc;
     c.fillRect(nodeEnd - 7, ny - 3.5, 7, 7);
     c.fillRect(startX - 3.5, startY - 3.5, 7, 7);
+    return drift > 0.1;
   }
 
   function getAngle(e: PointerEvent): number {
@@ -326,6 +345,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
 
   const onDown = (e: PointerEvent): void => {
     dragging = true;
+    poke();
     grab = a - getAngle(e);
     if (wrap) {
       wrap.style.cursor = "grabbing";
@@ -340,10 +360,12 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
   const onKey = (e: KeyboardEvent): void => {
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       target = Math.round(a / Q) * Q + Q;
+      poke();
       e.preventDefault();
     }
     if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
       target = Math.round(a / Q) * Q - Q;
+      poke();
       e.preventDefault();
     }
   };
@@ -359,15 +381,28 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     if (next === faqOpen) return;
     faqOpen = next;
     faqBox?.setAttribute("data-open", String(next));
+    poke();
   };
 
   for (let i = 0; i < 4; i++) {
     pickHandlers[i] = () => {
       target = nearAngle(i * Q);
+      poke();
     };
   }
 
+  const schedule = (): void => {
+    if (raf === undefined && !dead && !paused)
+      raf = requestAnimationFrame(tick);
+  };
+
+  const poke = (): void => {
+    calm = 0;
+    schedule();
+  };
+
   function tick(): void {
+    raf = undefined;
     if (dead) return;
     const k = dragging ? 0.34 : 0.13;
     const damp = dragging ? 0.6 : 0.74;
@@ -383,8 +418,15 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     }
     flash *= 0.9;
     draw(idx);
-    wire();
-    raf = requestAnimationFrame(tick);
+    const wiring = wire();
+    const moving =
+      dragging ||
+      wiring ||
+      Math.abs(target - a) > STILL ||
+      Math.abs(v) > STILL ||
+      flash > 0.01;
+    calm = moving ? 0 : calm + 1;
+    if (calm < CALM_FRAMES) schedule();
   }
 
   if (wrap) {
@@ -407,20 +449,25 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
 
   root.dataset.active = String(idx);
   updateLabelColors();
-  raf = requestAnimationFrame(tick);
+  ro = new ResizeObserver(() => poke());
+  ro.observe(root);
+  schedule();
 
   return {
     pause() {
+      paused = true;
       if (raf !== undefined) {
         cancelAnimationFrame(raf);
         raf = undefined;
       }
     },
     resume() {
-      if (raf === undefined && !dead) raf = requestAnimationFrame(tick);
+      paused = false;
+      poke();
     },
     destroy() {
       dead = true;
+      if (ro) ro.disconnect();
       if (raf !== undefined) cancelAnimationFrame(raf);
       if (wrap) {
         wrap.removeEventListener("pointerdown", onDown);
