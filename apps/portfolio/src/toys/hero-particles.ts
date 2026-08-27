@@ -6,7 +6,6 @@ type Props = Record<string, never>;
 const WORDMARK = "TABSIR";
 const WORDMARK_PROBE_SIZE = 100;
 const WORDMARK_WIDTH_FILL = 0.82;
-const WORDMARK_HEIGHT_FILL = 0.92;
 const WORDMARK_MIN_SIZE = 56;
 const WORDMARK_MAX_SIZE = 250;
 
@@ -22,6 +21,8 @@ const DAMPING = 0.82;
 
 const TIER_ALPHAS = [0.95, 0.8, 0.35];
 const TIER_SIZES = [0.5, 0.4, 0.63];
+
+const WOBBLE = 1.3;
 
 type Particle = {
   hx: number;
@@ -57,6 +58,7 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
   let step = 6;
   let ps: Particle[] = [];
   let dust: Mote[] = [];
+  const cols = [accent, "#DFE6E4", accent];
 
   const cleanup = () => {
     if (raf !== null) {
@@ -99,17 +101,6 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
       return ((b.top + b.bottom) / 2 - box.top) * (H / box.height);
     };
 
-    const markHeightBudget = () => {
-      const center = root.querySelector<HTMLElement>(".hero__center");
-      const lede = root.querySelector<HTMLElement>(".hero__lede");
-      if (!center || !lede) return H * 0.3;
-      const gap = parseFloat(getComputedStyle(center).rowGap) || 0;
-      const room = center.getBoundingClientRect().height -
-        lede.getBoundingClientRect().height -
-        gap;
-      return Math.max(0, room);
-    };
-
     const build = () => {
       const box = cv.getBoundingClientRect();
       const w = Math.max(1, Math.round(box.width));
@@ -130,28 +121,46 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
         WORDMARK_PROBE_SIZE;
       const glyphW = probe.width / WORDMARK_PROBE_SIZE;
 
-      const heightBudget = markHeightBudget();
-      const size = Math.min(
-        WORDMARK_MAX_SIZE,
-        Math.max(
-          WORDMARK_MIN_SIZE,
-          Math.min(
-            (heightBudget * WORDMARK_HEIGHT_FILL) / glyphH,
-            (W * WORDMARK_WIDTH_FILL) / glyphW,
+      const ghost = root.querySelector<HTMLElement>(".hero__ghost");
+      let size: number;
+      let baseline: number;
+      let centerX = W / 2;
+      if (ghost) {
+        size =
+          parseFloat(getComputedStyle(ghost).fontSize) || WORDMARK_MIN_SIZE;
+        const anchor = document.createElement("span");
+        anchor.style.display = "inline-block";
+        anchor.style.height = "0";
+        ghost.appendChild(anchor);
+        const anchorY = anchor.getBoundingClientRect().y;
+        const ghostBox = ghost.getBoundingClientRect();
+        anchor.remove();
+        baseline = (anchorY - box.top) * (H / box.height);
+        centerX =
+          (ghostBox.left + ghostBox.width / 2 - box.left) * (W / box.width);
+      } else {
+        const mark = root.querySelector<HTMLElement>('[data-ref="mark"]');
+        const markH = mark ? mark.getBoundingClientRect().height : H * 0.3;
+        size = Math.min(
+          WORDMARK_MAX_SIZE,
+          Math.max(
+            WORDMARK_MIN_SIZE,
+            Math.min(markH / glyphH, (W * WORDMARK_WIDTH_FILL) / glyphW),
           ),
-        ),
-      );
-
-      const mark = root.querySelector<HTMLElement>('[data-ref="mark"]');
-      if (mark) mark.style.height = `${Math.round(size * glyphH)}px`;
-      const center = markCenter();
+        );
+        const inkLift =
+          (probe.actualBoundingBoxAscent - probe.actualBoundingBoxDescent) /
+          2 /
+          WORDMARK_PROBE_SIZE;
+        baseline = markCenter() + inkLift * size;
+      }
 
       octx.clearRect(0, 0, W, H);
       octx.fillStyle = "#fff";
       octx.font = `${size}px Anton, sans-serif`;
       octx.textAlign = "center";
-      octx.textBaseline = "middle";
-      octx.fillText(WORDMARK, W / 2, center);
+      octx.textBaseline = "alphabetic";
+      octx.fillText(WORDMARK, centerX, baseline);
 
       step = Math.max(SAMPLE_STEP_MIN, Math.round(size * SAMPLE_STEP_RATIO));
 
@@ -165,8 +174,8 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
             ps.push({
               hx: x,
               hy: y,
-              x: R() * W,
-              y: R() * H,
+              x,
+              y,
               vx: 0,
               vy: 0,
               ph: R() * 6.283,
@@ -226,8 +235,6 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
         p.y += p.vy;
       }
 
-      const cols = [accent, "#DFE6E4", accent];
-
       for (let tier = 0; tier < 3; tier++) {
         ctx.fillStyle = cols[tier];
         ctx.globalAlpha = TIER_ALPHAS[tier];
@@ -235,12 +242,9 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
         const h = s / 2;
         for (const p of ps) {
           if (p.tier !== tier) continue;
-          ctx.fillRect(
-            p.x + Math.sin(t * 0.0013 + p.ph) * 1.3 - h,
-            p.y + Math.cos(t * 0.0011 + p.ph) * 1.3 - h,
-            s,
-            s,
-          );
+          const wx = Math.sin(t * 0.0013 + p.ph) * WOBBLE;
+          const wy = Math.cos(t * 0.0011 + p.ph) * WOBBLE;
+          ctx.fillRect(p.x + wx - h, p.y + wy - h, s, s);
         }
       }
 
@@ -254,6 +258,7 @@ export const mountHeroParticles: ToyMount<Props> = (root) => {
     loop = tick;
     if (!offscreen) raf = requestAnimationFrame(tick);
     rebuild = build;
+    root.dataset.fieldLive = "true";
   };
 
   let rebuild: (() => void) | null = null;

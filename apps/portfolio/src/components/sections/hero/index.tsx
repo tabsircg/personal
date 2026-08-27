@@ -20,7 +20,11 @@ export function Hero() {
       </div>
 
       <div className="hero__center">
-        <div data-ref="mark" className="hero__mark" />
+        <div data-ref="mark" className="hero__mark">
+          <span aria-hidden="true" className="hero__ghost">
+            TABSIR
+          </span>
+        </div>
 
         <div className="hero__lede">
           <h1 className="hero__headline">
