@@ -4,6 +4,16 @@ export const PERSON_NAME = "Tabsir Ahammed";
 export const BRAND_NAME = "Tabsir CG";
 export const LEGAL_ENTITY_NAME = "TabsirCG Web & AI Solutions LLC";
 
+export const LEGAL_ADDRESS = {
+  street: "30 N Gould St",
+  locality: "Sheridan",
+  region: "WY",
+  postalCode: "82801",
+  country: "US",
+};
+
+export const LEGAL_ADDRESS_LINE = `${LEGAL_ADDRESS.street}, ${LEGAL_ADDRESS.locality}, ${LEGAL_ADDRESS.region} ${LEGAL_ADDRESS.postalCode}, USA`;
+
 export const NAME_ALIASES = [
   BRAND_NAME,
   "tabsircg",
@@ -13,6 +23,16 @@ export const NAME_ALIASES = [
 ];
 
 export const CONTACT_EMAIL = "hello@tabsircg.com";
+
+export const SOCIAL_URLS = {
+  github: "https://github.com/tabsir99",
+  x: "https://x.com/not_tabsircg",
+  facebook: "https://www.facebook.com/profile.php?id=61588762335204",
+  upwork: "https://www.upwork.com/tabsircg",
+  productHunt: "https://www.producthunt.com/@tabsircg",
+  discord: "https://discord.com/users/tabsircg",
+  whatsapp: "https://wa.me/13075336744",
+};
 
 export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
