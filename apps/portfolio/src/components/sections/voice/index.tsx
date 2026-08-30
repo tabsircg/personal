@@ -36,6 +36,7 @@ export function Voice({
                 data-years={person.years}
                 data-duration={person.duration}
                 data-ar={person.aspectRatio}
+                data-src={person.src}
                 className="voice__slab"
               >
                 <div className="voice__shadow" />
