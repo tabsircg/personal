@@ -1,16 +1,17 @@
 import type { TocItem } from "@open-notion/serializers";
+import Link from "next/link";
 
 function renderItems(xs: TocItem[], withNav: boolean) {
   return xs.map((it) => (
     <li key={it.id}>
-      <a
+      <Link
         href={`#${it.id}`}
         {...(withNav ? { "data-nav": it.id } : {})}
         className={`toc__link ${it.level === 3 ? "toc__link--sub" : ""}`.trim()}
       >
         <span className="toc__bullet" aria-hidden="true" />
         <span className="toc__text">{it.text}</span>
-      </a>
+      </Link>
       {it.children.length > 0 && (
         <ul className="toc__list">{renderItems(it.children, withNav)}</ul>
       )}

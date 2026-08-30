@@ -131,12 +131,12 @@ export function Services({ showPrices = true }: Props) {
                           </div>
                         )}
                         <div className="services__cta-container">
-                          <a
+                          <Link
                             href={`/services/${symptom.slug}`}
                             className="cta cta--primary"
                           >
                             [ START WITH THIS → ]
-                          </a>
+                          </Link>
                         </div>
                       </div>
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { skills } from "@/content/skills";
 import { SkillsIsland } from "./island";
 import "./skills.css";
@@ -39,9 +40,9 @@ export function Skills() {
             <button className="cta cta--ghost" data-action="reshuffle">
               DROP AGAIN ↺
             </button>
-            <a className="cta" href="mailto:hello@tabsircg.com">
+            <Link className="cta" href="mailto:hello@tabsircg.com">
               PUT IT TO WORK →
-            </a>
+            </Link>
           </div>
         </div>
       </div>

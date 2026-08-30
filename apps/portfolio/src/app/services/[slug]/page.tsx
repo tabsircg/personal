@@ -223,14 +223,14 @@ export default async function ServiceDetail({ params }: Params) {
                   <div className="services__price-value">{symptom.price}</div>
                 </div>
                 <div className="services__cta-container">
-                  <a
+                  <Link
                     className="cta cta--primary"
                     href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
                       `${symptom.subj} - enquiry`,
                     )}`}
                   >
                     [ START WITH THIS → ]
-                  </a>
+                  </Link>
                 </div>
               </div>
 

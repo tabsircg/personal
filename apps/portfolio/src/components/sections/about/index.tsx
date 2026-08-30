@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PERSON_NAME } from "@/lib/identity";
 import "./about.css";
 
@@ -21,11 +22,7 @@ const RIGHT_CALLOUTS: Callout[] = [
   { label: "ACCOUNTABILITY", body: "Carries the pager for what he builds." },
 ];
 
-function Leader({
-  label,
-  body,
-  side,
-}: Callout & { side: "left" | "right" }) {
+function Leader({ label, body, side }: Callout & { side: "left" | "right" }) {
   const text = (
     <div className="leader__text">
       <div className="label">{label}</div>
@@ -109,9 +106,9 @@ export function About() {
         </p>
 
         <div className="about__sidebar">
-          <a className="cta" href="mailto:hello@tabsircg.com">
+          <Link className="cta" href="mailto:hello@tabsircg.com">
             START THE CONVERSATION →
-          </a>
+          </Link>
         </div>
       </div>
     </section>

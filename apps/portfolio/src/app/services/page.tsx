@@ -137,12 +137,12 @@ export default function ServicesHub() {
                 Not sure which one fits? Send the symptom in one sentence and
                 you get a scope and a price back, not a sales call.
               </span>
-              <a
+              <Link
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="services__footer-link"
               >
                 HELLO@TABSIRCG.COM
-              </a>
+              </Link>
             </div>
           </div>
         </div>

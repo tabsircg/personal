@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { products } from "@/content/footer";
 import { FooterIsland } from "./island";
 import "./footer.css";
@@ -19,7 +20,7 @@ export function Footer() {
       <div className="footer__scene">
         <canvas
           role="img"
-          aria-label="A full-width conveyor line carrying five product crates through an inspection gate. Grab a crate to throw it, click one to read about it, pull the lever to change line speed."
+          aria-label="A full-width conveyor line carrying product crates through an inspection gate. Grab a crate to throw it, click one to read about it, pull the lever to change line speed."
           className="footer__belt"
         />
 
@@ -32,12 +33,12 @@ export function Footer() {
                 <span className="footer__accent">?</span>
               </span>
             </h2>
-            <a
+            <Link
               href="mailto:hello@tabsircg.com"
               className="cta cta--quiet cta--lg footer__email"
             >
               hello@tabsircg.com →
-            </a>
+            </Link>
           </div>
 
           {products.map((product) => (
@@ -47,9 +48,7 @@ export function Footer() {
               className="footer__product"
             >
               <div className="footer__product-head">
-                <h3 className="display footer__product-name">
-                  {product.name}
-                </h3>
+                <h3 className="display footer__product-name">{product.name}</h3>
                 <span
                   className={`footer__tag${product.tag === "LIVE" ? " footer__tag--live" : " footer__tag--beta"}`}
                 >
@@ -57,9 +56,9 @@ export function Footer() {
                 </span>
               </div>
               <p className="body footer__product-desc">{product.desc}</p>
-              <a href={product.url} className="cta footer__visit">
+              <Link href={product.url} className="cta footer__visit">
                 VISIT ↗
-              </a>
+              </Link>
             </div>
           ))}
         </div>
@@ -107,49 +106,49 @@ export function Footer() {
             <span className="label footer__location">DHAKA · UTC+6</span>
           </div>
           <div className="footer__tiles">
-            <a href="https://github.com/tabsircg" className="tile">
+            <Link href="https://github.com/tabsircg" className="tile">
               <span className="tile__icon">GH</span>
               <span className="tile__text">
                 <span className="tile__name">GitHub</span>
                 <span className="tile__handle">@tabsircg</span>
               </span>
-            </a>
-            <a href="https://x.com/tabsircg" className="tile">
+            </Link>
+            <Link href="https://x.com/tabsircg" className="tile">
               <span className="tile__icon">X</span>
               <span className="tile__text">
                 <span className="tile__name">X</span>
                 <span className="tile__handle">@tabsircg</span>
               </span>
-            </a>
-            <a href="https://upwork.com" className="tile">
+            </Link>
+            <Link href="https://upwork.com" className="tile">
               <span className="tile__icon">UP</span>
               <span className="tile__text">
                 <span className="tile__name">Upwork</span>
                 <span className="tile__handle">Hire on contract</span>
               </span>
-            </a>
-            <a href="https://producthunt.com" className="tile">
+            </Link>
+            <Link href="https://producthunt.com" className="tile">
               <span className="tile__icon">PH</span>
               <span className="tile__text">
                 <span className="tile__name">Product Hunt</span>
                 <span className="tile__handle">Launches</span>
               </span>
-            </a>
-            <a href="https://facebook.com/tabsircg" className="tile">
+            </Link>
+            <Link href="https://facebook.com/tabsircg" className="tile">
               <span className="tile__icon">FB</span>
               <span className="tile__text">
                 <span className="tile__name">Facebook</span>
                 <span className="tile__handle">/tabsircg</span>
               </span>
-            </a>
-            <a href="https://discord.com/users/tabsircg" className="tile">
+            </Link>
+            <Link href="https://discord.com/users/tabsircg" className="tile">
               <span className="tile__icon">DC</span>
               <span className="tile__text">
                 <span className="tile__name">Discord</span>
                 <span className="tile__handle">tabsircg</span>
               </span>
-            </a>
-            <a href="https://wa.me" className="tile tile--accent">
+            </Link>
+            <Link href="https://wa.me" className="tile tile--accent">
               <span className="tile__icon tile__icon--accent">WA</span>
               <span className="tile__text">
                 <span className="tile__name">WhatsApp</span>
@@ -157,7 +156,7 @@ export function Footer() {
                   Fastest reply
                 </span>
               </span>
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -165,12 +164,12 @@ export function Footer() {
           <div className="label">THIS PAGE</div>
           <div className="footer__nav-grid">
             {SECTION_INDEX.map((section, i) => (
-              <a key={section.href} href={section.href} className="nav-row">
+              <Link key={section.href} href={section.href} className="nav-row">
                 <span className="nav-row__index">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span>{section.label}</span>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -178,14 +177,14 @@ export function Footer() {
         <div className="footer__base">
           <div className="footer__base-top">
             <span className="footer__copyright">
-              © 2026 · Tabsir CG · v2.6 · No cookies, no third-parties · TabsirCG
-              Web & AI Solutions LLC
+              © 2026 · Tabsir CG · v2.6 · No cookies, no third-parties ·
+              TabsirCG Web & AI Solutions LLC
             </span>
             <div className="footer__base-links">
-              <a href="/privacy">Privacy</a>
-              <a href="/terms">Terms</a>
-              <a href="/refund-policy">Refunds</a>
-              <a href="#hero">↑ Back to top</a>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+              <Link href="/refund-policy">Refunds</Link>
+              <Link href="#hero">↑ Back to top</Link>
             </div>
           </div>
         </div>

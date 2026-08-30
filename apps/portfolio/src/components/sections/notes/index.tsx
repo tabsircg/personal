@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { postsData } from "@/content/notes";
 import "./notes.css";
 
@@ -18,15 +19,15 @@ export function Notes() {
             during.
           </p>
 
-          <a href="/blog" className="cta">
+          <Link href="/blog" className="cta">
             ALL NOTES →
-          </a>
+          </Link>
         </div>
 
         <ol className="notes__list">
           {postsData.map((post) => (
             <li key={post.id} className="notes__item">
-              <a href={`/blog/${post.id}`} className="notes__entry">
+              <Link href={`/blog/${post.id}`} className="notes__entry">
                 <div className="notes__entry-text">
                   <div className="label notes__entry-meta">
                     {post.date} · {post.readTime} · {post.category}
@@ -37,7 +38,7 @@ export function Notes() {
                 <span aria-hidden="true" className="notes__entry-arrow">
                   →
                 </span>
-              </a>
+              </Link>
             </li>
           ))}
         </ol>

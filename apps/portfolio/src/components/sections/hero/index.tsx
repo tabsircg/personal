@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HeroIsland } from "./island";
 import "./hero.css";
 
@@ -38,12 +39,12 @@ export function Hero() {
           </p>
 
           <div className="hero__actions">
-            <a className="cta" href="#projects">
+            <Link className="cta" href="#projects">
               [ SEE SHIPPED WORK → ]
-            </a>
-            <a className="cta cta--quiet" href="mailto:hello@tabsircg.com">
+            </Link>
+            <Link className="cta cta--quiet" href="mailto:hello@tabsircg.com">
               HELLO@TABSIRCG.COM
-            </a>
+            </Link>
           </div>
         </div>
       </div>

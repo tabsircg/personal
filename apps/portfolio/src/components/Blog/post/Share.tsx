@@ -1,4 +1,5 @@
 import { CopyShareLink } from "./Copy";
+import Link from "next/link";
 
 export const CARD = "share__btn";
 
@@ -13,7 +14,7 @@ export default function Share({ url, title }: { url: string; title: string }) {
       <h2 className="share__heading">Share</h2>
       <div className="share__set">
         <CopyShareLink url={url} />
-        <a
+        <Link
           className={CARD}
           href={xHref}
           target="_blank"
@@ -27,9 +28,9 @@ export default function Share({ url, title }: { url: string; title: string }) {
               fill="currentColor"
             />
           </svg>
-        </a>
+        </Link>
 
-        <a
+        <Link
           className={CARD}
           href={bskyHref}
           target="_blank"
@@ -43,7 +44,7 @@ export default function Share({ url, title }: { url: string; title: string }) {
               fill="currentColor"
             />
           </svg>
-        </a>
+        </Link>
       </div>
     </div>
   );
