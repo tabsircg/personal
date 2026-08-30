@@ -80,6 +80,7 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
   let raf = 0;
   let ro: ResizeObserver | null = null;
   let measureQueued = false;
+  let footageWired = false;
 
   const dims = (): [number, number] => {
     const w = W || stage?.offsetWidth || 1;
@@ -148,6 +149,8 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
   };
 
   const wireFootage = () => {
+    if (footageWired) return;
+    footageWired = true;
     cards.forEach((c) => {
       const src = c.el.getAttribute("data-src");
       if (src && c.video) {
@@ -155,7 +158,7 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
         c.video.style.display = "block";
         if (c.canvas) c.canvas.style.display = "none";
         c.video.muted = true;
-        c.video.play().catch(() => {});
+        if (order[0] === c.i) c.video.play().catch(() => {});
         c.video.addEventListener("loadedmetadata", () => {
           c.duration = c.video?.duration || c.duration;
         });
@@ -657,8 +660,6 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
       });
     });
 
-    wireFootage();
-
     paintSound();
     if (stage) stage.style.cursor = "pointer";
     if (stage) {
@@ -721,12 +722,16 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
         cancelAnimationFrame(raf);
         raf = 0;
       }
+      cards.forEach((c) => c.video?.pause());
     },
     resume() {
+      wireFootage();
       if (!raf) {
         last = performance.now();
         raf = requestAnimationFrame(frame);
       }
+      const front = cards[order[0]];
+      if (!paused && front?.video?.src) front.video.play().catch(() => {});
     },
     destroy() {
       cancelAnimationFrame(raf);
