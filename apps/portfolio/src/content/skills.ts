@@ -10,6 +10,11 @@ export const skills: Skill[] = [
   { name: "NODE", note: "APIS, QUEUES, GLUE", tierLabel: "DAILY DRIVER" },
   { name: "POSTGRES", note: "THE SOURCE OF TRUTH", tierLabel: "DAILY DRIVER" },
   {
+    name: "AI INTEGRATION",
+    note: "LLM FEATURES THAT SHIP",
+    tierLabel: "DAILY DRIVER",
+  },
+  {
     name: "NEXT.JS",
     note: "SSR WITHOUT THE DRAMA",
     tierLabel: "REGULAR ROTATION",
@@ -31,6 +36,16 @@ export const skills: Skill[] = [
     tierLabel: "REGULAR ROTATION",
   },
   {
+    name: "AI SDK",
+    note: "STREAMING, TOOLS, STRUCTURED OUTPUT",
+    tierLabel: "REGULAR ROTATION",
+  },
+  {
+    name: "MCP",
+    note: "TOOLS AGENTS CAN CALL",
+    tierLabel: "REGULAR ROTATION",
+  },
+  {
     name: "STRIPE",
     note: "BILLING THAT CLEARS",
     tierLabel: "WHEN THE JOB ASKS",
@@ -43,8 +58,13 @@ export const skills: Skill[] = [
   },
   { name: "CI/CD", note: "SHIP ON GREEN", tierLabel: "WHEN THE JOB ASKS" },
   {
-    name: "GO",
-    note: "WHEN NODE ISN'T ENOUGH",
+    name: "PGVECTOR",
+    note: "SEMANTIC SEARCH IN POSTGRES",
+    tierLabel: "WHEN THE JOB ASKS",
+  },
+  {
+    name: "RAG",
+    note: "ANSWERS GROUNDED IN YOUR DATA",
     tierLabel: "WHEN THE JOB ASKS",
   },
 ];
