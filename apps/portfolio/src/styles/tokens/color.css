@@ -28,6 +28,9 @@
   --shadow-2: 0 44px 96px rgb(0 0 0 / 0.62);
   --shadow-drop: drop-shadow(-10px 12px 18px rgb(0 0 0 / 0.5));
 
+  --postchart-post: #fa6900;
+  --postchart-chart: #69d2e7;
+
   --accent-base: #59ffa0;
   --accent: var(--accent-base);
   --accent-ink: #04070a;

@@ -3,10 +3,7 @@ import { getBlogNav } from "@/lib/posts";
 import { SITE_URL } from "@/lib/identity";
 import { SYMPTOMS } from "@/content/services";
 
-const HOMEPAGE_IMAGES = [
-  `${SITE_URL}/headshot.webp`,
-  `${SITE_URL}/og.jpg`,
-];
+const HOMEPAGE_IMAGES = [`${SITE_URL}/headshot.webp`, `${SITE_URL}/og.jpg`];
 
 export const revalidate = 86400;
 
@@ -39,6 +36,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    {
+      url: `${SITE_URL}/projects/postchart`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.8,
+      images: [`${SITE_URL}/projects/postchart/og.jpg`],
+    },
     {
       url: `${SITE_URL}/privacy`,
       lastModified: new Date(),
