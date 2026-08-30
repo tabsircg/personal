@@ -7,19 +7,21 @@ import { products } from "@/content/footer";
 import {
   BRAND_NAME,
   CONTACT_EMAIL,
+  LEGAL_ADDRESS,
   LEGAL_ENTITY_NAME,
   NAME_ALIASES,
   ORGANIZATION_ID,
   PERSON_ID,
   PERSON_NAME,
   SITE_URL,
+  SOCIAL_URLS,
   WEBSITE_ID,
 } from "@/lib/identity";
 
 const SOCIAL_PROFILES = [
-  "https://github.com/tabsircg",
-  "https://x.com/tabsircg",
-  "https://facebook.com/tabsircg",
+  SOCIAL_URLS.github,
+  SOCIAL_URLS.x,
+  SOCIAL_URLS.facebook,
 ];
 
 const externalUrl = (href: string) =>
@@ -52,6 +54,14 @@ const organization = {
   alternateName: NAME_ALIASES,
   url: SITE_URL,
   email: `mailto:${CONTACT_EMAIL}`,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: LEGAL_ADDRESS.street,
+    addressLocality: LEGAL_ADDRESS.locality,
+    addressRegion: LEGAL_ADDRESS.region,
+    postalCode: LEGAL_ADDRESS.postalCode,
+    addressCountry: LEGAL_ADDRESS.country,
+  },
   founder: { "@id": PERSON_ID },
   sameAs: SOCIAL_PROFILES,
 };

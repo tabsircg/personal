@@ -1,5 +1,13 @@
 import Link from "next/link";
+import { DRAFTS } from "@/lib/contact";
 import { products } from "@/content/footer";
+import {
+  LEGAL_ADDRESS_LINE,
+  LEGAL_ENTITY_NAME,
+  SOCIAL_URLS,
+} from "@/lib/identity";
+import { BrandMark } from "@/components/ui/brand-marks";
+import { Outbound } from "@/components/ui/outbound";
 import { FooterIsland } from "./island";
 import "./footer.css";
 
@@ -34,7 +42,7 @@ export function Footer() {
               </span>
             </h2>
             <Link
-              href="mailto:hello@tabsircg.com"
+              href={DRAFTS.footer}
               className="cta cta--quiet cta--lg footer__email"
             >
               hello@tabsircg.com →
@@ -56,9 +64,9 @@ export function Footer() {
                 </span>
               </div>
               <p className="body footer__product-desc">{product.desc}</p>
-              <Link href={product.url} className="cta footer__visit">
+              <Outbound href={product.url} className="cta footer__visit">
                 VISIT ↗
-              </Link>
+              </Outbound>
             </div>
           ))}
         </div>
@@ -106,57 +114,71 @@ export function Footer() {
             <span className="label footer__location">DHAKA · UTC+6</span>
           </div>
           <div className="footer__tiles">
-            <Link href="https://github.com/tabsircg" className="tile">
-              <span className="tile__icon">GH</span>
+            <Outbound href={SOCIAL_URLS.github} className="tile">
+              <span className="tile__icon">
+                <BrandMark name="github" />
+              </span>
               <span className="tile__text">
                 <span className="tile__name">GitHub</span>
-                <span className="tile__handle">@tabsircg</span>
+                <span className="tile__handle">@tabsir99</span>
               </span>
-            </Link>
-            <Link href="https://x.com/tabsircg" className="tile">
-              <span className="tile__icon">X</span>
+            </Outbound>
+            <Outbound href={SOCIAL_URLS.x} className="tile">
+              <span className="tile__icon">
+                <BrandMark name="x" />
+              </span>
               <span className="tile__text">
                 <span className="tile__name">X</span>
-                <span className="tile__handle">@tabsircg</span>
+                <span className="tile__handle">@not_tabsircg</span>
               </span>
-            </Link>
-            <Link href="https://upwork.com" className="tile">
-              <span className="tile__icon">UP</span>
+            </Outbound>
+            <Outbound href={SOCIAL_URLS.upwork} className="tile">
+              <span className="tile__icon">
+                <BrandMark name="upwork" />
+              </span>
               <span className="tile__text">
                 <span className="tile__name">Upwork</span>
                 <span className="tile__handle">Hire on contract</span>
               </span>
-            </Link>
-            <Link href="https://producthunt.com" className="tile">
-              <span className="tile__icon">PH</span>
+            </Outbound>
+            <Outbound href={SOCIAL_URLS.productHunt} className="tile">
+              <span className="tile__icon">
+                <BrandMark name="productHunt" />
+              </span>
               <span className="tile__text">
                 <span className="tile__name">Product Hunt</span>
-                <span className="tile__handle">Launches</span>
+                <span className="tile__handle">@tabsircg</span>
               </span>
-            </Link>
-            <Link href="https://facebook.com/tabsircg" className="tile">
-              <span className="tile__icon">FB</span>
+            </Outbound>
+            <Outbound href={SOCIAL_URLS.facebook} className="tile">
+              <span className="tile__icon">
+                <BrandMark name="facebook" />
+              </span>
               <span className="tile__text">
                 <span className="tile__name">Facebook</span>
-                <span className="tile__handle">/tabsircg</span>
+                <span className="tile__handle">Profile</span>
               </span>
-            </Link>
-            <Link href="https://discord.com/users/tabsircg" className="tile">
-              <span className="tile__icon">DC</span>
+            </Outbound>
+            <Outbound href={SOCIAL_URLS.discord} className="tile">
+              <span className="tile__icon">
+                <BrandMark name="discord" />
+              </span>
               <span className="tile__text">
                 <span className="tile__name">Discord</span>
                 <span className="tile__handle">tabsircg</span>
               </span>
-            </Link>
-            <Link href="https://wa.me" className="tile tile--accent">
-              <span className="tile__icon tile__icon--accent">WA</span>
+            </Outbound>
+            <Outbound href={DRAFTS.whatsapp} className="tile tile--accent">
+              <span className="tile__icon tile__icon--accent">
+                <BrandMark name="whatsapp" />
+              </span>
               <span className="tile__text">
                 <span className="tile__name">WhatsApp</span>
                 <span className="tile__handle tile__handle--accent">
                   Fastest reply
                 </span>
               </span>
-            </Link>
+            </Outbound>
           </div>
         </div>
 
@@ -175,11 +197,13 @@ export function Footer() {
         </div>
 
         <div className="footer__base">
+          <div className="footer__legal">
+            <span className="footer__entity">{LEGAL_ENTITY_NAME}</span>
+            <address className="footer__address">{LEGAL_ADDRESS_LINE}</address>
+          </div>
+
           <div className="footer__base-top">
-            <span className="footer__copyright">
-              © 2026 · Tabsir CG · v2.6 · No cookies, no third-parties ·
-              TabsirCG Web & AI Solutions LLC
-            </span>
+            <span className="footer__copyright">© 2026 · Tabsir CG · v2.6</span>
             <div className="footer__base-links">
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
