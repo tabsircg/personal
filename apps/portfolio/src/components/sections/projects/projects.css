@@ -1,4 +1,6 @@
 .projects {
+  --panel-w: clamp(232px, 25.5cqw, 412px);
+
   container-type: inline-size;
   width: 100%;
   color: var(--ink-1);
@@ -8,7 +10,7 @@
 .projects__root {
   position: relative;
   width: 100%;
-  height: 640vh;
+  height: calc(172vh + 117vh * var(--stations, 4));
 }
 
 .projects__sticky {
@@ -65,7 +67,7 @@
   right: var(--gutter);
   top: clamp(26px, min(8vh, 5.2cqw), 92px);
   bottom: clamp(26px, min(8vh, 5.2cqw), 92px);
-  width: clamp(232px, 22cqw, 358px);
+  width: var(--panel-w);
   border-left: 1px solid var(--line-faint);
   display: flex;
   flex-direction: column;
@@ -163,8 +165,8 @@
 .projects__description {
   margin-top: clamp(11px, 1.15cqw, 18px);
   margin-bottom: 0;
-  font-size: var(--size-body);
-  line-height: 1.7;
+  font-size: clamp(13.5px, 1.02cqw, 15px);
+  line-height: 1.65;
   letter-spacing: 0.01em;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -178,15 +180,25 @@
 }
 
 .projects__stack-pill {
-  padding: clamp(4px, 0.4cqw, 6px) clamp(10px, 1cqw, 14px);
+  padding: clamp(5px, 0.52cqw, 7px) clamp(11px, 1.08cqw, 15px);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
+  background: var(--ink-wash-hover);
   font-size: var(--size-label);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-  color: var(--ink-3);
+  letter-spacing: 0.09em;
+  line-height: 1.15;
+  color: var(--ink-2);
   white-space: nowrap;
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .projects__stack-pill:hover {
+    box-shadow:
+      inset 0 0 5px color-mix(in oklab, var(--ink-1) 20%, transparent),
+      inset 0 0 13px color-mix(in oklab, var(--ink-1) 9%, transparent);
+  }
 }
 
 .projects__actions {
@@ -200,7 +212,7 @@
 .projects__stats {
   position: absolute;
   left: var(--gutter);
-  right: calc(var(--gutter) + clamp(232px, 22cqw, 358px) + clamp(26px, 3.8cqw, 72px));
+  right: calc(var(--gutter) + var(--panel-w) + clamp(26px, 3.8cqw, 72px));
   bottom: clamp(26px, min(8vh, 5.2cqw), 92px);
   height: clamp(80px, min(15vh, 10.5cqw), 152px);
   border-top: 1px solid var(--line);
@@ -221,7 +233,8 @@
 }
 
 .projects__actions .cta:not(.cta--ghost) {
-  min-height: 36px;
+  min-height: 34px;
+  padding-block: 6px;
 }
 
 @media (pointer: coarse) {
@@ -311,8 +324,8 @@
   }
 
   .projects__stack-pill {
-    padding: 2px var(--space-1);
-    border-color: var(--line);
+    padding: 3px var(--space-2);
+    letter-spacing: 0.06em;
   }
 
   .projects__stack {

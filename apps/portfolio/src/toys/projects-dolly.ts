@@ -7,8 +7,8 @@ type Props = {
   showDust: boolean;
 };
 
-const STOPS = [0.18, 0.4, 0.62, 0.84];
-const SX = [0, 14, -14, 10];
+const SX_PATTERN = [0, 14, -14, 10];
+const SX = projectsData.map((_, i) => SX_PATTERN[i % SX_PATTERN.length]);
 const SZ = (i: number) => -70 * i;
 
 const VOID = 0x06070a;
@@ -116,7 +116,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
   let alive = true;
   let offscreen = false;
-  let heroIdx = [0, 0, 0, 0];
+  let heroIdx = D.map(() => 0);
 
   let dockedI: number | null = null;
   let hoverSi: number | null = null;
@@ -366,20 +366,24 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     const xs = Math.max(0.5, Math.min(1.15, th / 0.665));
     const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     const M = (x: number, y: number, z: number) => V(x * xs, y, d + z);
+    const nSt = D.length;
+    const last = nSt - 1;
     const dockPts = D.map((_, i) => V(SX[i] + ox, 5, SZ(i) + d));
-    const camPts = [
-      M(6, 7, 26),
-      dockPts[0],
-      M(29, 1.5, -52),
-      dockPts[1],
-      M(-6, 12, -90),
-      M(-16, 26, -120),
-      dockPts[2],
-      M(4, 6, -176),
-      dockPts[3],
-      M(18, 22, -234),
-      M(4, 34, 10),
-    ];
+    const camPts = [M(6, 7, 26)];
+    D.forEach((_, i) => {
+      camPts.push(dockPts[i]);
+      if (i < last) {
+        const z0 = SZ(i);
+        if (i % 2 === 0) {
+          camPts.push(M(29, 1.5, z0 - 52));
+        } else {
+          camPts.push(M(-6, 12, z0 - 20));
+          camPts.push(M(-16, 26, z0 - 50));
+        }
+      }
+    });
+    camPts.push(M(18, 22, SZ(last) - 24));
+    camPts.push(M(4, 34, 10));
 
     camCurve = new THREE.CatmullRomCurve3(camPts, false, "catmullrom", 0.5);
     const SPN = 1600;
@@ -397,30 +401,31 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       return bi / SPN;
     });
 
-    arcStops = [0, frac[0], frac[1], frac[2], frac[3], 1];
+    arcStops = [0, ...frac, 1];
 
     const ly = n ? 2 : -1.6;
     const lx = n ? 0 : 8;
     lookB = [
       V(6 * xs, -1, -6),
-      V(SX[0] + lx, ly, SZ(0)),
-      V(SX[1] + lx, ly, SZ(1)),
-      V(SX[2] + lx, ly, SZ(2)),
-      V(SX[3] + lx, ly, SZ(3)),
-      V(0, -6, -120),
+      ...D.map((_, i) => V(SX[i] + lx, ly, SZ(i))),
+      V(0, -6, SZ(last) - 120),
     ];
     lookM = [
       V(6 * xs, -1, -16),
-      V(20 * xs, -4, -38),
-      V(-10 * xs, 2, -128),
-      V(12 * xs, 0, -152),
-      V(12 * xs, -6, -190),
+      ...D.slice(1).map((_, k) =>
+        k % 2 === 0 ? V(20 * xs, -4, SZ(k) - 38) : V(-10 * xs, 2, SZ(k) - 58),
+      ),
+      V(12 * xs, -6, SZ(last) - 40),
     ];
 
-    fovB = [fovD + 3, fovD, fovD, fovD, fovD, 52];
-    rollGain = [0.8, 1.6, 1, 1.3, 0.9];
+    fovB = [fovD + 3, ...D.map(() => fovD), 52];
+    rollGain = [
+      0.8,
+      ...D.slice(1).map((_, k) => (k % 2 === 0 ? 1.6 : 1.15)),
+      0.9,
+    ];
 
-    const legW = [0.72, 1, 1, 1, 2];
+    const legW = [0.72, ...D.slice(1).map(() => 1), 2];
     const raw = arcStops.slice(1).map((s, k) => (s - arcStops[k]) / legW[k]);
     const tot = raw.reduce((s, v) => s + v, 0);
     segB = [0];
@@ -429,7 +434,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       acc += v / tot;
       segB.push(acc);
     });
-    segB[5] = 1;
+    segB[segB.length - 1] = 1;
 
     fogN = (60 * d) / 49;
     fogF = (175 * d) / 49;
@@ -629,7 +634,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
   function legAt(p: number) {
     let k = 0;
-    while (k < 4 && p > segB[k + 1]) k++;
+    while (k < segB.length - 2 && p > segB[k + 1]) k++;
     const w = segB[k + 1] - segB[k];
     let t = Math.max(0, Math.min(1, w > 0 ? (p - segB[k]) / w : 0));
     const s = t - (0.18 * Math.sin(2 * Math.PI * t)) / (2 * Math.PI);
@@ -637,7 +642,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   }
 
   function dockP(i: number) {
-    return segB ? segB[i + 1] : STOPS[i];
+    return segB.length > i + 1 ? segB[i + 1] : 0.5;
   }
 
   function getScroller() {
@@ -1058,7 +1063,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     ) {
       let best = -1;
       let bd = 1;
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < D.length; i++) {
         const q = Math.abs(p - dockP(i));
         if (q < bd) {
           bd = q;
@@ -1085,7 +1090,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       .lerp(lookB[lk + 1], ease)
       .lerp(lookM[lk], bell * 0.8);
 
-    const o0 = segB[4] + 0.06;
+    const o0 = segB[segB.length - 2] + 0.06;
     const oT = Math.max(0, Math.min(1, (sm - o0) / (1 - o0)));
 
     const fovT = fovB[lk] + (fovB[lk + 1] - fovB[lk]) * ease + bell * 1.5;
@@ -1228,8 +1233,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
         el.style.visibility = o > 0.03 ? "visible" : "hidden";
         el.style.pointerEvents = o > 0.5 && oT < 0.5 ? "auto" : "none";
       });
-      if (E.col)
-        E.col.style.opacity = (narrow ? maxO : chrome).toFixed(3);
+      if (E.col) E.col.style.opacity = (narrow ? maxO : chrome).toFixed(3);
 
       if (E.sceneStats) {
         const so = narrow ? 0 : maxO * (1 - oT);

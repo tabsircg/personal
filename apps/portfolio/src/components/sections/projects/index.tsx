@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { projectsData } from "@/content/projects";
 import { ProjectsIsland } from "./island";
 import "./projects.css";
@@ -5,7 +6,11 @@ import "./projects.css";
 export function Projects() {
   return (
     <section id="projects" className="plate projects" data-active="0">
-      <div data-ref="root" className="projects__root">
+      <div
+        data-ref="root"
+        className="projects__root"
+        style={{ "--stations": projectsData.length } as React.CSSProperties}
+      >
         <div data-ref="sticky" className="projects__sticky">
           <div data-ref="wrap" className="projects__wrap" />
 
@@ -18,7 +23,8 @@ export function Projects() {
               SHIPPED.
             </h2>
             <p className="projects__dek body">
-              Four products in production - built end to end, running today.
+              A ten-month client build - shipped end to end, still in
+              production.
             </p>
           </div>
 
@@ -53,12 +59,19 @@ export function Projects() {
                           {proj.media.map((m) => m.label).join(" · ")}
                         </div>
                         <div className="projects__actions">
-                          <a data-ref="ctas" href={proj.href} className="cta">
+                          <Link
+                            data-ref="ctas"
+                            href={proj.href}
+                            className="cta"
+                          >
                             {proj.cta}
-                          </a>
-                          <a href="#" className="cta cta--ghost">
+                          </Link>
+                          <Link
+                            href={proj.caseStudy}
+                            className="cta cta--ghost"
+                          >
                             CASE STUDY
-                          </a>
+                          </Link>
                         </div>
                       </div>
                     </div>
@@ -87,13 +100,13 @@ export function Projects() {
               <br />
               NEXT STOP.
             </p>
-            <a
+            <Link
               data-ref="outroCta"
               href="mailto:hello@tabsircg.com"
               className="cta projects__outro-cta"
             >
               START YOURS →
-            </a>
+            </Link>
           </div>
 
           <ProjectsIsland />
