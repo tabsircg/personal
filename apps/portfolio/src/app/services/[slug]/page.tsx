@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { SYMPTOMS } from "@/content/services";
 import {
   BRAND_NAME,
-  CONTACT_EMAIL,
   PERSON_ID,
   SITE_URL,
   WEBSITE_ID,
 } from "@/lib/identity";
+import { symptomDraft } from "@/lib/contact";
 import "@/components/sections/services/services.css";
 import "../services-page.css";
 
@@ -225,9 +225,7 @@ export default async function ServiceDetail({ params }: Params) {
                 <div className="services__cta-container">
                   <Link
                     className="cta cta--primary"
-                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                      `${symptom.subj} - enquiry`,
-                    )}`}
+                    href={symptomDraft(symptom.subj)}
                   >
                     [ START WITH THIS → ]
                   </Link>

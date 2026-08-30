@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DRAFTS } from "@/lib/contact";
 import { skills } from "@/content/skills";
 import { SkillsIsland } from "./island";
 import "./skills.css";
@@ -40,7 +41,7 @@ export function Skills() {
             <button className="cta cta--ghost" data-action="reshuffle">
               DROP AGAIN ↺
             </button>
-            <Link className="cta" href="mailto:hello@tabsircg.com">
+            <Link className="cta" href={DRAFTS.skills}>
               PUT IT TO WORK →
             </Link>
           </div>

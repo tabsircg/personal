@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DRAFTS } from "@/lib/contact";
 import { HeroIsland } from "./island";
 import "./hero.css";
 
@@ -42,7 +43,7 @@ export function Hero() {
             <Link className="cta" href="#projects">
               [ SEE SHIPPED WORK → ]
             </Link>
-            <Link className="cta cta--quiet" href="mailto:hello@tabsircg.com">
+            <Link className="cta cta--quiet" href={DRAFTS.hero}>
               HELLO@TABSIRCG.COM
             </Link>
           </div>

@@ -1,5 +1,5 @@
 import { CopyShareLink } from "./Copy";
-import Link from "next/link";
+import { Outbound } from "@/components/ui/outbound";
 
 export const CARD = "share__btn";
 
@@ -14,11 +14,10 @@ export default function Share({ url, title }: { url: string; title: string }) {
       <h2 className="share__heading">Share</h2>
       <div className="share__set">
         <CopyShareLink url={url} />
-        <Link
+        <Outbound
           className={CARD}
           href={xHref}
           target="_blank"
-          rel="noopener noreferrer"
           aria-label="Share on X"
           title="Share on X"
         >
@@ -28,13 +27,12 @@ export default function Share({ url, title }: { url: string; title: string }) {
               fill="currentColor"
             />
           </svg>
-        </Link>
+        </Outbound>
 
-        <Link
+        <Outbound
           className={CARD}
           href={bskyHref}
           target="_blank"
-          rel="noopener noreferrer"
           aria-label="Share on Bluesky"
           title="Share on Bluesky"
         >
@@ -44,7 +42,7 @@ export default function Share({ url, title }: { url: string; title: string }) {
               fill="currentColor"
             />
           </svg>
-        </Link>
+        </Outbound>
       </div>
     </div>
   );

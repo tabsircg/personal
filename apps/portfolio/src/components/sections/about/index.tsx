@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DRAFTS } from "@/lib/contact";
 import { PERSON_NAME } from "@/lib/identity";
 import "./about.css";
 
@@ -106,7 +107,7 @@ export function About() {
         </p>
 
         <div className="about__sidebar">
-          <Link className="cta" href="mailto:hello@tabsircg.com">
+          <Link className="cta" href={DRAFTS.about}>
             START THE CONVERSATION →
           </Link>
         </div>

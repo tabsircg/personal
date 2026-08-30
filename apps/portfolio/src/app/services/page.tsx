@@ -3,11 +3,11 @@ import Link from "next/link";
 import { SYMPTOMS } from "@/content/services";
 import {
   BRAND_NAME,
-  CONTACT_EMAIL,
   PERSON_ID,
   SITE_URL,
   WEBSITE_ID,
 } from "@/lib/identity";
+import { DRAFTS } from "@/lib/contact";
 import "@/components/sections/services/services.css";
 import "./services-page.css";
 
@@ -138,7 +138,7 @@ export default function ServicesHub() {
                 you get a scope and a price back, not a sales call.
               </span>
               <Link
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={DRAFTS.servicesIndex}
                 className="services__footer-link"
               >
                 HELLO@TABSIRCG.COM

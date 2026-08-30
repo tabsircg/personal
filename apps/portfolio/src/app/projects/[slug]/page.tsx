@@ -13,12 +13,12 @@ import type {
 } from "@/content/case-studies/types";
 import {
   BRAND_NAME,
-  CONTACT_EMAIL,
   PERSON_ID,
   PERSON_NAME,
   SITE_URL,
   WEBSITE_ID,
 } from "@/lib/identity";
+import { caseStudyDraft } from "@/lib/contact";
 import { CaseStudyIsland } from "./island";
 import "./case-study.css";
 
@@ -500,7 +500,7 @@ export default async function CaseStudyPage({ params }: Params) {
           {study.writeUp ? (
             <Link href={study.writeUp.href}>{study.writeUp.label}</Link>
           ) : null}
-          <Link href={`mailto:${CONTACT_EMAIL}`}>Contact</Link>
+          <Link href={caseStudyDraft(`${study.wordmark.a}${study.wordmark.b}`)}>Contact</Link>
         </div>
       </footer>
 
