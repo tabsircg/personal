@@ -595,7 +595,7 @@ export const mountFooterBelt: ToyMount<Props> = (root) => {
     ctx.fill();
     ctx.lineCap = "butt";
 
-    if (hintA > 0.01) {
+    if (hintA > 0.01 && state.mode === 0) {
       ctx.font = '10.5px "JetBrains Mono", monospace';
       ctx.textAlign = "left";
       ctx.fillStyle = fg + (0.3 * hintA).toFixed(3) + ")";
