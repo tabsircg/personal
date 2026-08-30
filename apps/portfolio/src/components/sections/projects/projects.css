@@ -8,9 +8,12 @@
 }
 
 .projects__root {
+  --dolly-lead: 220vh;
+  --dolly-station: 165vh;
+
   position: relative;
   width: 100%;
-  height: calc(172vh + 117vh * var(--stations, 4));
+  height: calc(var(--dolly-lead) + var(--dolly-station) * var(--stations, 4));
 }
 
 .projects__sticky {
@@ -155,11 +158,56 @@
     clamp(14px, 1.55cqw, 26px);
 }
 
-.projects__kicker {
+.projects__takes {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(5px, 0.5cqw, 7px);
+}
+
+.projects__take-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ink-5);
+  transition: background var(--dur) var(--ease-out);
+}
+
+.projects__take-dot[data-on="true"] {
+  background: var(--accent);
+}
+
+.projects__take-keys {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: clamp(3px, 0.4cqw, 6px);
+}
+
+.projects__take-keys kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  font: inherit;
   font-size: var(--size-label);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--ink-4);
+  line-height: 1;
+  border: 1px solid var(--ink-5);
+  border-radius: 3px;
+  color: var(--ink-2);
+}
+
+@media (pointer: coarse) {
+  .projects__take-keys kbd {
+    display: none;
+  }
+
+  .projects__take-keys::after {
+    content: "SWIPE";
+    font-size: var(--size-label);
+    letter-spacing: var(--track-label);
+    color: var(--ink-3);
+  }
 }
 
 .projects__description {
@@ -254,6 +302,11 @@
 }
 
 @media (max-width: 780px), (max-aspect-ratio: 95/100) {
+  .projects__root {
+    --dolly-lead: 145vh;
+    --dolly-station: 95vh;
+  }
+
   .projects__col {
     left: 0;
     right: 0;

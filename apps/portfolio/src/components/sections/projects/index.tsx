@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { DRAFTS } from "@/lib/contact";
 import { projectsData } from "@/content/projects";
+import { Outbound } from "@/components/ui/outbound";
 import { ProjectsIsland } from "./island";
 import "./projects.css";
 
@@ -46,7 +48,26 @@ export function Projects() {
                   <div data-ref="exps" className="projects__exp">
                     <div className="projects__exp-inner">
                       <div className="projects__exp-content">
-                        <div className="projects__kicker">{proj.role}</div>
+                        {proj.media.length > 1 && (
+                          <span
+                            data-ref="takes"
+                            className="projects__takes"
+                            aria-hidden="true"
+                          >
+                            {proj.media.map((m, i) => (
+                              <i
+                                key={m.label}
+                                data-dot
+                                data-on={i === 0}
+                                className="projects__take-dot"
+                              />
+                            ))}
+                            <span className="projects__take-keys">
+                              <kbd>←</kbd>
+                              <kbd>→</kbd>
+                            </span>
+                          </span>
+                        )}
                         <p className="projects__description">{proj.dek}</p>
                         <div className="projects__stack">
                           {proj.stack.map((tech) => (
@@ -59,13 +80,13 @@ export function Projects() {
                           {proj.media.map((m) => m.label).join(" · ")}
                         </div>
                         <div className="projects__actions">
-                          <Link
+                          <Outbound
                             data-ref="ctas"
                             href={proj.href}
                             className="cta"
                           >
                             {proj.cta}
-                          </Link>
+                          </Outbound>
                           <Link
                             href={proj.caseStudy}
                             className="cta cta--ghost"
@@ -102,7 +123,7 @@ export function Projects() {
             </p>
             <Link
               data-ref="outroCta"
-              href="mailto:hello@tabsircg.com"
+              href={DRAFTS.projectsOutro}
               className="cta projects__outro-cta"
             >
               START YOURS →

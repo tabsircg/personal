@@ -3,7 +3,6 @@ export const projectsData = [
     name: "POSTCHART",
     year: "2025-26",
     dek: "Bulk scheduling, content recycling and per-operator attribution across 500 Facebook pages.",
-    role: "CLIENT BUILD · SOLO END-TO-END",
     type: "CLIENT",
     status: "LIVE",
     url: "postchart.com",

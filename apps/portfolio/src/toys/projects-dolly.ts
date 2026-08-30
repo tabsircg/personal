@@ -29,6 +29,19 @@ const BLINK_GAP = 8;
 const BLINK_PERIOD = 800;
 const BLINK_COLOR = "rgba(242,245,244,.4)";
 
+const DOCK_HOLD_WIDE = 0.135;
+const DOCK_HOLD_NARROW = 0.195;
+const DOCK_ARC = 0.05;
+const SNAP_BIAS = 0.3;
+const SNAP_DIR_DEADBAND = 0.0002;
+const PANEL_KEEP = 0.05;
+const SNAP_IDLE_MS = 480;
+const SNAP_SCROLL_IDLE_MS = 220;
+const SNAP_MS_PER_PX = 1.15;
+const SNAP_MS_MIN = 220;
+const SNAP_MS_MAX = 700;
+const WARP_ARC_GAIN = 60;
+
 const FLAT_MAX = 3;
 const HERO_POST = { x: 0, y: 0, z: 0, r: 0, s: 1 };
 const FLAT_POSTS_WIDE = [
@@ -73,22 +86,26 @@ interface Take {
   _blink?: number;
 }
 
+interface Pose {
+  pos: THREE.Vector3;
+  rotY: number;
+  s: number;
+}
+
+interface SwapItem {
+  g: THREE.Group;
+  a: Pose;
+  b: Pose;
+  bulge: number;
+}
+
 interface Station {
   g: THREE.Group;
   takes: Take[];
   postOf: number[];
-  posts: Array<{ pos: THREE.Vector3; rotY: number; s: number }> | null;
-  park?: { pos: THREE.Vector3; rotY: number; s: number };
-  swap: {
-    t0: number;
-    dur: number;
-    items: Array<{
-      g: THREE.Group;
-      a: { pos: THREE.Vector3; rotY: number; s: number };
-      b: { pos: THREE.Vector3; rotY: number; s: number };
-      bulge: number;
-    }>;
-  } | null;
+  posts: Pose[] | null;
+  park?: Pose;
+  swap: { t0: number; dur: number; items: SwapItem[] } | null;
   sideMat: THREE.MeshBasicMaterial;
 }
 
@@ -104,6 +121,7 @@ interface Elements {
   sceneStats?: HTMLElement;
   heads?: HTMLElement[];
   exps?: HTMLElement[];
+  takes?: Array<HTMLElement | null>;
   ctas?: HTMLAnchorElement[];
   outroCta?: HTMLAnchorElement;
 }
@@ -132,6 +150,8 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   let lastUser = 0;
   let lastScrollEvt = 0;
   let _snapping = false;
+  let scrollDir = 0;
+  let _pPrev: number | null = null;
 
   let snapAbort: (() => void) | null = null;
   let _sw: { x: number; y: number } | null = null;
@@ -181,7 +201,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   let _panelI: number | null = null;
   let _railShift = 0;
 
-  let _smV: number | null = null;
+  let _fV: number | null = null;
   let _warp: number | null = null;
   let _px: number | undefined;
 
@@ -552,34 +572,42 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     return hit ? hit.object.userData : null;
   }
 
+  function poseOf(g: THREE.Group): Pose {
+    return { pos: g.position.clone(), rotY: g.rotation.y, s: g.scale.x };
+  }
+
+  function restPose(st: Station, ti: number) {
+    const p = st.postOf[ti];
+    return p >= st.posts!.length ? st.park! : st.posts![p];
+  }
+
   function promote(si: number, ti: number) {
     const st = stations[si];
     const from = heroIdx[si];
     if (!st || !st.posts || ti === from || ti >= st.takes.length) return;
+
+    const inFlight = new Map<THREE.Group, Pose>();
     if (st.swap) {
+      st.swap.items.forEach((it) => inFlight.set(it.g, poseOf(it.g)));
       st.swap = null;
-      applyPosts(st);
     }
+    const liveOr = (g: THREE.Group, fallback: Pose) =>
+      inFlight.get(g) ?? fallback;
 
     const nP = st.posts.length;
     const pF = st.postOf[ti];
-    const items: Array<{
-      g: THREE.Group;
-      a: { pos: THREE.Vector3; rotY: number; s: number };
-      b: { pos: THREE.Vector3; rotY: number; s: number };
-      bulge: number;
-    }> = [];
+    const items: SwapItem[] = [];
 
     if (pF < nP) {
       items.push({
         g: st.takes[ti].grp,
-        a: st.posts[pF],
+        a: liveOr(st.takes[ti].grp, st.posts[pF]),
         b: st.posts[0],
         bulge: 7,
       });
       items.push({
         g: st.takes[from].grp,
-        a: st.posts[0],
+        a: liveOr(st.takes[from].grp, st.posts[0]),
         b: st.posts[pF],
         bulge: -4.5,
       });
@@ -590,20 +618,20 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       const evict = st.postOf.findIndex((p) => p === pD);
       items.push({
         g: st.takes[ti].grp,
-        a: st.park!,
+        a: liveOr(st.takes[ti].grp, st.park!),
         b: st.posts[0],
         bulge: 7,
       });
       items.push({
         g: st.takes[from].grp,
-        a: st.posts[0],
+        a: liveOr(st.takes[from].grp, st.posts[0]),
         b: st.posts[pD],
         bulge: -4.5,
       });
       if (evict >= 0 && evict !== from && evict !== ti) {
         items.push({
           g: st.takes[evict].grp,
-          a: st.posts[pD],
+          a: liveOr(st.takes[evict].grp, st.posts[pD]),
           b: st.park!,
           bulge: -3,
         });
@@ -613,6 +641,12 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       st.postOf[from] = pD;
     }
 
+    st.takes.forEach((en, i) => {
+      const stranded = inFlight.get(en.grp);
+      if (!stranded || items.some((it) => it.g === en.grp)) return;
+      items.push({ g: en.grp, a: stranded, b: restPose(st, i), bulge: 0 });
+    });
+
     items.forEach((it) => {
       it.g.visible = true;
     });
@@ -620,6 +654,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     st.swap = { t0: performance.now(), dur: 620, items };
     heroIdx = heroIdx.slice();
     heroIdx[si] = ti;
+    markTake(si, ti);
     syncVideos();
   }
 
@@ -632,17 +667,53 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     promote(si, (heroIdx[si] + dir + n) % n);
   }
 
+  function dockHold() {
+    return narrow ? DOCK_HOLD_NARROW : DOCK_HOLD_WIDE;
+  }
+
+  function legHold(k: number) {
+    const h = dockHold();
+    return [k > 0 ? h : 0, k < D.length ? h : 0];
+  }
+
   function legAt(p: number) {
     let k = 0;
     while (k < segB.length - 2 && p > segB[k + 1]) k++;
     const w = segB[k + 1] - segB[k];
-    let t = Math.max(0, Math.min(1, w > 0 ? (p - segB[k]) / w : 0));
-    const s = t - (0.18 * Math.sin(2 * Math.PI * t)) / (2 * Math.PI);
-    return [k, t, arcStops[k] + (arcStops[k + 1] - arcStops[k]) * s];
+    const t = Math.max(0, Math.min(1, w > 0 ? (p - segB[k]) / w : 0));
+    const [hIn, hOut] = legHold(k);
+    const u = Math.max(0, Math.min(1, (t - hIn) / (1 - hIn - hOut)));
+    const s = u - (0.18 * Math.sin(2 * Math.PI * u)) / (2 * Math.PI);
+    return [k, u, arcStops[k] + (arcStops[k + 1] - arcStops[k]) * s];
   }
 
   function dockP(i: number) {
     return segB.length > i + 1 ? segB[i + 1] : 0.5;
+  }
+
+  function holdRange(i: number): [number, number] {
+    const h = dockHold();
+    const dock = dockP(i);
+    const next = segB.length > i + 2 ? segB[i + 2] : 1;
+    return [dock - h * (dock - segB[i]), dock + h * (next - dock)];
+  }
+
+  function restZones(): Array<[number, number]> {
+    return [[0, 0], ...D.map((_, i) => holdRange(i)), [1, 1]];
+  }
+
+  function snapTarget(at: number, dir: number) {
+    const zones = restZones();
+    for (const [lo, hi] of zones) if (at >= lo && at <= hi) return at;
+
+    let k = 0;
+    zones.forEach(([, hi], i) => {
+      if (hi < at) k = i;
+    });
+    const a = zones[k][1];
+    const b = zones[k + 1][0];
+    const cut = dir > 0 ? SNAP_BIAS : dir < 0 ? 1 - SNAP_BIAS : 0.5;
+    return (at - a) / (b - a) < cut ? a : b;
   }
 
   function getScroller() {
@@ -680,12 +751,18 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     return { sc, max, top };
   }
 
-  function startSnap(stop: number, dur = 640) {
+  function startSnap(stop: number, fixedDur?: number) {
     if (snapAbort) snapAbort();
     const { sc, max } = scrollMetrics();
     const from = sc.scrollTop;
     const delta = (stop - p) * max;
     if (Math.abs(delta) < 1) return;
+    const dur =
+      fixedDur ??
+      Math.max(
+        SNAP_MS_MIN,
+        Math.min(SNAP_MS_MAX, Math.abs(delta) * SNAP_MS_PER_PX),
+      );
     const t0 = performance.now();
     _snapping = true;
     let raf: number;
@@ -718,6 +795,14 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   function markActive(active: number | null) {
     (els.heads || []).forEach((el, i) => {
       if (el) el.dataset.active = String(i === active);
+    });
+  }
+
+  function markTake(si: number, ti: number) {
+    const strip = els.takes?.[si];
+    if (!strip) return;
+    strip.querySelectorAll<HTMLElement>("[data-dot]").forEach((dot, i) => {
+      dot.dataset.on = String(i === ti);
     });
   }
 
@@ -758,6 +843,10 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     els.ctas = Array.from(
       root.querySelectorAll<HTMLAnchorElement>('[data-ref="ctas"]'),
     );
+    els.takes = els.exps.map((el) =>
+      el.querySelector<HTMLElement>('[data-ref="takes"]'),
+    );
+    heroIdx.forEach((ti, si) => markTake(si, ti));
 
     const bindPick = (el: HTMLElement | undefined, station: number) => {
       if (!el) return;
@@ -1055,22 +1144,20 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       sm = p;
     }
 
+    if (!_snapping) {
+      const dp = p - (_pPrev ?? p);
+      if (Math.abs(dp) > SNAP_DIR_DEADBAND) scrollDir = Math.sign(dp);
+    }
+    _pPrev = p;
+
     if (
       (props.snap ?? true) &&
       !_snapping &&
-      now - lastScrollEvt > 180 &&
-      now - lastUser > 260
+      now - lastScrollEvt > SNAP_SCROLL_IDLE_MS &&
+      now - lastUser > SNAP_IDLE_MS
     ) {
-      let best = -1;
-      let bd = 1;
-      for (let i = 0; i < D.length; i++) {
-        const q = Math.abs(p - dockP(i));
-        if (q < bd) {
-          bd = q;
-          best = dockP(i);
-        }
-      }
-      if (best >= 0 && bd < 0.075 && bd > 0.0015) startSnap(best);
+      const stop = snapTarget(p, scrollDir);
+      if (Math.abs(stop - p) > 0.0015) startSnap(stop);
     }
 
     const kP = 1 - Math.exp(-dt * 0.0032);
@@ -1090,7 +1177,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       .lerp(lookB[lk + 1], ease)
       .lerp(lookM[lk], bell * 0.8);
 
-    const o0 = segB[segB.length - 2] + 0.06;
+    const o0 = holdRange(D.length - 1)[1];
     const oT = Math.max(0, Math.min(1, (sm - o0) / (1 - o0)));
 
     const fovT = fovB[lk] + (fovB[lk + 1] - fovB[lk]) * ease + bell * 1.5;
@@ -1117,7 +1204,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     let bestDf = -1;
 
     stations.forEach((st, i) => {
-      const df = Math.max(0, 1 - Math.abs(sm - dockP(i)) / 0.055);
+      const df = Math.max(0, 1 - Math.abs(f - arcStops[i + 1]) / DOCK_ARC);
       if (df > bestDf) {
         bestDf = df;
         bestI = i;
@@ -1209,9 +1296,9 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       if (!_rowO.length) _rowO = E.exps.map(() => 0);
 
       if (bestDf > 0.35) _panelI = bestI;
-      const pFirst = dockP(0);
-      const pLast = dockP(D.length - 1);
-      if (sm < pFirst - 0.05 || sm > pLast + 0.05) _panelI = null;
+      const panelFrom = holdRange(0)[0] - PANEL_KEEP;
+      const panelTo = holdRange(D.length - 1)[1] + PANEL_KEEP;
+      if (sm < panelFrom || sm > panelTo) _panelI = null;
 
       if (_panelI !== activeI) {
         activeI = _panelI;
@@ -1260,9 +1347,9 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
 
     dust!.position.x = Math.sin(tms * 0.00007) * 2;
 
-    if (_smV == null) _smV = sm;
-    const vRaw = Math.min(1, Math.abs(sm - _smV) * 42);
-    _smV = sm;
+    if (_fV == null) _fV = f;
+    const vRaw = Math.min(1, Math.abs(f - _fV) * WARP_ARC_GAIN);
+    _fV = f;
 
     if (_warp == null) _warp = 0;
     _warp += (vRaw - _warp) * (vRaw > _warp ? 0.3 : 0.055);
