@@ -21,7 +21,10 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@tabsircg/analytics/middleware": [
+        "../../packages/analytics/src/middleware/index.ts"
+      ]
     }
   },
   "include": [
