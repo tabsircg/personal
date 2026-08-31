@@ -2,62 +2,69 @@ import { MetadataRoute } from "next";
 import { getBlogNav } from "@/lib/posts";
 import { SITE_URL } from "@/lib/identity";
 import { SYMPTOMS } from "@/content/services";
+import { lastModifiedFor } from "@/content/page-updates";
 
 const HOMEPAGE_IMAGES = [`${SITE_URL}/headshot.webp`, `${SITE_URL}/og.jpg`];
-
-export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogs = await getBlogNav();
 
+  const blogTimestamps = blogs
+    .map((blog) => new Date(blog.updatedAt ?? blog.publishedAt).getTime())
+    .filter((time) => Number.isFinite(time));
+
+  const newestBlog = blogTimestamps.length
+    ? { lastModified: new Date(Math.max(...blogTimestamps)) }
+    : {};
+
   const staticEntries: MetadataRoute.Sitemap = [
     {
       url: SITE_URL,
-      lastModified: new Date(),
+      ...lastModifiedFor("/"),
       changeFrequency: "weekly",
       priority: 1,
       images: HOMEPAGE_IMAGES,
     },
     {
       url: `${SITE_URL}/blog`,
-      lastModified: new Date(),
+      ...newestBlog,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/services`,
-      lastModified: new Date(),
+      ...lastModifiedFor("/services"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     ...SYMPTOMS.map((symptom) => ({
       url: `${SITE_URL}/services/${symptom.slug}`,
-      lastModified: new Date(),
+      ...lastModifiedFor(`/services/${symptom.slug}`),
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
     {
       url: `${SITE_URL}/projects/postchart`,
-      lastModified: new Date(),
+      ...lastModifiedFor("/projects/postchart"),
       changeFrequency: "monthly",
       priority: 0.8,
       images: [`${SITE_URL}/projects/postchart/og.jpg`],
     },
     {
       url: `${SITE_URL}/privacy`,
-      lastModified: new Date(),
+      ...lastModifiedFor("/privacy"),
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/terms`,
-      lastModified: new Date(),
+      ...lastModifiedFor("/terms"),
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/refund-policy`,
-      lastModified: new Date(),
+      ...lastModifiedFor("/refund-policy"),
       changeFrequency: "yearly",
       priority: 0.3,
     },
