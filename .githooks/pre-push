@@ -3,23 +3,36 @@ set -uo pipefail
 
 root="$(git rev-parse --show-toplevel)"
 guard="$root/scripts/analytics-version-guard.sh"
-
-[ -f "$guard" ] || exit 0
+deploy="$root/scripts/deploy-worker.sh"
 
 zero="0000000000000000000000000000000000000000"
 status=0
+rejected=()
 
 while read -r _local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue
   [ "$remote_ref" = "refs/heads/main" ] || continue
 
-  if ! bash "$guard" "$remote_sha" "$local_sha"; then
+  if [ -f "$guard" ] && ! bash "$guard" "$remote_sha" "$local_sha" </dev/null; then
+    rejected+=("@tabsircg/analytics is out of sync with npm")
+    status=1
+    continue
+  fi
+
+  if [ -f "$deploy" ] && ! bash "$deploy" "$remote_sha" "$local_sha" </dev/null; then
+    rejected+=("the analytics worker did not reach Cloudflare")
     status=1
   fi
 done
 
 if [ "$status" -ne 0 ]; then
-  echo "push rejected: @tabsircg/analytics is out of sync with npm. Override with --no-verify." >&2
+  {
+    echo
+    for reason in "${rejected[@]}"; do
+      echo "push rejected: ${reason}"
+    done
+    echo "Override with --no-verify."
+  } >&2
 fi
 
 exit $status
