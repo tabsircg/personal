@@ -178,7 +178,7 @@ Publishing a draft:
 | `hooks/` | Client SWR wrappers; `useCustomSWR` enforces the `ApiResponse` envelope |
 | `stores/` | Zustand: `BlogEditorStore`, `SiteConfigStore`, `PortfolioStore`, `UIStore` |
 | `components/` | `blog-site/`, `write-post/`, `managePosts/`, `portfolio/`, `dashboard/`, `ui/` |
-| `scripts/seed/` | Firestore seeders — `pnpm seed:firestore` |
+| `scripts/mirrorProduction.ts` | Copies production Firestore into the emulator — `pnpm mirror:firestore` |
 | `scripts/migrate*` | One-off backfills. Run `dryRun: true` first |
 | `proxy.ts` | Next 16 middleware. Gates by JWT cookie or `serverToken` |
 

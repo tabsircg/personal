@@ -97,7 +97,7 @@ SERVER_TOKEN=...   # must match admin's
 
 ```bash
 cd apps/admin && pnpm emulators   # Firebase emulators
-pnpm seed:firestore               # seed local Firestore
+pnpm mirror:firestore             # copy production Firestore into the emulator
 pnpm seed:analytics               # seed Tinybird
 ```
 
@@ -113,7 +113,8 @@ pnpm seed:analytics               # seed Tinybird
 | `pnpm build` | Build both |
 | `pnpm tc` | Typecheck both |
 | `pnpm test` | vitest in every workspace |
-| `pnpm seed:firestore` / `pnpm seed:analytics` | Seed data |
+| `pnpm mirror:firestore` | Copy production Firestore into the local emulator |
+| `pnpm seed:analytics` | Seed Tinybird |
 | `pnpm clean:pnpm` | Nuke `node_modules` + lockfile, reinstall |
 
 ---

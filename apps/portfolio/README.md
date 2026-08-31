@@ -13,7 +13,7 @@ pnpm tc                 # typecheck
 pnpm test               # vitest
 ```
 
-Admin must be reachable at `ADMIN_ORIGIN` for anything to render. Running portfolio alone? Run `pnpm seed:firestore` from the root first so admin has something to serve.
+Admin must be reachable at `ADMIN_ORIGIN` for anything to render. Running portfolio alone? Run `pnpm mirror:firestore` from the root first so admin has something to serve.
 
 ## Environment
 
