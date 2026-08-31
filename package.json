@@ -1,7 +1,6 @@
 {
   "name": "tabsircg-workspace",
   "private": true,
-  "packageManager": "pnpm@11.13.0",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "dev:admin": "pnpm --filter admin dev",
