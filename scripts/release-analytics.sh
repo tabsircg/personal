@@ -13,7 +13,12 @@ if npm view "${name}@${version}" version >/dev/null 2>&1; then
 fi
 
 if ! npm whoami >/dev/null 2>&1; then
-  echo "Not logged in to npm. Run 'npm login' first." >&2
+  {
+    echo "npm rejected the stored credentials. The token in ~/.npmrc is missing or expired."
+    echo "Replace it with:"
+    echo
+    echo "    npm config set //registry.npmjs.org/:_authToken <token>"
+  } >&2
   exit 1
 fi
 
@@ -24,7 +29,8 @@ pnpm --filter "$name" build
 staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
 pnpm --filter "$name" pack --pack-destination "$staging"
-npm publish "${staging}/tabsircg-analytics-${version}.tgz" --access public
+npm publish "${staging}/tabsircg-analytics-${version}.tgz" --access public \
+  ${NPM_OTP:+--otp="$NPM_OTP"}
 
 echo "Waiting for unpkg to serve ${version}"
 for _ in $(seq 1 30); do
