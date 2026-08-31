@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { ToyMount } from "./types";
 import { projectsData } from "@/content/projects";
+import { createDwellReporter } from "./dwell";
 
 type Props = {
   snap: boolean;
@@ -131,6 +132,12 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
   const D = projectsData;
   const pickCleanups: Array<() => void> = [];
   let activeI: number | null = null;
+  const dwell = createDwellReporter(section, "project_viewed", "project");
+
+  const projectSlug = (i: number) =>
+    els.exps?.[i]
+      ?.querySelector<HTMLElement>("[data-cgd-goal-project]")
+      ?.getAttribute("data-cgd-goal-project") ?? null;
 
   let alive = true;
   let offscreen = false;
@@ -1303,6 +1310,10 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
       if (_panelI !== activeI) {
         activeI = _panelI;
         markActive(activeI);
+        dwell.focus(
+          activeI === null ? null : projectSlug(activeI),
+          activeI ?? 0,
+        );
         if (activeI !== null) section.dataset.active = String(activeI);
       }
 
@@ -1403,6 +1414,7 @@ export const mountProjectsDolly: ToyMount<Props> = (root, props) => {
     },
     destroy() {
       alive = false;
+      dwell.destroy();
 
       pickCleanups.forEach((off) => off());
       pickCleanups.length = 0;

@@ -1,10 +1,19 @@
 import type { ToyMount } from "./types";
 import { readAccent, readToken } from "./accent";
+import { createDwellReporter } from "./dwell";
 
 type Props = Record<string, never>;
 
 export const mountServicesDial: ToyMount<Props> = (root) => {
   let idx = Number(root.dataset.active) || 0;
+  const dwell = createDwellReporter(root, "service_viewed", "service");
+
+  const serviceSlug = (i: number) =>
+    root
+      .querySelector<HTMLElement>(
+        `[data-order-panel="${i}"] [data-cgd-goal-service]`,
+      )
+      ?.getAttribute("data-cgd-goal-service") ?? null;
   let faqOpen = 0;
   let a = idx * (Math.PI / 2);
   let target = a;
@@ -574,6 +583,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
       const prevIdx = idx;
       idx = newIdx;
       root.dataset.active = String(idx);
+      dwell.focus(serviceSlug(idx), idx);
       updateLabelColors();
       rollValues(prevIdx, idx);
     }
@@ -609,6 +619,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
   }
 
   root.dataset.active = String(idx);
+  dwell.focus(serviceSlug(idx), idx);
   updateLabelColors();
   ro = new ResizeObserver(() => poke());
   ro.observe(root);
@@ -628,6 +639,7 @@ export const mountServicesDial: ToyMount<Props> = (root) => {
     },
     destroy() {
       dead = true;
+      dwell.destroy();
       settleOdo();
       if (ro) ro.disconnect();
       if (raf !== undefined) cancelAnimationFrame(raf);
