@@ -29,7 +29,11 @@ export function Services({ showPrices = true }: Props) {
             <canvas data-ref="overlay" className="services__overlay" />
 
             <div className="services__intro">
-              <h2 className="services__title">
+              <h2
+                className="services__title"
+                data-cgd-scroll="offer_seen"
+                data-cgd-scroll-threshold="0.5"
+              >
                 WHAT I CAN <span>HELP WITH.</span>
               </h2>
             </div>
@@ -134,6 +138,8 @@ export function Services({ showPrices = true }: Props) {
                           <Link
                             href={`/services/${symptom.slug}`}
                             className="cta cta--primary"
+                            data-cgd-goal="service_opened"
+                            data-cgd-goal-service={symptom.slug}
                           >
                             [ START WITH THIS → ]
                           </Link>

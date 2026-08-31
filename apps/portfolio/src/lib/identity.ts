@@ -1,4 +1,9 @@
 export const SITE_URL = "https://tabsircg.com";
+export const SITE_DOMAIN = new URL(SITE_URL).host;
+
+export const ANALYTICS_WEBSITE_ID = "4b806cdc-0b52-4ead-9840-dd92c7152114";
+export const ANALYTICS_SCRIPT_URL =
+  "https://unpkg.com/@tabsircg/analytics@2/dist/cgd.js";
 
 export const PERSON_NAME = "Tabsir Ahammed";
 export const BRAND_NAME = "Tabsir CG";

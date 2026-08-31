@@ -107,7 +107,12 @@ export function About() {
         </p>
 
         <div className="about__sidebar">
-          <Link className="cta" href={DRAFTS.about}>
+          <Link
+            className="cta"
+            href={DRAFTS.about}
+            data-cgd-goal="contact_email"
+            data-cgd-goal-source="about"
+          >
             START THE CONVERSATION →
           </Link>
         </div>

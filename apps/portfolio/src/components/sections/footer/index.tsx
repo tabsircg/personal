@@ -44,6 +44,8 @@ export function Footer() {
             <Link
               href={DRAFTS.footer}
               className="cta cta--quiet cta--lg footer__email"
+              data-cgd-goal="contact_email"
+              data-cgd-goal-source="footer"
             >
               hello@tabsircg.com →
             </Link>
@@ -168,7 +170,12 @@ export function Footer() {
                 <span className="tile__handle">tabsircg</span>
               </span>
             </Outbound>
-            <Outbound href={DRAFTS.whatsapp} className="tile tile--accent">
+            <Outbound
+              href={DRAFTS.whatsapp}
+              className="tile tile--accent"
+              data-cgd-goal="contact_whatsapp"
+              data-cgd-goal-source="footer"
+            >
               <span className="tile__icon tile__icon--accent">
                 <BrandMark name="whatsapp" />
               </span>

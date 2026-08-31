@@ -18,7 +18,12 @@ export function Projects() {
 
           <div className="projects__vignette" />
 
-          <div data-ref="header" className="projects__header">
+          <div
+            data-ref="header"
+            className="projects__header"
+            data-cgd-scroll="work_seen"
+            data-cgd-scroll-threshold="0.5"
+          >
             <h2 className="projects__title">
               THINGS I&rsquo;VE
               <br />
@@ -90,6 +95,8 @@ export function Projects() {
                           <Link
                             href={proj.caseStudy}
                             className="cta cta--ghost"
+                            data-cgd-goal="case_study_opened"
+                            data-cgd-goal-project={proj.caseStudy.split("/").pop()}
                           >
                             CASE STUDY
                           </Link>
@@ -125,6 +132,8 @@ export function Projects() {
               data-ref="outroCta"
               href={DRAFTS.projectsOutro}
               className="cta projects__outro-cta"
+              data-cgd-goal="contact_email"
+              data-cgd-goal-source="work"
             >
               START YOURS →
             </Link>

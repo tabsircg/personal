@@ -500,7 +500,14 @@ export default async function CaseStudyPage({ params }: Params) {
           {study.writeUp ? (
             <Link href={study.writeUp.href}>{study.writeUp.label}</Link>
           ) : null}
-          <Link href={caseStudyDraft(`${study.wordmark.a}${study.wordmark.b}`)}>Contact</Link>
+          <Link
+            href={caseStudyDraft(`${study.wordmark.a}${study.wordmark.b}`)}
+            data-cgd-goal="contact_email"
+            data-cgd-goal-source="case_study"
+            data-cgd-goal-project={slug}
+          >
+            Contact
+          </Link>
         </div>
       </footer>
 

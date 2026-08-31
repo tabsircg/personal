@@ -15,6 +15,7 @@
     "@open-notion/assets": "^1.4.3",
     "@open-notion/serializers": "^1.6.3",
     "@phosphor-icons/react": "catalog:",
+    "@tabsircg/analytics": "workspace:*",
     "@tabsircg/schemas": "workspace:*",
     "clsx": "catalog:",
     "lucide-react": "^0.544.0",

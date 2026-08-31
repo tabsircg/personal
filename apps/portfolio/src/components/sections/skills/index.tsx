@@ -41,7 +41,12 @@ export function Skills() {
             <button className="cta cta--ghost" data-action="reshuffle">
               DROP AGAIN ↺
             </button>
-            <Link className="cta" href={DRAFTS.skills}>
+            <Link
+              className="cta"
+              href={DRAFTS.skills}
+              data-cgd-goal="contact_email"
+              data-cgd-goal-source="skills"
+            >
               PUT IT TO WORK →
             </Link>
           </div>

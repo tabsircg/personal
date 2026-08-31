@@ -40,10 +40,19 @@ export function Hero() {
           </p>
 
           <div className="hero__actions">
-            <Link className="cta" href="#projects">
+            <Link
+              className="cta"
+              href="#projects"
+              data-cgd-goal="hero_work_cta"
+            >
               [ SEE SHIPPED WORK → ]
             </Link>
-            <Link className="cta cta--quiet" href={DRAFTS.hero}>
+            <Link
+              className="cta cta--quiet"
+              href={DRAFTS.hero}
+              data-cgd-goal="contact_email"
+              data-cgd-goal-source="hero"
+            >
               HELLO@TABSIRCG.COM
             </Link>
           </div>

@@ -226,6 +226,9 @@ export default async function ServiceDetail({ params }: Params) {
                   <Link
                     className="cta cta--primary"
                     href={symptomDraft(symptom.subj)}
+                    data-cgd-goal="contact_email"
+                    data-cgd-goal-source="service_detail"
+                    data-cgd-goal-service={symptom.slug}
                   >
                     [ START WITH THIS → ]
                   </Link>

@@ -140,6 +140,8 @@ export default function ServicesHub() {
               <Link
                 href={DRAFTS.servicesIndex}
                 className="services__footer-link"
+                data-cgd-goal="contact_email"
+                data-cgd-goal-source="services_index"
               >
                 HELLO@TABSIRCG.COM
               </Link>

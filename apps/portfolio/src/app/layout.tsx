@@ -7,8 +7,16 @@ import {
   JetBrains_Mono,
   Instrument_Serif,
 } from "next/font/google";
+import Script from "next/script";
 import { ScrollIsland } from "@/components/ui/scroll-island";
-import { BRAND_NAME, PERSON_NAME, SITE_URL } from "@/lib/identity";
+import {
+  ANALYTICS_SCRIPT_URL,
+  ANALYTICS_WEBSITE_ID,
+  BRAND_NAME,
+  PERSON_NAME,
+  SITE_DOMAIN,
+  SITE_URL,
+} from "@/lib/identity";
 
 const antonFont = Anton({
   weight: "400",
@@ -36,6 +44,8 @@ const instrumentSerifFont = Instrument_Serif({
   subsets: ["latin"],
   style: ["normal", "italic"],
 });
+
+const LOCAL_INGEST_URL = process.env.NEXT_PUBLIC_ANALYTICS_INGEST_URL;
 
 const TITLE = "SaaS Development & Next.js Developer for Hire - Tabsir CG";
 const DESCRIPTION =
@@ -83,6 +93,18 @@ export default function RootLayout({
   return (
     <html lang="en" style={fontVars} suppressHydrationWarning>
       <body>
+        <Script
+          src={ANALYTICS_SCRIPT_URL}
+          strategy="afterInteractive"
+          data-website-id={ANALYTICS_WEBSITE_ID}
+          data-domain={SITE_DOMAIN}
+          {...(LOCAL_INGEST_URL
+            ? {
+                "data-api-url": LOCAL_INGEST_URL,
+                "data-allow-localhost": "true",
+              }
+            : {})}
+        />
         <ScrollIsland />
         <main>{children}</main>
       </body>

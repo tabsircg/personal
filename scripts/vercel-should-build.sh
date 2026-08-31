@@ -13,6 +13,7 @@ fi
 watch=(
   ./
   ../../packages/schemas
+  ../../packages/analytics
   ../../pnpm-lock.yaml
   ../../pnpm-workspace.yaml
   ../../package.json
@@ -21,15 +22,12 @@ exclude=(
   ':(exclude)*.md'
   ':(exclude).claude'
   ':(exclude)../../packages/schemas/*.md'
+  ':(exclude)../../packages/analytics/*.md'
+  ':(exclude)../../packages/analytics/**/*.test.ts'
 )
 
 if [ "$app" = "admin" ]; then
-  watch+=(../../packages/analytics)
-  exclude+=(
-    ':(exclude)src/test'
-    ':(exclude)../../packages/analytics/*.md'
-    ':(exclude)../../packages/analytics/**/*.test.ts'
-  )
+  exclude+=(':(exclude)src/test')
 fi
 
 base="${VERCEL_GIT_PREVIOUS_SHA:-}"
