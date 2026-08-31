@@ -32,9 +32,15 @@ if [ "$app" = "admin" ]; then
   )
 fi
 
-git rev-parse --verify HEAD^ >/dev/null 2>&1 || exit $RUN_BUILD
+base="${VERCEL_GIT_PREVIOUS_SHA:-}"
+[ -n "$base" ] || exit $RUN_BUILD
 
-if git diff --quiet HEAD^ HEAD -- "${watch[@]}" "${exclude[@]}"; then
+has_base() { git cat-file -e "${base}^{commit}" 2>/dev/null; }
+
+has_base || git fetch --quiet --deepen=500 origin 2>/dev/null || true
+has_base || exit $RUN_BUILD
+
+if git diff --quiet "$base" HEAD -- "${watch[@]}" "${exclude[@]}"; then
   exit $SKIP_BUILD
 fi
 
