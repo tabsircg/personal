@@ -8,11 +8,18 @@ import {
 
 const MAX_URL_LENGTH = 2000;
 
+const referrerSchema = z
+  .string()
+  .max(MAX_URL_LENGTH)
+  .nullable()
+  .optional()
+  .transform((value) => value ?? undefined);
+
 const basePayloadSchema = z.object({
   websiteId: z.string().min(1).max(96),
   domain: z.string().min(1).max(253),
   href: z.string().max(MAX_URL_LENGTH),
-  referrer: z.string().max(MAX_URL_LENGTH).nullable().optional(),
+  referrer: referrerSchema,
   viewport: z.object({
     width: z.number(),
     height: z.number(),
@@ -61,7 +68,7 @@ export const crawlPayloadSchema = z.object({
   websiteId: z.string().min(1).max(96),
   domain: z.string().min(1).max(253),
   href: z.string().max(MAX_URL_LENGTH),
-  referrer: z.string().max(MAX_URL_LENGTH).nullable().optional(),
+  referrer: referrerSchema,
   type: z.literal("pageview"),
   bot: z.object({
     name: z.string().min(1).max(64),

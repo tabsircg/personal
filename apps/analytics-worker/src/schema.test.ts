@@ -25,6 +25,12 @@ describe("payloadSchema", () => {
     expect(parse({ type: "pageview" }).success).toBe(true);
   });
 
+  it("drops a null referrer instead of forwarding it to a non-nullable column", () => {
+    const result = parse({ type: "pageview", referrer: null });
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.referrer).toBeUndefined();
+  });
+
   it("accepts a custom event", () => {
     expect(
       parse({ type: "custom", extraData: { eventName: "signup" } }).success,
@@ -172,6 +178,11 @@ describe("crawl payloads", () => {
     const result = payloadSchema.safeParse(crawl);
     expect(result.success).toBe(true);
     expect(result.success && isCrawlPayload(result.data)).toBe(true);
+  });
+
+  it("drops a null referrer the way the browser branch does", () => {
+    const result = payloadSchema.safeParse(crawl);
+    expect(result.success && result.data.referrer).toBeUndefined();
   });
 
   it("rejects a category outside the shared contract", () => {
