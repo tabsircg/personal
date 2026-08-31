@@ -40,13 +40,18 @@ Cloudflare Worker at `analytics.tabsircg.com`. Validates events against a KV ori
 
 #### Releasing `@tabsircg/analytics`
 
-The portfolio loads the tracker from unpkg, so the npm release — not this checkout — is what the live site runs. Releases are automatic and the workspace is not allowed to get ahead of them:
+The portfolio loads the tracker from unpkg, so the npm release — not this checkout — is what the live site runs. Releasing happens locally, before the push:
 
-- Bump `version` in `packages/analytics/package.json` in the same commit as the change. A `pre-push` hook ([.githooks/pre-push](.githooks/pre-push)) blocks a push to `main` that edits the package without bumping; `*.md` and `*.test.ts` don't count.
-- `.github/workflows/analytics-release.yml` typechecks, tests, builds, and publishes the new version to npm with provenance. It reruns the same guard, so `--no-verify` only defers the failure to CI.
-- `.github/workflows/analytics-drift.yml` runs daily and fails if the workspace version, npm's `latest`, and the unpkg URL in `apps/portfolio/src/lib/identity.ts` ever disagree.
+```bash
+# bump "version" in packages/analytics/package.json, then
+pnpm release:analytics
+```
 
-There is no npm token anywhere. Publishing uses npm **trusted publishing** (OIDC): npmjs.com is told which repo and workflow file are allowed to publish the package, and GitHub mints a short-lived credential per run. Configure it once at npmjs.com → the package → *Settings* → *Trusted Publisher*: GitHub Actions, organization `Tabsir99`, repository `personal`, workflow `analytics-release.yml`, no environment. Provenance is then generated automatically.
+That typechecks, tests, builds, packs with pnpm (which rewrites `workspace:*`), publishes, and waits for unpkg to serve the new version. It no-ops if the version is already on npm, so it is safe to re-run.
+
+A `pre-push` hook ([.githooks/pre-push](.githooks/pre-push)) refuses a push to `main` when the workspace has run ahead of the registry — either the package changed without a version bump (`*.md` and `*.test.ts` don't count), or the version in the manifest isn't published yet. It fails open if npm is unreachable, and `--no-verify` bypasses it. The hook arms itself through `core.hooksPath`, set by the root `prepare` script on install.
+
+Publishing uses your own npm login, so `npm login` once and expect a 2FA prompt.
 
 ---
 

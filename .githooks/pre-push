@@ -12,15 +12,14 @@ status=0
 while read -r _local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue
   [ "$remote_ref" = "refs/heads/main" ] || continue
-  [ "$remote_sha" = "$zero" ] && continue
 
-  if ! bash "$guard" "$remote_sha" "$local_sha" >/dev/null; then
+  if ! bash "$guard" "$remote_sha" "$local_sha"; then
     status=1
   fi
 done
 
 if [ "$status" -ne 0 ]; then
-  echo "push rejected locally. Override with --no-verify; CI runs the same check." >&2
+  echo "push rejected: @tabsircg/analytics is out of sync with npm. Override with --no-verify." >&2
 fi
 
 exit $status
