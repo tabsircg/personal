@@ -38,6 +38,16 @@ Cloudflare Worker at `analytics.tabsircg.com`. Validates events against a KV ori
 | `@tabsircg/analytics` | Browser tracker SDK + server-side crawler middleware. Published to npm |
 | `@tabsircg/analytics-mcp` | MCP server exposing the analytics data |
 
+#### Releasing `@tabsircg/analytics`
+
+The portfolio loads the tracker from unpkg, so the npm release — not this checkout — is what the live site runs. Releases are automatic and the workspace is not allowed to get ahead of them:
+
+- Bump `version` in `packages/analytics/package.json` in the same commit as the change. A `pre-push` hook ([.githooks/pre-push](.githooks/pre-push)) blocks a push to `main` that edits the package without bumping; `*.md` and `*.test.ts` don't count.
+- `.github/workflows/analytics-release.yml` typechecks, tests, builds, and publishes the new version to npm with provenance. It reruns the same guard, so `--no-verify` only defers the failure to CI.
+- `.github/workflows/analytics-drift.yml` runs daily and fails if the workspace version, npm's `latest`, and the unpkg URL in `apps/portfolio/src/lib/identity.ts` ever disagree.
+
+There is no npm token anywhere. Publishing uses npm **trusted publishing** (OIDC): npmjs.com is told which repo and workflow file are allowed to publish the package, and GitHub mints a short-lived credential per run. Configure it once at npmjs.com → the package → *Settings* → *Trusted Publisher*: GitHub Actions, organization `Tabsir99`, repository `personal`, workflow `analytics-release.yml`, no environment. Provenance is then generated automatically.
+
 ---
 
 ## Stack

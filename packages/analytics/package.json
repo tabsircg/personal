@@ -1,16 +1,25 @@
 {
   "name": "@tabsircg/analytics",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Analytics tracker",
   "type": "module",
   "scripts": {
     "test": "vitest run",
     "build": "tsup",
-    "tc": "tsc --noEmit"
+    "tc": "tsc --noEmit",
+    "prepack": "tsup"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tabsir99/personal.git",
+    "directory": "packages/analytics"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist",
     "global.d.ts",
