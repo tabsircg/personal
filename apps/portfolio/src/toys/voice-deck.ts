@@ -66,8 +66,8 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
   let flying: number | null = null;
   let flyT = 0;
   let t = 0;
-  let paused = false;
-  let sound = false;
+  let paused = true;
+  let sound = true;
   let px = 0;
   let py = 0;
   let tpx = 0;
@@ -158,7 +158,6 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
         c.video.style.display = "block";
         if (c.canvas) c.canvas.style.display = "none";
         c.video.muted = true;
-        if (order[0] === c.i) c.video.play().catch(() => {});
         c.video.addEventListener("loadedmetadata", () => {
           c.duration = c.video?.duration || c.duration;
         });
@@ -337,6 +336,7 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
       if (paused) {
         c.video.pause();
       } else {
+        c.video.muted = !sound;
         c.video.play().catch(() => {});
       }
     }
@@ -370,7 +370,6 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
 
   const onFront = () => {
     t = 0;
-    paused = false;
     if (cards) applySizes();
     const f = order[0];
     blocks.forEach((b, i) => {
@@ -394,7 +393,7 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
         c.video.muted = !(sound && c.i === f);
         if (c.i === f) {
           c.video.currentTime = 0;
-          c.video.play().catch(() => {});
+          if (!paused) c.video.play().catch(() => {});
         } else {
           c.video.pause();
         }
@@ -640,8 +639,8 @@ export const mountVoiceDeck: ToyMount<Props> = (root, props) => {
     flying = null;
     flyT = 0;
     t = 0;
-    paused = false;
-    sound = false;
+    paused = true;
+    sound = true;
     px = 0;
     py = 0;
     tpx = 0;
