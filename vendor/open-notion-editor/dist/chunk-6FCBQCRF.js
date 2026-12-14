@@ -1,0 +1,2 @@
+import {a}from'./chunk-AFDRHZOW.js';import {Separator}from'@base-ui/react/separator';import {jsx}from'react/jsx-runtime';function n({className:r,orientation:t="horizontal",...o}){return jsx(Separator,{"data-slot":"separator",orientation:t,className:a("shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch",r),...o})}export{n as a};//# sourceMappingURL=chunk-6FCBQCRF.js.map
+//# sourceMappingURL=chunk-6FCBQCRF.js.map

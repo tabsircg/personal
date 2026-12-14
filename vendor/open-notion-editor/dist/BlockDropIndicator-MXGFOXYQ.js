@@ -1,0 +1,2 @@
+import {c}from'./chunk-Z4RRPGFC.js';import'./chunk-Z7AFQPR5.js';import {jsx}from'react/jsx-runtime';function d(){let o=c(e=>e.dropTarget),i=c(e=>e.editorContainer);if(!o||!i)return null;let t=o.element.getBoundingClientRect(),r=i.getBoundingClientRect();return jsx("div",{className:"pointer-events-none absolute rounded-md bg-blue-500/10 ring-1 ring-blue-500/30",style:{top:t.top-r.top,left:t.left-r.left,width:t.width,height:t.height}})}export{d as BlockDropIndicator};//# sourceMappingURL=BlockDropIndicator-MXGFOXYQ.js.map
+//# sourceMappingURL=BlockDropIndicator-MXGFOXYQ.js.map

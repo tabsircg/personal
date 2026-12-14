@@ -1,0 +1,47 @@
+import { DA, DATA_TYPE } from "./dataAttr";
+import { _renderBlockContent } from "./renderers";
+import { attr, styleAttr } from "./_internal";
+const { type } = DA;
+const html = String.raw;
+export function buildColgroup(table) {
+    const firstRow = table.content?.[0];
+    if (!firstRow)
+        return "";
+    const widths = [];
+    for (const cell of firstRow.content ?? []) {
+        const span = cell.attrs?.colspan ?? 1;
+        const cw = cell.attrs?.colwidth;
+        if (cw && cw.length === span)
+            widths.push(...cw);
+        else
+            for (let i = 0; i < span; i++)
+                widths.push(undefined);
+    }
+    if (widths.every((w) => w === undefined))
+        return "";
+    const cols = widths
+        .map((w) => `<col${styleAttr(w ? `width: ${w}px` : undefined)}>`)
+        .join("");
+    return `<colgroup>${cols}</colgroup>`;
+}
+export async function renderTableCell(node) {
+    const tag = node.type === "tableHeader" ? "th" : "td";
+    const style = node.attrs?.backgroundColor
+        ? `background-color: ${node.attrs.backgroundColor}`
+        : undefined;
+    return `<${tag}${styleAttr(style)}${attr("colspan", node.attrs?.colspan)}${attr("rowspan", node.attrs?.rowspan)}>${await _renderBlockContent(node.content)}</${tag}>`;
+}
+export async function renderTableRow(node) {
+    return `<tr>${(await Promise.all((node.content ?? []).map(renderTableCell))).join("")}</tr>`;
+}
+export async function renderTable(node) {
+    return html `<div${attr(DATA_TYPE, type.tableContainer)}>
+    <table>
+      ${buildColgroup(node)}
+      <tbody>
+        ${(await Promise.all((node.content ?? []).map(renderTableRow))).join("")}
+      </tbody>
+    </table>
+  </div>`;
+}
+//# sourceMappingURL=table.js.map

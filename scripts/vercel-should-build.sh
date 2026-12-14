@@ -17,6 +17,7 @@ watch=(
   ../../pnpm-lock.yaml
   ../../pnpm-workspace.yaml
   ../../package.json
+  ../../vendor
 )
 exclude=(
   ':(exclude)*.md'

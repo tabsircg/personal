@@ -30,3 +30,10 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - premium-ds@0.8.0
+
+overrides:
+  "@open-notion/editor>@open-notion/assets": "file:vendor/open-notion-assets-1.4.2"
+  "@open-notion/assets": "file:vendor/open-notion-assets"
+  "@open-notion/editor": "file:vendor/open-notion-editor"
+  "@open-notion/serializers": "file:vendor/open-notion-serializers"
+  premium-ds: "file:vendor/premium-ds"

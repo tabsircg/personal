@@ -1,0 +1,2 @@
+import {b,a}from'./chunk-Z7AFQPR5.js';import {createContext,useContext,useSyncExternalStore}from'react';var d=createContext(null);function s(){return useContext(d)}var p=()=>()=>{};function T(e){let o=s(),r=o?b(o):null;return useSyncExternalStore(r?.subscribe??p,()=>e(r?.get()??a),()=>e(a))}export{d as a,s as b,T as c};//# sourceMappingURL=chunk-Z4RRPGFC.js.map
+//# sourceMappingURL=chunk-Z4RRPGFC.js.map

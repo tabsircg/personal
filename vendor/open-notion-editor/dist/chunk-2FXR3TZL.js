@@ -1,0 +1,2 @@
+var r=null,o=null,e=null,n=new Set,m=t=>{r=t,o=Object.values(t.emojis);for(let i of n)i();return n.clear(),t};function s(t){return r?(t(),()=>{}):(n.add(t),()=>{n.delete(t);})}async function j(t){if(!e){if(typeof t!="string"){m(t);return}e=fetch(t).then(i=>i.json()).then(m).catch(i=>{throw e=null,i});}return e}function u(){return r}function c(){return o||[]}function l(t,i){return i.find(a=>t===a.name||a.shortcodes.includes(t))}export{s as a,j as b,u as c,c as d,l as e};//# sourceMappingURL=chunk-2FXR3TZL.js.map
+//# sourceMappingURL=chunk-2FXR3TZL.js.map

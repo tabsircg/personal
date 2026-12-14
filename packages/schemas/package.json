@@ -19,6 +19,7 @@
     "@open-notion/editor": "catalog:"
   },
   "devDependencies": {
+    "@open-notion/serializers": "^1.6.3",
     "@types/node": "catalog:"
   }
 }

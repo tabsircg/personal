@@ -23,6 +23,7 @@
     "@devicon/react": "^0.0.3",
     "@modelcontextprotocol/server": "^2.0.0",
     "@open-notion/editor": "catalog:",
+    "@open-notion/serializers": "^1.6.3",
     "@phosphor-icons/react": "catalog:",
     "@tabsircg/analytics": "workspace:*",
     "@tabsircg/schemas": "workspace:*",

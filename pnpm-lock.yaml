@@ -9,9 +9,6 @@ catalogs:
     '@next/bundle-analyzer':
       specifier: ^16.2.6
       version: 16.2.11
-    '@open-notion/editor':
-      specifier: ^1.8.3
-      version: 1.8.4
     '@phosphor-icons/react':
       specifier: ^2.1.10
       version: 2.1.10
@@ -58,6 +55,13 @@ catalogs:
       specifier: ^4.4.3
       version: 4.4.3
 
+overrides:
+  '@open-notion/editor>@open-notion/assets': file:vendor/open-notion-assets-1.4.2
+  '@open-notion/assets': file:vendor/open-notion-assets
+  '@open-notion/editor': file:vendor/open-notion-editor
+  '@open-notion/serializers': file:vendor/open-notion-serializers
+  premium-ds: file:vendor/premium-ds
+
 importers:
 
   .:
@@ -91,8 +95,11 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       '@open-notion/editor':
-        specifier: 'catalog:'
-        version: 1.8.4(@base-ui/react@1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@floating-ui/dom@1.8.0)(@open-notion/serializers@1.6.3(react@19.2.7))(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@tiptap/react@3.29.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        specifier: file:../../vendor/open-notion-editor
+        version: file:vendor/open-notion-editor(@base-ui/react@1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@floating-ui/dom@1.8.0)(@open-notion/serializers@file:vendor/open-notion-serializers(react@19.2.7))(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@tiptap/react@3.29.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@open-notion/serializers':
+        specifier: file:../../vendor/open-notion-serializers
+        version: file:vendor/open-notion-serializers(react@19.2.7)
       '@phosphor-icons/react':
         specifier: 'catalog:'
         version: 2.1.10(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -133,8 +140,8 @@ importers:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       premium-ds:
-        specifier: ^0.8.0
-        version: 0.8.0(motion@12.42.2(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        specifier: file:../../vendor/premium-ds
+        version: file:vendor/premium-ds(motion@12.42.2(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       react:
         specifier: 'catalog:'
         version: 19.2.7
@@ -234,11 +241,11 @@ importers:
   apps/portfolio:
     dependencies:
       '@open-notion/assets':
-        specifier: ^1.4.3
-        version: 1.4.3
+        specifier: file:../../vendor/open-notion-assets
+        version: file:vendor/open-notion-assets
       '@open-notion/serializers':
-        specifier: ^1.6.3
-        version: 1.6.3(react@19.2.7)
+        specifier: file:../../vendor/open-notion-serializers
+        version: file:vendor/open-notion-serializers(react@19.2.7)
       '@phosphor-icons/react':
         specifier: 'catalog:'
         version: 2.1.10(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -375,12 +382,15 @@ importers:
   packages/schemas:
     dependencies:
       '@open-notion/editor':
-        specifier: 'catalog:'
-        version: 1.8.4(@base-ui/react@1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.8))(react@19.2.8))(@floating-ui/dom@1.8.0)(@open-notion/serializers@1.6.3(react@19.2.8))(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@tiptap/react@3.29.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.8))(react@19.2.8))(react-dom@19.2.7(react@19.2.8))(react@19.2.8)
+        specifier: file:../../vendor/open-notion-editor
+        version: file:vendor/open-notion-editor(@base-ui/react@1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.8))(react@19.2.8))(@floating-ui/dom@1.8.0)(@open-notion/serializers@file:vendor/open-notion-serializers(react@19.2.8))(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@tiptap/react@3.29.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.8))(react@19.2.8))(react-dom@19.2.7(react@19.2.8))(react@19.2.8)
       zod:
         specifier: 'catalog:'
         version: 4.4.3
     devDependencies:
+      '@open-notion/serializers':
+        specifier: file:../../vendor/open-notion-serializers
+        version: file:vendor/open-notion-serializers(react@19.2.8)
       '@types/node':
         specifier: 'catalog:'
         version: 24.13.3
@@ -1361,14 +1371,14 @@ packages:
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
 
-  '@open-notion/assets@1.4.2':
-    resolution: {integrity: sha512-XxDZZT3avvS9cbA8+pRufu4LW6THfrz9Hawcr71v+BPRfTu57XRhnheGnalhmF7NMfIPlK88bqOBjZ3W7YFMqg==}
+  '@open-notion/assets@file:vendor/open-notion-assets':
+    resolution: {directory: vendor/open-notion-assets, type: directory}
 
-  '@open-notion/assets@1.4.3':
-    resolution: {integrity: sha512-n5l/2ZCPlzLrIqWdhymBw15eUc2MxvvwwjqE1t043EU+JmlHQrn5+MHZvmJK+QPIo9s+QjnDIEeE6ofgRYBZVw==}
+  '@open-notion/assets@file:vendor/open-notion-assets-1.4.2':
+    resolution: {directory: vendor/open-notion-assets-1.4.2, type: directory}
 
-  '@open-notion/editor@1.8.4':
-    resolution: {integrity: sha512-B3MiqSyhj3oawU6R7o7n80rzXnHc8DcpZ5j9K0hgdsWLglHSOwZ6DNqJt+gbsrwb9Xka1dDsyHhx+eZ8c7mPjQ==}
+  '@open-notion/editor@file:vendor/open-notion-editor':
+    resolution: {directory: vendor/open-notion-editor, type: directory}
     peerDependencies:
       '@base-ui/react': ^1.3.0
       '@open-notion/serializers': 1.6.3
@@ -1378,8 +1388,8 @@ packages:
       react: '>=18'
       react-dom: '>=18'
 
-  '@open-notion/serializers@1.6.3':
-    resolution: {integrity: sha512-t4UZ/FGrIOF6/ZcsuW/D9ngIj/Z80i/6S+xexx5jCRVHugoaUhnnp/9VR0LkOZWZtHOx/YAL58DyfR1eThPsOg==}
+  '@open-notion/serializers@file:vendor/open-notion-serializers':
+    resolution: {directory: vendor/open-notion-serializers, type: directory}
     peerDependencies:
       react: '>=18'
     peerDependenciesMeta:
@@ -4495,8 +4505,8 @@ packages:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
 
-  premium-ds@0.8.0:
-    resolution: {integrity: sha512-vi2UeUkfpdUvea1Mhgbgtjy19zeuXNzjAKalX5MU6TUZVOecONjlqH1/EiL5skdF0MOlu+6+lzXQjgve/ya3Sg==}
+  premium-ds@file:vendor/premium-ds:
+    resolution: {directory: vendor/premium-ds, type: directory}
     hasBin: true
     peerDependencies:
       motion: ^12
@@ -6549,16 +6559,16 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@open-notion/assets@1.4.2': {}
+  '@open-notion/assets@file:vendor/open-notion-assets': {}
 
-  '@open-notion/assets@1.4.3': {}
+  '@open-notion/assets@file:vendor/open-notion-assets-1.4.2': {}
 
-  '@open-notion/editor@1.8.4(@base-ui/react@1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@floating-ui/dom@1.8.0)(@open-notion/serializers@1.6.3(react@19.2.7))(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@tiptap/react@3.29.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+  '@open-notion/editor@file:vendor/open-notion-editor(@base-ui/react@1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@floating-ui/dom@1.8.0)(@open-notion/serializers@file:vendor/open-notion-serializers(react@19.2.7))(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@tiptap/react@3.29.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
     dependencies:
       '@base-ui/react': 1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@devicon/react': 0.0.3
-      '@open-notion/assets': 1.4.2
-      '@open-notion/serializers': 1.6.3(react@19.2.7)
+      '@open-notion/assets': file:vendor/open-notion-assets-1.4.2
+      '@open-notion/serializers': file:vendor/open-notion-serializers(react@19.2.7)
       '@tiptap/core': 3.29.0(@tiptap/pm@3.29.0)
       '@tiptap/extension-blockquote': 3.29.0(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)
       '@tiptap/extension-bold': 3.29.0(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))
@@ -6594,12 +6604,12 @@ snapshots:
     transitivePeerDependencies:
       - '@floating-ui/dom'
 
-  '@open-notion/editor@1.8.4(@base-ui/react@1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.8))(react@19.2.8))(@floating-ui/dom@1.8.0)(@open-notion/serializers@1.6.3(react@19.2.8))(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@tiptap/react@3.29.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.8))(react@19.2.8))(react-dom@19.2.7(react@19.2.8))(react@19.2.8)':
+  '@open-notion/editor@file:vendor/open-notion-editor(@base-ui/react@1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.8))(react@19.2.8))(@floating-ui/dom@1.8.0)(@open-notion/serializers@file:vendor/open-notion-serializers(react@19.2.8))(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@tiptap/react@3.29.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.8))(react@19.2.8))(react-dom@19.2.7(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@base-ui/react': 1.6.0(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.8))(react@19.2.8)
       '@devicon/react': 0.0.3
-      '@open-notion/assets': 1.4.2
-      '@open-notion/serializers': 1.6.3(react@19.2.8)
+      '@open-notion/assets': file:vendor/open-notion-assets-1.4.2
+      '@open-notion/serializers': file:vendor/open-notion-serializers(react@19.2.8)
       '@tiptap/core': 3.29.0(@tiptap/pm@3.29.0)
       '@tiptap/extension-blockquote': 3.29.0(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))(@tiptap/pm@3.29.0)
       '@tiptap/extension-bold': 3.29.0(@tiptap/core@3.29.0(@tiptap/pm@3.29.0))
@@ -6635,7 +6645,7 @@ snapshots:
     transitivePeerDependencies:
       - '@floating-ui/dom'
 
-  '@open-notion/serializers@1.6.3(react@19.2.7)':
+  '@open-notion/serializers@file:vendor/open-notion-serializers(react@19.2.7)':
     dependencies:
       '@react-pdf/renderer': 4.5.1(react@19.2.7)
       '@shikijs/core': 4.3.1
@@ -6646,7 +6656,7 @@ snapshots:
     optionalDependencies:
       react: 19.2.7
 
-  '@open-notion/serializers@1.6.3(react@19.2.8)':
+  '@open-notion/serializers@file:vendor/open-notion-serializers(react@19.2.8)':
     dependencies:
       '@react-pdf/renderer': 4.5.1(react@19.2.8)
       '@shikijs/core': 4.3.1
@@ -9947,7 +9957,7 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  premium-ds@0.8.0(motion@12.42.2(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7):
+  premium-ds@file:vendor/premium-ds(motion@12.42.2(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7):
     dependencies:
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)

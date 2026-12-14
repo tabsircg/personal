@@ -1,0 +1,26 @@
+/* premium-ds base layer - import ONCE at your app root:  import 'premium-ds/styles.css';
+   Fonts, design tokens (:root variables) and the shared `glass` utility.
+
+   Per-component CSS is NOT here on purpose: every component imports its own
+   stylesheet, so the consumer's bundler code-splits and lazy-loads it with the
+   component. This file is only the always-needed global layer.
+   Order matters: fonts - primitives - semantics - shared utilities. */
+
+@import './tokens/fonts.css';
+
+@import './tokens/color.css';
+@import './tokens/typography.css';
+@import './tokens/spacing.css';
+@import './tokens/radius.css';
+@import './tokens/elevation.css';
+@import './tokens/motion.css';
+@import './tokens/glass.css';
+@import './tokens/icons.css';
+@import './tokens/layers.css';
+@import './tokens/avatar.css';
+
+@import './tokens/semantic.css';
+
+/* Cross-cutting frosted-surface utility shared by several unrelated components
+   (badge, toast, select, icon); kept global instead of duplicated per component. */
+@import './components/internal/glass/glass.css';
