@@ -27,6 +27,23 @@ const nextConfig: NextConfig = {
     qualities: [75, 100, 50, 25],
     minimumCacheTTL: 900,
   },
+  async redirects() {
+    return [
+      { source: "/engineering", destination: "/engineering/phase", permanent: false },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/engineering/phase/Phase.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="Phase.apk"' },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+        ],
+      },
+    ];
+  },
 };
 
 export default withAnalyzer(nextConfig);

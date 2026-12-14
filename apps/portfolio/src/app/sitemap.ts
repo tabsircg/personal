@@ -51,6 +51,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       images: [`${SITE_URL}/projects/postchart/og.jpg`],
     },
     {
+      url: `${SITE_URL}/engineering/phase`,
+      ...lastModifiedFor("/engineering/phase"),
+      changeFrequency: "monthly",
+      priority: 0.6,
+      images: [`${SITE_URL}/engineering/phase/og.jpg`],
+    },
+    {
       url: `${SITE_URL}/privacy`,
       ...lastModifiedFor("/privacy"),
       changeFrequency: "yearly",

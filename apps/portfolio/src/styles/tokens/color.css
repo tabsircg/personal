@@ -31,6 +31,10 @@
   --postchart-post: #fa6900;
   --postchart-chart: #69d2e7;
 
+  --phase-tx: #ff5b47;
+  --phase-rx: #34d69c;
+  --phase-beep: #ffb53d;
+
   --accent-base: #59ffa0;
   --accent: var(--accent-base);
   --accent-ink: #04070a;
