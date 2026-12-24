@@ -37,6 +37,19 @@ export const ztalk: CaseStudy = {
           text: "I figured our phones could do it. So I made an app that lets them **talk to each other directly**, and added what we needed there, like a **volume boost** and **noise reduction**.",
         },
         {
+          kind: "clip",
+          clip: {
+            src: "/projects/ztalk/how-it-works.mp4",
+            poster: "/projects/ztalk/how-it-works.webp",
+            width: 1600,
+            height: 900,
+            label:
+              "How ZTalk came about and what it does: two people testing a cable at two panels with no network, then their phones pairing with a code, talking directly, and cutting the echo",
+            hasSound: true,
+          },
+          caption: "The story and the app, in 40 seconds.",
+        },
+        {
           kind: "phones",
           pictures: [
             screen(

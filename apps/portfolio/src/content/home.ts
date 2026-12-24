@@ -86,6 +86,15 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         name: "ZTalk",
         live: { label: "ztalk.zyncat.app", href: "https://ztalk.zyncat.app" },
         text: "A **push-to-talk Android app** for people working in a substation. Phones connect over Wi-Fi or directly to each other, so it **works without internet or a SIM**.",
+        clip: {
+          src: "/projects/ztalk/how-it-works.mp4",
+          poster: "/projects/ztalk/how-it-works.webp",
+          width: 1600,
+          height: 900,
+          label:
+            "How ZTalk came about and what it does: two people testing a cable at two panels with no network, then their phones pairing with a code, talking directly, and cutting the echo",
+          hasSound: true,
+        },
       },
     ],
   },
