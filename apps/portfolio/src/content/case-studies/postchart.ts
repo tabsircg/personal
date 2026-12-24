@@ -1,309 +1,166 @@
 import type { CaseStudy } from "./types";
 
-const bulkScheduler = {
-  src: "/projects/postchart/bulk-scheduler.webp",
-  alt: "PostChart bulk uploader turning a Google Drive folder of videos into a schedule, with a scheduling rule open",
-  cap: "The bulk screen — a Drive folder in, a rule on top, the resulting calendar before anything is committed.",
-  w: 1600,
-  h: 828,
-};
-
-const dashboard = {
-  src: "/projects/postchart/dashboard.webp",
-  alt: "PostChart dashboard showing reach, views, engagements and revenue across a fleet of managed Facebook pages",
-  cap: "The page dashboard as it runs today.",
-  w: 1600,
-  h: 810,
-};
-
 export const postchart: CaseStudy = {
   slug: "postchart",
-  wordmark: { a: "Post", b: "Chart" },
-  srTitle: "- Facebook page management SaaS case study",
-  dek: "A Facebook page-management system built end to end for one client's pod-page operation — five hundred pages, one engineer, ten months.",
-  client: {
-    name: "Eric Bihr",
-    note: "Pod-page media operation — ~500 Facebook pages",
-    monogram: "EB",
-    photo: {
-      src: "https://media.tabsircg.com/portfolio/testimonials/client_eric_profile.webp",
-      alt: "Eric Bihr, founder of PostChart",
-    },
-  },
+  name: "PostChart",
+  live: { label: "postchart.com", href: "https://postchart.com" },
+  intro:
+    "A tool that schedules posts for 500 Facebook pages. I built it alone for one client, Eric Bihr.",
   facts: [
-    { label: "Role", value: "Solo — design, build, ship" },
-    { label: "Timeline", value: "Ten months — 2025-26" },
-    { label: "Sector", value: "Social media SaaS" },
-    { label: "Stack", value: "React · Node · MongoDB · Redis" },
+    { label: "My part", value: "All of it" },
+    { label: "Time", value: "Ten months, 2025 to 2026" },
+    { label: "Built with", value: "React, Node, MongoDB, Redis" },
+    { label: "Posts", value: "About 10,000 a month" },
+    { label: "Uploads", value: "27,736 by August 2026" },
   ],
-  band: {
-    title: "What it runs in production",
-    stats: [
-      { n: 27736, label: "Uploads pushed through the scheduler" },
-      { n: 500, label: "Facebook pages under management" },
-      { n: 10, unit: "K", label: "Posts scheduled a month" },
-      { n: 100, unit: "+", label: "Operator accounts" },
-    ],
-  },
-  chapters: [
+  sections: [
     {
-      id: "context",
-      title: "Context",
-      kicker: "Where it started",
+      title: "The problem",
       blocks: [
         {
-          k: "prose",
-          text: "Eric Bihr runs pod pages — Facebook pages that push hundreds of reaction-driven videos a month, with several operators working the same page on a rotation. When he found me the whole operation lived in a Google Drive folder, a spreadsheet of posting times, and a rotation only he could see. Every post was hand-placed: download the clip, open the page, write the caption, set the time, log it somewhere else.",
+          kind: "text",
+          text: "Eric runs Facebook pages that post hundreds of videos a month, and several people work on the same page. When he found me on Upwork, all of it lived in a Google Drive folder and a spreadsheet of posting times.",
         },
         {
-          k: "matrix",
-          caption:
-            "What the operation needed, against the tools already on the market",
-          head: ["Requirement", "Buffer", "Meta Business Suite"],
+          kind: "text",
+          text: "Every post was done by hand. Download the clip, open the page, write the caption, set the time, then write it down somewhere else. The tools he tried didn't cover what he needed.",
+        },
+        {
+          kind: "table",
+          head: ["He needed", "Buffer", "Meta"],
           rows: [
-            {
-              need: "Bulk upload straight from a Drive folder",
-              cells: ["No", "No"],
-            },
-            {
-              need: "Evergreen recycling on an interval",
-              cells: ["Partial", "No"],
-            },
-            {
-              need: "Per-operator attribution on a shared page",
-              cells: ["No", "No"],
-            },
-            {
-              need: "Collision locks inside one page",
-              cells: ["No", "No"],
-            },
-            {
-              need: "Cost at five hundred pages",
-              cells: ["Per page", "Free, manual"],
-            },
+            ["Upload from a Drive folder", "No", "No"],
+            ["Post old videos again", "Partly", "No"],
+            ["See who posted what", "No", "No"],
+            ["Two posts never clash", "No", "No"],
+            ["Price for 500 pages", "Per page", "Free"],
           ],
-        },
-        {
-          k: "prose",
-          text: "Nothing he had tried covered it. The tools that came closest price per page, and at five hundred pages that arithmetic ends the conversation on its own. He hired me off Upwork to build the one that would, and the brief was blunt: five hundred pages, several operators, no spreadsheet.",
         },
       ],
     },
     {
-      id: "approach",
-      title: "Approach",
-      kicker: "Two weeks before any code",
+      title: "Before the code",
       blocks: [
         {
-          k: "prose",
-          text: "I spent the first two weeks not writing code. I watched the actual workflow — where a clip came from, who touched it, what got typed twice — and the problem was never missing information. It was missing sequence. Every tool in the stack was fine on its own; the operation lost its hours in the seams between them.",
+          kind: "text",
+          text: "I didn't write any code for the first two weeks. I watched how they worked: where a clip came from, who touched it, and what got typed twice. After that the goal was simple. Someone should be able to take a folder of 50 clips and schedule all of them without opening a second tab.",
         },
         {
-          k: "flow",
-          label: "The lifecycle one clip travels, end to end",
+          kind: "steps",
           steps: [
-            { name: "Drive folder", note: "where editors drop clips" },
-            { name: "Bulk import", note: "the whole folder, one screen" },
-            { name: "Rules", note: "spacing, windows, recycling" },
-            { name: "Queue", note: "one slot per page per minute" },
-            { name: "Published", note: "Graph API, on the minute" },
-            { name: "Recycled", note: "evergreen, back in the pool" },
+            { name: "Drive folder", note: "editors drop their clips here" },
+            { name: "Import", note: "the whole folder at once" },
+            { name: "Rules", note: "gaps, posting hours, repeats" },
+            { name: "Queue", note: "one post per page per minute" },
+            { name: "Facebook", note: "posted on time" },
           ],
-        },
-        {
-          k: "prose",
-          text: "So the product target became a single sentence: an operator should take a folder of fifty clips and have them scheduled, spaced and attributed without opening a second tab. Everything below follows from that one line.",
         },
       ],
     },
     {
-      id: "system",
-      title: "The system",
-      kicker: "What shipped",
+      title: "What I decided",
       blocks: [
         {
-          k: "prose",
-          text: "PostChart is built around the folder, not the post. The screen that matters takes a Drive folder and turns it into a schedule; a single-post composer exists, but it is the exception path rather than the main one. Three decisions carried most of the weight.",
-        },
-        {
-          k: "decisions",
-          rows: [
+          kind: "points",
+          points: [
             {
-              choice: "Bulk-first",
-              against: "instead of a composer per post",
-              why: "An operator arrives with fifty clips, not one. The primary screen takes the whole folder, applies a rule and shows the resulting calendar before anything is committed.",
+              lead: "Folders first.",
+              text: "People come with 50 clips, not one. So the main screen takes a whole folder and shows the full calendar before anything is saved.",
             },
             {
-              choice: "Rules, not timestamps",
-              against: "instead of picking a time per post",
-              why: "Nobody wants to choose four hundred times. Spacing, daily windows and a recycling interval are set once; the system derives every slot and shows you what it produced.",
+              lead: "Rules, not times.",
+              text: "Nobody wants to pick 400 times by hand. You set the gap and the hours once, and it works out every slot.",
             },
             {
-              choice: "Roles on the page",
-              against: "instead of one shared login",
-              why: "Pod pages are worked by several operators. Permissions attach to the page, so a post carries the name of whoever queued it and attribution survives the rotation.",
+              lead: "Everyone has a login.",
+              text: "Permissions are set per page, so you can always see who queued a post.",
             },
           ],
         },
-        { k: "figure", fig: bulkScheduler },
-      ],
-    },
-    {
-      id: "scheduler",
-      title: "The scheduler",
-      kicker: "Redis, not a queue",
-      blocks: [
         {
-          k: "prose",
-          text: "Underneath, the scheduler is one Redis sorted set per page. Scores are epoch milliseconds; a poller pops everything past its score once a second and hands it to the Graph API. MongoDB stays the source of truth — Redis only ever holds what is about to happen.",
-        },
-        {
-          k: "flow",
-          label: "One post, from committed slot to published",
-          steps: [
-            { name: "MongoDB", note: "source of truth" },
-            { name: "Redis ZSET", note: "score = epoch ms" },
-            { name: "Poller", note: "pops due, every second" },
-            { name: "Graph API", note: "publishes to the page" },
-            { name: "MongoDB", note: "result written back" },
-          ],
-        },
-        {
-          k: "prose",
-          text: "I rejected BullMQ for this. Eric pays for RAM by the gigabyte, and a million scheduled posts fit in roughly fifty megabytes of sorted set — a fraction of what a general-purpose queue carries per job. The queue only has to answer one question, what is due, and a sorted set answers it in log time. The collision rule lives at the same layer: one page cannot take two posts inside the same minute boundary, so operators dump thousands of slots without checking each other's work.",
-        },
-      ],
-    },
-    {
-      id: "wall",
-      title: "The wall",
-      kicker: "What Meta wouldn't allow",
-      blocks: [
-        {
-          k: "prose",
-          text: "The most expensive feature I built never shipped. Story uploads worked end to end in testing and died in production — the endpoint burns a quota scoped to the whole app rather than the page, so one operator's burst starves every other page on the platform. No plan tier raises it. The ceiling was Meta's, not ours.",
-        },
-        {
-          k: "specs",
-          rows: [
-            { label: "Built", value: "Story uploads, end to end" },
-            { label: "Blocked by", value: "App-level rate quota" },
-            { label: "Shipped", value: "Never" },
-          ],
-        },
-        {
-          k: "prose",
-          text: "So I ripped it out and told the client it was not coming back. A narrow browser-automation version surfaced months later and I turned it down — it would have worked for a handful of power users and broken the moment the fleet grew. Saying that plainly, with the reasoning, is part of the job.",
-        },
-      ],
-    },
-    {
-      id: "billing",
-      title: "Billing",
-      kicker: "Making it a business",
-      blocks: [
-        {
-          k: "prose",
-          text: "Then the parts nobody demos. Stripe Checkout with webhooks and a subscription state that survives whatever Stripe decides to send. The Meta app review: screen recordings, use-case justifications, one rejection, a resubmission with a tighter narrative, approved. Small shops do not have that level of API access, and getting it is slow, unglamorous work.",
-        },
-        {
-          k: "prose",
-          text: "I also walked Eric through Google Cloud credentials, his own Facebook developer account and the live Stripe keys. The product is his, in his name, on his accounts — which is the part of delivering a SaaS nobody mentions until you have shipped one.",
-        },
-      ],
-    },
-    {
-      id: "handoff",
-      title: "The handoff",
-      kicker: "Leaving well",
-      blocks: [
-        {
-          k: "prose",
-          text: "Ten months in, Eric brought on a junior developer to keep the monthly burn manageable. I reviewed his pull requests for a month and walked him through the scheduler and the non-obvious corners of the Facebook integration — the things that would have cost him weeks to find alone.",
-        },
-        {
-          k: "quote",
-          text: "If you have a chance to work with him, I would absolutely pick him over anybody else.",
-          who: "Eric Bihr",
-          role: "Founder — PostChart",
-          portrait: {
-            src: "https://media.tabsircg.com/portfolio/testimonials/client_eric_profile.webp",
-            alt: "Eric Bihr, founder of PostChart",
+          kind: "picture",
+          picture: {
+            src: "/projects/postchart/bulk-scheduler.webp",
+            alt: "PostChart's bulk screen turning a Google Drive folder of videos into a schedule",
+            width: 1600,
+            height: 828,
           },
-        },
-        {
-          k: "prose",
-          text: "Two days after my last commit the scheduler broke. I took an hour-long call, screen-shared with the junior, narrowed it to his regression and we fixed it. I did not bill for the hour. Leaving well is worth more than the invoice.",
+          caption:
+            "The bulk screen. A Drive folder goes in, a schedule comes out.",
         },
       ],
     },
     {
-      id: "today",
-      title: "Today",
-      kicker: "Still running",
+      title: "The scheduler",
       blocks: [
         {
-          k: "prose",
-          text: "PostChart is live at postchart.com and still ingesting — the newest upload in its bucket landed days before this page was written. The product has since grown YouTube support; that part is not my build. The Facebook core is: the scheduler, the recycling, the roles, the billing.",
+          kind: "text",
+          text: "Each page has a sorted set in Redis, and the score is the time a post is due. Once a second a small worker takes everything that is due and sends it to Facebook. The real data stays in MongoDB. Redis only holds what is coming up.",
         },
         {
-          k: "specs",
-          rows: [
-            {
-              label: "Delivered",
-              value: "Full-stack app — React, Node, MongoDB, Redis",
-            },
-            {
-              label: "Delivered",
-              value: "Custom scheduler and collision engine",
-            },
-            {
-              label: "Delivered",
-              value: "Stripe billing, Meta review, handover",
-            },
-          ],
+          kind: "text",
+          text: "I didn't use a job queue like BullMQ, because Eric pays for memory. This way a million scheduled posts fit in about 50 MB. It also made one rule easy: a page can't get two posts in the same minute.",
         },
-        { k: "figure", fig: dashboard },
+      ],
+    },
+    {
+      title: "What didn't work",
+      blocks: [
+        {
+          kind: "text",
+          text: "I built story uploads, and they worked in testing. In production they failed. Facebook counts that limit for the whole app, not for each page, so one busy person could block everyone else. No plan raises it. I took the feature out and told Eric why.",
+        },
+      ],
+    },
+    {
+      title: "Handing it over",
+      blocks: [
+        {
+          kind: "text",
+          text: "PostChart is in Eric's name, on his own Stripe, Google Cloud and Facebook accounts. I also got it through Meta's app review. They said no the first time and yes the second.",
+        },
+        {
+          kind: "text",
+          text: "After ten months he hired a junior developer, and I reviewed his code for a month. Two days after my last commit the scheduler broke. We got on a call, found the bug and fixed it in an hour. I didn't bill for that.",
+        },
+        {
+          kind: "quote",
+          text: "If you have a chance to work with him, I would absolutely pick him over anybody else.",
+          by: "Eric Bihr, founder of PostChart",
+        },
+      ],
+    },
+    {
+      title: "Now",
+      blocks: [
+        {
+          kind: "text",
+          text: "PostChart is still running. It has YouTube support now, which I didn't build. The Facebook side is mine: the scheduler, the repeats, the roles and the billing.",
+        },
+        {
+          kind: "picture",
+          picture: {
+            src: "/projects/postchart/dashboard.webp",
+            alt: "PostChart's dashboard with reach, views, engagement and revenue for its Facebook pages",
+            width: 1600,
+            height: 810,
+          },
+          caption: "The dashboard.",
+        },
       ],
     },
   ],
-  next: {
-    kicker: "More work",
-    name: "All projects",
-    note: "The rest of the shelf, back on the home page",
-    href: "/#projects",
-  },
-  cta: {
-    kicker: "Your project",
-    name: "Start yours",
-    note: "SaaS and MVP builds — fixed price, scoped before we start",
-    href: "/services/saas-mvp-development",
-  },
-  writeUp: {
-    label: "Full write-up",
+  more: {
+    label: "I wrote more about it on my blog",
     href: "/blog/ten-months-on-postchart",
   },
   seo: {
     title: "PostChart Case Study - Custom Facebook Scheduler SaaS",
     description:
-      "PostChart is a Facebook page management tool built solo for one client — bulk scheduling across 500 pages, 27,736 production uploads. The build, brief to handoff.",
-    keywords: [
-      "facebook scheduler",
-      "facebook page management tool",
-      "saas case study",
-      "custom saas development",
-      "bulk facebook post scheduler",
-      "postchart",
-    ],
+      "PostChart is a Facebook page management tool I built alone for one client. Bulk scheduling across 500 pages, 27,736 uploads. How it was built, from brief to handoff.",
     published: "2026-08-30",
     image: "/projects/postchart/og.jpg",
-    imageAlt: "PostChart - 27,736 uploads pushed to production in ten months",
-    app: {
-      name: "PostChart",
-      url: "https://postchart.com",
-      category: "BusinessApplication",
-      description:
-        "Facebook page management tool for pod-page fleets — bulk scheduling from Google Drive, evergreen content recycling, per-operator attribution and roles.",
-    },
+    category: "BusinessApplication",
+    system: "Web",
   },
 };

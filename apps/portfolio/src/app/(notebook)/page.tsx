@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Nunito, Nunito_Sans } from "next/font/google";
 import Link from "next/link";
-import { Binding } from "@/components/home/binding";
 import { ClosingEmail } from "@/components/home/closing-email";
 import { DrawOnView } from "@/components/home/draw-on-view";
 import { IntroTitle } from "@/components/home/intro-title";
+import { LiveLink } from "@/components/home/live-link";
 import { PenMark } from "@/components/home/pen-mark";
+import { ProjectActions } from "@/components/home/project-actions";
 import { ProjectClip } from "@/components/home/project-clip";
 import { StructuredData } from "@/components/sections/structured-data";
 import { Outbound } from "@/components/ui/outbound";
@@ -16,15 +16,6 @@ import {
   LEGAL_ENTITY_NAME,
   SOCIAL_URLS,
 } from "@/lib/identity";
-import "./home.css";
-
-const titleFont = Nunito({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--title-font",
-});
-
-const bodyFont = Nunito_Sans({ subsets: ["latin"], display: "swap" });
 
 const TITLE = "Tabsir, full-stack developer";
 const DESCRIPTION =
@@ -66,9 +57,8 @@ const PAGES = [
 
 export default function Home() {
   return (
-    <div className={`home ${bodyFont.className} ${titleFont.variable}`}>
+    <>
       <StructuredData />
-      <Binding />
 
       <header className="home__intro">
         <IntroTitle underline={<PenMark id="title-line" shape="underline" />} />
@@ -91,6 +81,7 @@ export default function Home() {
       <section aria-labelledby="work">
         <h2
           id="work"
+          tabIndex={-1}
           data-cgd-scroll="work_seen"
           data-cgd-scroll-threshold="0.5"
         >
@@ -104,25 +95,20 @@ export default function Home() {
             </DrawOnView>
             <ul>
               {group.projects.map((project) => (
-                <li key={project.name}>
+                <li key={project.slug}>
                   <h4>
-                    <Outbound href={project.href}>{project.name}</Outbound>
+                    <LiveLink
+                      id={project.slug}
+                      live={project.live}
+                      name={project.name}
+                    />
                   </h4>
-                  <p>
-                    {project.text}
-                    {project.more ? (
-                      <>
-                        {" "}
-                        <Link
-                          href={project.more.href}
-                          data-cgd-goal="case_study_opened"
-                          data-cgd-goal-project={project.more.project}
-                        >
-                          {project.more.label}
-                        </Link>
-                      </>
-                    ) : null}
-                  </p>
+                  <p>{project.text}</p>
+                  <ProjectActions
+                    slug={project.slug}
+                    name={project.name}
+                    source={project.source}
+                  />
                   {project.clip ? <ProjectClip clip={project.clip} /> : null}
                 </li>
               ))}
@@ -134,6 +120,7 @@ export default function Home() {
       <section aria-labelledby="client">
         <h2
           id="client"
+          tabIndex={-1}
           data-cgd-scroll="proof_seen"
           data-cgd-scroll-threshold="0.5"
         >
@@ -171,7 +158,9 @@ export default function Home() {
       </section>
 
       <footer className="home__close">
-        <h2 id="contact">If you need a developer, email me.</h2>
+        <h2 id="contact" tabIndex={-1}>
+          If you need a developer, email me.
+        </h2>
         <ClosingEmail loop={<PenMark id="email-loop" shape="loop" />} />
         <p>
           I reply within 12 hours.{" "}
@@ -211,6 +200,6 @@ export default function Home() {
         </div>
         <p className="home__small home__company">{LEGAL_ENTITY_NAME}</p>
       </footer>
-    </div>
+    </>
   );
 }

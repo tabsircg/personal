@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { getBlogNav } from "@/lib/posts";
 import { SITE_URL } from "@/lib/identity";
+import { CASE_STUDIES } from "@/content/case-studies";
 import { SYMPTOMS } from "@/content/services";
 import { lastModifiedFor } from "@/content/page-updates";
 
@@ -43,13 +44,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
-    {
-      url: `${SITE_URL}/projects/postchart`,
-      ...lastModifiedFor("/projects/postchart"),
-      changeFrequency: "monthly",
+    ...CASE_STUDIES.map((study) => ({
+      url: `${SITE_URL}/projects/${study.slug}`,
+      ...lastModifiedFor(`/projects/${study.slug}`),
+      changeFrequency: "monthly" as const,
       priority: 0.8,
-      images: [`${SITE_URL}/projects/postchart/og.jpg`],
-    },
+      images: [`${SITE_URL}${study.seo.image}`],
+    })),
     {
       url: `${SITE_URL}/engineering/phase`,
       ...lastModifiedFor("/engineering/phase"),

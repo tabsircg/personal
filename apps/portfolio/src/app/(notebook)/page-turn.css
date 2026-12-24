@@ -1,0 +1,73 @@
+.curl {
+  position: fixed;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  perspective: 1900px;
+  perspective-origin: 50% 45%;
+}
+
+.curl--under {
+  z-index: 10;
+}
+
+.curl--over {
+  z-index: 30;
+}
+
+.curl__band {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.curl__sheet {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+  background: var(--page);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.curl__sheet--blank {
+  background: linear-gradient(var(--page), var(--page-back));
+}
+
+.curl__sheet--lifted {
+  box-shadow: 0 0 72px var(--page-shadow);
+}
+
+.curl__sheet .curl__band {
+  overflow: visible;
+}
+
+.curl__sheet :is(.home__page, .home__page *, .home__page *::before) {
+  animation: none !important;
+  transition: none !important;
+}
+
+.curl__veil {
+  position: absolute;
+  inset: 0;
+  background: var(--page-back);
+  opacity: 0.93;
+}
+
+.curl__glow {
+  background: linear-gradient(var(--page-fold), transparent);
+}
+
+.curl__shadow {
+  position: absolute;
+  top: 0;
+  background: linear-gradient(var(--page-shadow), transparent);
+  will-change: transform;
+}
+
+[data-turned="true"]
+  .home__page
+  :is(.home__letter > span, .home__pen--underline) {
+  animation: none;
+}

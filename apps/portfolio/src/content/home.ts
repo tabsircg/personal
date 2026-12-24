@@ -7,11 +7,12 @@ export type ProjectClip = {
 };
 
 export type HomeProject = {
+  slug: string;
   name: string;
-  href: string;
+  live: { label: string; href: string };
+  source?: string;
   text: string;
   clip?: ProjectClip;
-  more?: { label: string; href: string; project: string };
 };
 
 export type ProjectGroup = {
@@ -24,18 +25,19 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
     name: "Facebook tools",
     projects: [
       {
+        slug: "postchart",
         name: "PostChart",
-        href: "https://postchart.com",
+        live: { label: "postchart.com", href: "https://postchart.com" },
         text: "Schedules posts for 500 Facebook pages, about 10,000 posts a month. I built it alone for a client, and it took ten months.",
-        more: {
-          label: "How I built it",
-          href: "/projects/postchart",
-          project: "postchart",
-        },
       },
       {
+        slug: "fb-sdk",
         name: "fb-sdk",
-        href: "https://www.npmjs.com/package/@tabsircg/fb-sdk",
+        live: {
+          label: "npmjs.com",
+          href: "https://www.npmjs.com/package/@tabsircg/fb-sdk",
+        },
+        source: "https://github.com/tabsircg/meta-sdk",
         text: "A typed Node client for the Facebook Graph API. It's free on npm.",
       },
     ],
@@ -44,8 +46,9 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
     name: "Zyncat",
     projects: [
       {
+        slug: "zyncat",
         name: "Scheduler",
-        href: "https://zyncat.app",
+        live: { label: "zyncat.app", href: "https://zyncat.app" },
         text: "My own product, for scheduling social media posts. You plan the week and it does the posting. It can also cut a long video into shorts.",
         clip: {
           src: "/zyncat.mp4",
@@ -57,8 +60,10 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         },
       },
       {
+        slug: "zyncat-ui",
         name: "UI library",
-        href: "https://www.npmjs.com/package/@zyncat/ui",
+        live: { label: "ui.zyncat.app", href: "https://ui.zyncat.app" },
+        source: "https://github.com/zyncat/ui",
         text: "The React components I use in my own apps. There are more than 40, and they're free on npm.",
       },
     ],
@@ -67,8 +72,9 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
     name: "Substations",
     projects: [
       {
-        name: "Phase",
-        href: "/engineering/phase",
+        slug: "ztalk",
+        name: "ZTalk",
+        live: { label: "ztalk.zyncat.app", href: "https://ztalk.zyncat.app" },
         text: "A push-to-talk Android app for people working in a substation. Phones connect over Wi-Fi or directly to each other, so it works without internet or a SIM.",
       },
     ],
