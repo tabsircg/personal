@@ -213,11 +213,20 @@ html:has(.home) body {
   --drawn: 0;
 }
 
+.home__pen g > path {
+  opacity: clamp(0, (var(--drawn) - var(--from)) * 999, 1);
+}
+
+.home__pen:is(.home__pen--dash, .home__pen--brace, .home__pen--bar) path {
+  mask: none;
+}
+
 .home__pen--dash {
   left: 10px;
   bottom: 3px;
   width: calc(100% - 20px);
   height: 8px;
+  clip-path: inset(-4px calc((1 - var(--drawn)) * 104%) -4px -4px);
 }
 
 .home__pen--arrow {
@@ -408,6 +417,7 @@ html:has(.home) body {
   top: 12px;
   width: 100%;
   height: 36px;
+  clip-path: inset(-4px calc((1 - var(--drawn)) * 50%));
 }
 
 .home__group h4 {
@@ -484,6 +494,7 @@ html:has(.home) body {
   top: 0;
   width: 14px;
   height: 100%;
+  clip-path: inset(-4px -4px calc((1 - var(--drawn)) * 104%));
 }
 
 .home__client blockquote {

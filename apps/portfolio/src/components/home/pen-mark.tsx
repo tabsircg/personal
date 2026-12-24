@@ -20,7 +20,12 @@ export function PenMark({ id, shape }: PenMarkProps) {
       aria-hidden="true"
     >
       {strokes.map((stroke, index) => (
-        <g key={stroke.guide}>
+        <g
+          key={stroke.guide}
+          style={
+            { "--from": stroke.from, "--share": stroke.share } as CSSProperties
+          }
+        >
           <mask
             id={`${id}-${index}`}
             maskUnits="userSpaceOnUse"
@@ -29,16 +34,7 @@ export function PenMark({ id, shape }: PenMarkProps) {
             width={width + MASK_MARGIN * 2}
             height={height + MASK_MARGIN * 2}
           >
-            <path
-              d={stroke.guide}
-              pathLength={1}
-              style={
-                {
-                  "--from": stroke.from,
-                  "--share": stroke.share,
-                } as CSSProperties
-              }
-            />
+            <path d={stroke.guide} pathLength={1} />
           </mask>
           <path d={stroke.shape} mask={`url(#${id}-${index})`} />
         </g>
