@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CONTACT_EMAIL } from "@/lib/identity";
 import { Letters } from "./letters";
 
@@ -8,17 +8,22 @@ const THIN_WEIGHT = 200;
 const FULL_WEIGHT = 900;
 const SWEEP_WIDTH = 0.5;
 const FINISH_AT = 0.96;
+const LOOP_STARTS_AT = 0.35;
 const COPIED_FOR_MS = 1600;
 
 const copyWithSelection = (text: string) => {
   const field = document.createElement("textarea");
+  const focused = document.activeElement as HTMLElement | null;
   field.value = text;
+  field.readOnly = true;
   field.style.position = "fixed";
   field.style.opacity = "0";
+  field.style.fontFamily = "sans-serif";
   document.body.append(field);
   field.select();
   const copied = document.execCommand("copy");
   field.remove();
+  focused?.focus({ preventScroll: true });
   return copied;
 };
 
@@ -31,7 +36,11 @@ const copyText = async (text: string) => {
   }
 };
 
-export function ClosingEmail() {
+interface ClosingEmailProps {
+  loop: ReactNode;
+}
+
+export function ClosingEmail({ loop }: ClosingEmailProps) {
   const button = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -51,6 +60,12 @@ export function ClosingEmail() {
       const progress = Math.min(
         1,
         Math.max(0, (window.innerHeight - box.top) / (travel * FINISH_AT)),
+      );
+
+      const drawn = Math.max(0, progress - LOOP_STARTS_AT);
+      line.style.setProperty(
+        "--drawn",
+        (drawn / (1 - LOOP_STARTS_AT)).toFixed(3),
       );
 
       letters.forEach((letter, index) => {
@@ -102,6 +117,7 @@ export function ClosingEmail() {
         data-cgd-goal-source="footer_copy"
         onClick={handleCopy}
       >
+        {loop}
         <span className="home__address" aria-hidden="true">
           <Letters text={CONTACT_EMAIL} />
         </span>

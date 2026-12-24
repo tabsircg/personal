@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ProjectClip as Clip } from "@/content/home";
 
 const VISIBLE_SHARE = 0.4;
@@ -39,7 +39,10 @@ export function ProjectClip({ clip }: { clip: Clip }) {
   };
 
   return (
-    <div className="home__clip">
+    <div
+      className="home__clip"
+      style={{ "--ratio": clip.height / clip.width } as CSSProperties}
+    >
       <video
         ref={video}
         src={clip.src}

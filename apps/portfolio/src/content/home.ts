@@ -14,44 +14,64 @@ export type HomeProject = {
   more?: { label: string; href: string; project: string };
 };
 
-export const HOME_PROJECTS: HomeProject[] = [
+export type ProjectGroup = {
+  name: string;
+  projects: HomeProject[];
+};
+
+export const PROJECT_GROUPS: ProjectGroup[] = [
   {
-    name: "PostChart",
-    href: "https://postchart.com",
-    text: "A Facebook scheduler I built alone in ten months for one client. It runs 500 pages and 10,000 posts a month.",
-    more: {
-      label: "How I built it",
-      href: "/projects/postchart",
-      project: "postchart",
-    },
+    name: "Facebook tools",
+    projects: [
+      {
+        name: "PostChart",
+        href: "https://postchart.com",
+        text: "Schedules posts for 500 Facebook pages, about 10,000 posts a month. I built it alone for a client, and it took ten months.",
+        more: {
+          label: "How I built it",
+          href: "/projects/postchart",
+          project: "postchart",
+        },
+      },
+      {
+        name: "fb-sdk",
+        href: "https://www.npmjs.com/package/@tabsircg/fb-sdk",
+        text: "A typed Node client for the Facebook Graph API. It's free on npm.",
+      },
+    ],
   },
   {
     name: "Zyncat",
-    href: "https://zyncat.app",
-    text: "My own product. A social media scheduler that also cuts long videos into shorts.",
-    clip: {
-      src: "/zyncat.mp4",
-      poster: "/zyncat.webp",
-      width: 1280,
-      height: 1138,
-      label:
-        "Zyncat filling a week of posts from the media library, writing captions and answering a comment",
-    },
+    projects: [
+      {
+        name: "Scheduler",
+        href: "https://zyncat.app",
+        text: "My own product, for scheduling social media posts. You plan the week and it does the posting. It can also cut a long video into shorts.",
+        clip: {
+          src: "/zyncat.mp4",
+          poster: "/zyncat.webp",
+          width: 1280,
+          height: 1138,
+          label:
+            "Zyncat filling a week of posts from the media library, writing captions and answering a comment",
+        },
+      },
+      {
+        name: "UI library",
+        href: "https://www.npmjs.com/package/@zyncat/ui",
+        text: "The React components I use in my own apps. There are more than 40, and they're free on npm.",
+      },
+    ],
   },
   {
-    name: "Phase",
-    href: "/engineering/phase",
-    text: "A push-to-talk Android app for substation crews. It works phone to phone with no internet.",
-  },
-  {
-    name: "Zyncat UI",
-    href: "https://www.npmjs.com/package/@zyncat/ui",
-    text: "The React component library behind my own apps. More than 40 components, free on npm.",
-  },
-  {
-    name: "fb-sdk",
-    href: "https://www.npmjs.com/package/@tabsircg/fb-sdk",
-    text: "A typed Facebook Graph API client for Node, free on npm.",
+    name: "Substations",
+    projects: [
+      {
+        name: "Phase",
+        href: "/engineering/phase",
+        text: "A push-to-talk Android app for people working in a substation. Phones connect over Wi-Fi or directly to each other, so it works without internet or a SIM.",
+      },
+    ],
   },
 ];
 

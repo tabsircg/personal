@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Letters } from "./letters";
 
 const GREETING = "I'm";
@@ -11,7 +11,11 @@ const REST_WEIGHT = 700;
 const PEAK_WEIGHT = 900;
 const REACH_IN_EMS = 2.6;
 
-export function IntroTitle() {
+interface IntroTitleProps {
+  underline: ReactNode;
+}
+
+export function IntroTitle({ underline }: IntroTitleProps) {
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -74,6 +78,7 @@ export function IntroTitle() {
       </span>
       <span className="home__line" aria-hidden="true">
         <Letters text={ROLE} startIndex={GREETING.length + NAME.length + 1} />
+        {underline}
       </span>
     </h1>
   );

@@ -37,6 +37,9 @@
   --page-muted: #6b6b6b;
   --page-rule: #c4c4c4;
   --page-panel: #f4f4f4;
+  --page-line: #d9d9d9;
+  --page-hole: #d4d4d4;
+  --page-wire: #8f8f8f;
 
   --phase-tx: #ff5b47;
   --phase-rx: #34d69c;
