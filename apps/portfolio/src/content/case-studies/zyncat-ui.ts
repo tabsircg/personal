@@ -6,7 +6,7 @@ export const zyncatUi: CaseStudy = {
   live: { label: "ui.zyncat.app", href: "https://ui.zyncat.app" },
   source: "https://github.com/zyncat/ui",
   intro:
-    "The React components I use in my own apps. More than 40 of them, with no other packages needed.",
+    "The React components I use in my own apps. **More than 40** of them, with no other packages needed.",
   facts: [
     { label: "My part", value: "All of it" },
     { label: "Built with", value: "React 19, TypeScript, CSS" },
@@ -19,7 +19,7 @@ export const zyncatUi: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "I made it for my own apps first. Every component is there because one of my products needed it, and the props are the ones that made that product simpler.",
+          text: "I made it **for my own apps first**. Every component is there because **one of my products needed it**, and the props are the ones that made that product simpler.",
         },
       ],
     },
@@ -45,12 +45,15 @@ export const zyncatUi: CaseStudy = {
         },
         {
           kind: "code",
-          lines: [
-            ":root {",
-            "  --accent: oklch(0.58 0.19 292);",
-            "  --radius: 0.75rem;",
-            "}",
-          ],
+          sample: {
+            file: "zyncat.theme.css",
+            lines: [
+              ":root {",
+              "  --accent: oklch(0.58 0.19 292);",
+              "  --radius: 0.75rem;",
+              "}",
+            ],
+          },
         },
       ],
     },
@@ -59,7 +62,7 @@ export const zyncatUi: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "I wrote a small animation engine on top of the browser's own animation API, so there is no animation package to install. You can interrupt any animation halfway and it carries on from where it is. If someone has reduced motion turned on, all of it calms down in one place.",
+          text: "I wrote a **small animation engine** on top of the browser's own animation API, so there is no animation package to install. You can **interrupt any animation halfway** and it carries on from where it is. If someone has reduced motion turned on, all of it calms down in one place.",
         },
       ],
     },
@@ -68,7 +71,7 @@ export const zyncatUi: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "It comes with an MCP server. When an AI agent writes code with these components, it can look up the real props and doesn't have to guess.",
+          text: "It comes with **an MCP server**. When an AI agent writes code with these components, it can **look up the real props** and doesn't have to guess.",
         },
       ],
     },
@@ -77,7 +80,7 @@ export const zyncatUi: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "It's free on npm and the code is public. Zyncat runs on it. I don't run it as a community project, so if you use it, pin a version.",
+          text: "It's **free on npm** and the code is public. Zyncat runs on it. I don't run it as a community project, so if you use it, **pin a version**.",
         },
       ],
     },

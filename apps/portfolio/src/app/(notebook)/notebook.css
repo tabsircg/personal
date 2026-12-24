@@ -329,6 +329,11 @@ html:has(.home) body {
   text-wrap: pretty;
 }
 
+.home strong {
+  color: var(--page-ink);
+  font-weight: 700;
+}
+
 .home a {
   color: var(--page-ink);
   text-decoration: underline;

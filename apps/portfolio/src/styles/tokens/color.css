@@ -33,13 +33,18 @@
 
   --page: #ffffff;
   --page-ink: #141414;
-  --page-text: #454545;
+  --page-text: #525252;
   --page-muted: #6b6b6b;
   --page-rule: #c4c4c4;
   --page-panel: #f4f4f4;
   --page-line: #d9d9d9;
   --page-hole: #d4d4d4;
   --page-wire: #8f8f8f;
+  --graph-line: #d3e3f4;
+  --tape: rgb(222 222 214 / 0.82);
+  --pen-blue: #1d4fbe;
+  --pen-red: #c22f2a;
+  --pen-green: #23743f;
   --page-back: #f7f7f7;
   --page-fold: rgb(20 20 20 / 0.1);
   --page-shade: rgb(20 20 20 / 0.14);

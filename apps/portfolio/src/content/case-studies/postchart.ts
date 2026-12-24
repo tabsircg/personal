@@ -5,7 +5,7 @@ export const postchart: CaseStudy = {
   name: "PostChart",
   live: { label: "postchart.com", href: "https://postchart.com" },
   intro:
-    "A tool that schedules posts for 500 Facebook pages. I built it alone for one client, Eric Bihr.",
+    "A tool that schedules posts for **500 Facebook pages**. I **built it alone** for one client, Eric Bihr.",
   facts: [
     { label: "My part", value: "All of it" },
     { label: "Time", value: "Ten months, 2025 to 2026" },
@@ -19,11 +19,11 @@ export const postchart: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "Eric runs Facebook pages that post hundreds of videos a month, and several people work on the same page. When he found me on Upwork, all of it lived in a Google Drive folder and a spreadsheet of posting times.",
+          text: "Eric runs Facebook pages that post **hundreds of videos a month**, and several people work on the same page. When he found me on Upwork, all of it lived in **a Google Drive folder and a spreadsheet** of posting times.",
         },
         {
           kind: "text",
-          text: "Every post was done by hand. Download the clip, open the page, write the caption, set the time, then write it down somewhere else. The tools he tried didn't cover what he needed.",
+          text: "Every post was **done by hand**. Download the clip, open the page, write the caption, set the time, then write it down somewhere else. The tools he tried didn't cover what he needed.",
         },
         {
           kind: "table",
@@ -43,7 +43,7 @@ export const postchart: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "I didn't write any code for the first two weeks. I watched how they worked: where a clip came from, who touched it, and what got typed twice. After that the goal was simple. Someone should be able to take a folder of 50 clips and schedule all of them without opening a second tab.",
+          text: "I didn't write any code **for the first two weeks**. I watched how they worked: where a clip came from, who touched it, and what got typed twice. After that the goal was simple. Someone should be able to take **a folder of 50 clips** and schedule all of them without opening a second tab.",
         },
         {
           kind: "steps",
@@ -95,11 +95,11 @@ export const postchart: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "Each page has a sorted set in Redis, and the score is the time a post is due. Once a second a small worker takes everything that is due and sends it to Facebook. The real data stays in MongoDB. Redis only holds what is coming up.",
+          text: "Each page has **a sorted set in Redis**, and the score is the time a post is due. **Once a second** a small worker takes everything that is due and sends it to Facebook. The real data **stays in MongoDB**. Redis only holds what is coming up.",
         },
         {
           kind: "text",
-          text: "I didn't use a job queue like BullMQ, because Eric pays for memory. This way a million scheduled posts fit in about 50 MB. It also made one rule easy: a page can't get two posts in the same minute.",
+          text: "I didn't use a job queue like BullMQ, because Eric pays for memory. This way **a million scheduled posts fit in about 50 MB**. It also made one rule easy: a page **can't get two posts in the same minute**.",
         },
       ],
     },
@@ -108,7 +108,7 @@ export const postchart: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "I built story uploads, and they worked in testing. In production they failed. Facebook counts that limit for the whole app, not for each page, so one busy person could block everyone else. No plan raises it. I took the feature out and told Eric why.",
+          text: "I built story uploads, and they **worked in testing**. **In production they failed**. Facebook counts that limit **for the whole app**, not for each page, so one busy person could block everyone else. No plan raises it. I **took the feature out** and told Eric why.",
         },
       ],
     },
@@ -117,11 +117,11 @@ export const postchart: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "PostChart is in Eric's name, on his own Stripe, Google Cloud and Facebook accounts. I also got it through Meta's app review. They said no the first time and yes the second.",
+          text: "PostChart is **in Eric's name**, on his own Stripe, Google Cloud and Facebook accounts. I also got it through Meta's app review. They said **no the first time and yes the second**.",
         },
         {
           kind: "text",
-          text: "After ten months he hired a junior developer, and I reviewed his code for a month. Two days after my last commit the scheduler broke. We got on a call, found the bug and fixed it in an hour. I didn't bill for that.",
+          text: "After ten months he hired a junior developer, and I **reviewed his code for a month**. Two days after my last commit the scheduler broke. We got on a call, found the bug and fixed it in an hour. I **didn't bill for that**.",
         },
         {
           kind: "quote",
@@ -135,7 +135,7 @@ export const postchart: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "PostChart is still running. It has YouTube support now, which I didn't build. The Facebook side is mine: the scheduler, the repeats, the roles and the billing.",
+          text: "PostChart is **still running**. It has YouTube support now, which I didn't build. The Facebook side is mine: **the scheduler, the repeats, the roles and the billing**.",
         },
         {
           kind: "picture",

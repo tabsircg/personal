@@ -9,7 +9,7 @@ export const fbSdk: CaseStudy = {
   },
   source: "https://github.com/tabsircg/meta-sdk",
   intro:
-    "A typed Node client for the Facebook Graph API. You list the fields you want, and you get exactly those back.",
+    "A typed Node client for the Facebook Graph API. You list the fields you want, and you get **exactly those back**.",
   facts: [
     { label: "My part", value: "All of it" },
     { label: "Built with", value: "TypeScript, Node, Redis" },
@@ -22,23 +22,27 @@ export const fbSdk: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "It started as the Facebook part of a scheduling tool, and later I moved it into its own package.",
+          text: "It started as the **Facebook part of a scheduling tool**, and later I moved it into its own package.",
         },
         {
           kind: "text",
-          text: "The Graph API only returns the fields you ask for. If you write one fixed type for a post, it's wrong most of the time. So here the type comes from the request. You didn't ask for createdTime, so using it is an error.",
+          text: "The Graph API **only returns the fields you ask for**. If you write one fixed type for a post, it's wrong most of the time. So here **the type comes from the request**. You didn't ask for createdTime, so using it is an error.",
         },
         {
           kind: "code",
-          lines: [
-            "const post = await sdk.post(id).get({",
-            "  id: true,",
-            "  message: true,",
-            "});",
-            "",
-            "post.message     // string",
-            "post.createdTime // error",
-          ],
+          sample: {
+            file: "read-a-post.ts",
+            wrong: "post.createdTime",
+            lines: [
+              "const post = await sdk.post(id).get({",
+              "  id: true,",
+              "  message: true,",
+              "});",
+              "",
+              "post.message     // string",
+              "post.createdTime // error",
+            ],
+          },
         },
       ],
     },
@@ -69,11 +73,11 @@ export const fbSdk: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "Facebook has no quick way to read all new comments on a page. You have to check every post, and most of them have nothing new.",
+          text: "Facebook has no quick way to read all new comments on a page. You have to **check every post**, and most of them have nothing new.",
         },
         {
           kind: "text",
-          text: "But Facebook does send a webhook when a post gets a comment. So the SDK keeps a small list of posts that were active, in memory or in Redis, and only reads those.",
+          text: "But Facebook does **send a webhook** when a post gets a comment. So the SDK keeps a small list of posts that were active, in memory or in Redis, and **only reads those**.",
         },
         {
           kind: "steps",
@@ -90,7 +94,7 @@ export const fbSdk: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "It's on npm and the code is public. It covers the parts I needed: pages, posts, comments, videos, reels, images, insights and webhooks. It doesn't cover the whole Graph API. Instagram has its own client in the same package.",
+          text: "It's **on npm and the code is public**. It covers the parts I needed: pages, posts, comments, videos, reels, images, insights and webhooks. It **doesn't cover the whole Graph API**. Instagram has its own client in the same package.",
         },
       ],
     },

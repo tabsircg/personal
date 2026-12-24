@@ -5,7 +5,7 @@ export const zyncat: CaseStudy = {
   name: "Zyncat",
   live: { label: "zyncat.app", href: "https://zyncat.app" },
   intro:
-    "My own social media scheduler. You plan the week once and it posts to Facebook, Instagram and TikTok.",
+    "My own social media scheduler. You **plan the week once** and it posts to Facebook, Instagram and TikTok.",
   facts: [
     { label: "My part", value: "All of it" },
     { label: "Built with", value: "Next.js, React, TypeScript" },
@@ -17,7 +17,7 @@ export const zyncat: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "PostChart was made for one client and only for Facebook. Zyncat is mine, and it's for anyone who posts to a few accounts every week.",
+          text: "PostChart was made for **one client and only for Facebook**. **Zyncat is mine**, and it's for anyone who posts to a few accounts every week.",
         },
         {
           kind: "clip",
@@ -74,11 +74,11 @@ export const zyncat: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "There are four parts: the web app, the backend, a publisher that sends the posts, and a video studio. The web app's API code is generated from the backend. When I change something in the backend, TypeScript shows me what broke in the app.",
+          text: "There are **four parts**: the web app, the backend, a publisher that sends the posts, and a video studio. The web app's API code is **generated from the backend**. When I change something in the backend, TypeScript **shows me what broke** in the app.",
         },
         {
           kind: "text",
-          text: "The buttons, tables, calendars and menus come from Zyncat UI, my own component library.",
+          text: "The buttons, tables, calendars and menus come from Zyncat UI, **my own component library**.",
         },
       ],
     },
@@ -87,7 +87,7 @@ export const zyncat: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "The analytics page starts with a few plain sentences, then the charts. It shows which kind of post does better than your usual one, and what time of day works.",
+          text: "The analytics page starts with **a few plain sentences**, then the charts. It shows which kind of post **does better than your usual one**, and what time of day works.",
         },
         {
           kind: "clip",
@@ -108,7 +108,7 @@ export const zyncat: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "Zyncat is live and I'm still working on it. There's a free trial if you want to look around.",
+          text: "**Zyncat is live** and I'm still working on it. There's a **free trial** if you want to look around.",
         },
       ],
     },

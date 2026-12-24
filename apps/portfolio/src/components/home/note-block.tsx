@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import type { NoteBlock as Block, Picture } from "@/content/case-studies/types";
+import { CodeNote } from "./code-note";
 import { DrawOnView } from "./draw-on-view";
+import { Marked } from "./marked";
 import { PenMark } from "./pen-mark";
 import { ProjectClip } from "./project-clip";
 
@@ -15,7 +17,11 @@ const ratioOf = ({ width, height }: Picture) =>
 export function NoteBlock({ id, block }: NoteBlockProps) {
   switch (block.kind) {
     case "text":
-      return <p>{block.text}</p>;
+      return (
+        <p>
+          <Marked text={block.text} />
+        </p>
+      );
 
     case "points":
       return (
@@ -66,11 +72,7 @@ export function NoteBlock({ id, block }: NoteBlockProps) {
       );
 
     case "code":
-      return (
-        <pre className="note__code" tabIndex={0}>
-          <code>{block.lines.join("\n")}</code>
-        </pre>
-      );
+      return <CodeNote sample={block.sample} />;
 
     case "picture":
       return (

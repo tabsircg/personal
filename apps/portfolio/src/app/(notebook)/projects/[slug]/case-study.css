@@ -42,7 +42,7 @@
 .note__section > * + .note__points,
 .note__section > * + .note__steps,
 .note__section > * + .note__table,
-.note__section > * + .note__code,
+.note__section > * + .code,
 .note__section > * + .note__figure,
 .note__section > * + .home__client {
   margin-top: 32px;
@@ -50,11 +50,6 @@
 
 .note__section > h2 + * {
   margin-top: 0;
-}
-
-.note strong {
-  color: var(--page-ink);
-  font-weight: 700;
 }
 
 .note__points li + li {
@@ -110,20 +105,88 @@
   padding-right: 16px;
 }
 
-.note__code {
+.code {
+  --row: 24px;
+
+  position: relative;
+  height: round(up, calc(var(--lines) * var(--row) + 76px), var(--rule));
   margin: 0;
-  overflow-x: auto;
   color: var(--page-ink);
+}
+
+.code::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+  rotate: -0.7deg;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--graph-line) 1px, transparent 1px) 0 0 / 100% 12px,
+    linear-gradient(90deg, var(--graph-line) 1px, transparent 1px) 0 0 / 12px
+      100%,
+    var(--page);
+  box-shadow:
+    0 1px 2px var(--page-shade),
+    0 8px 18px -6px var(--page-shadow);
+}
+
+.code::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: 1.6deg;
+  background: var(--tape);
+  box-shadow: 0 1px 1px var(--page-shade);
+}
+
+.code figcaption {
+  position: relative;
+  padding: 14px 16px 6px;
+  color: var(--pen-blue);
+  font-family: var(--title-font), sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.code pre {
+  position: relative;
+  margin: 0;
+  padding-inline: 16px;
+  overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 14px;
-  line-height: var(--rule);
+  line-height: var(--row);
   white-space: pre;
 }
 
-.note__code code {
-  position: relative;
-  top: 1px;
+.code code {
   font: inherit;
+}
+
+.code__blue {
+  color: var(--pen-blue);
+}
+
+.code__red {
+  color: var(--pen-red);
+}
+
+.code__green {
+  color: var(--pen-green);
+}
+
+.code__pencil {
+  color: var(--page-muted);
+}
+
+.code__wrong {
+  text-decoration: underline wavy var(--pen-red) 1.5px;
+  text-underline-offset: 4px;
 }
 
 .note__figure {

@@ -7,12 +7,18 @@ export type Picture = {
   height: number;
 };
 
+export type CodeSample = {
+  file: string;
+  lines: string[];
+  wrong?: string;
+};
+
 export type NoteBlock =
   | { kind: "text"; text: string }
   | { kind: "points"; points: { lead: string; text: string }[] }
   | { kind: "steps"; steps: { name: string; note: string }[] }
   | { kind: "table"; head: string[]; rows: string[][] }
-  | { kind: "code"; lines: string[] }
+  | { kind: "code"; sample: CodeSample }
   | { kind: "picture"; picture: Picture; caption: string }
   | { kind: "phones"; pictures: Picture[]; caption: string }
   | { kind: "clip"; clip: ProjectClip; caption: string }

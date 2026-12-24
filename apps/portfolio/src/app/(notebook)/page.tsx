@@ -4,6 +4,7 @@ import { ClosingEmail } from "@/components/home/closing-email";
 import { DrawOnView } from "@/components/home/draw-on-view";
 import { IntroTitle } from "@/components/home/intro-title";
 import { LiveLink } from "@/components/home/live-link";
+import { Marked } from "@/components/home/marked";
 import { PenMark } from "@/components/home/pen-mark";
 import { ProjectActions } from "@/components/home/project-actions";
 import { ProjectClip } from "@/components/home/project-clip";
@@ -63,9 +64,10 @@ export default function Home() {
       <header className="home__intro">
         <IntroTitle underline={<PenMark id="title-line" shape="underline" />} />
         <p>
-          I've been building web apps for two years, mostly with TypeScript,
-          React, Next.js and Node. I usually work alone, so I do the frontend,
-          the backend and the server. I'm from Bangladesh.
+          I've been building web apps for <strong>two years</strong>, mostly
+          with <strong>TypeScript, React, Next.js and Node</strong>. I usually{" "}
+          <strong>work alone</strong>, so I do the frontend, the backend and the
+          server. I'm from Bangladesh.
         </p>
         <p>
           <a
@@ -103,7 +105,9 @@ export default function Home() {
                       name={project.name}
                     />
                   </h4>
-                  <p>{project.text}</p>
+                  <p>
+                    <Marked text={project.text} />
+                  </p>
                   <ProjectActions
                     slug={project.slug}
                     name={project.name}

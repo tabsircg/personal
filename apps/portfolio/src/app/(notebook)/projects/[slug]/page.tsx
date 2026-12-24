@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Letters } from "@/components/home/letters";
 import { LiveLink } from "@/components/home/live-link";
+import { Marked, withoutMarks } from "@/components/home/marked";
 import { NoteBlock } from "@/components/home/note-block";
 import { PenMark } from "@/components/home/pen-mark";
 import { ProjectActions } from "@/components/home/project-actions";
@@ -80,7 +81,7 @@ const graphOf = (study: CaseStudy) => {
         url: study.live.href,
         applicationCategory: study.seo.category,
         operatingSystem: study.seo.system,
-        description: study.intro,
+        description: withoutMarks(study.intro),
         creator: { "@id": PERSON_ID },
       },
       {
@@ -121,7 +122,9 @@ export default async function CaseStudyPage({ params }: Params) {
         <p className="note__live">
           <LiveLink id={slug} live={study.live} />
         </p>
-        <p>{study.intro}</p>
+        <p>
+          <Marked text={study.intro} />
+        </p>
         {study.source ? (
           <ProjectActions
             slug={slug}

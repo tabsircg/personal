@@ -12,7 +12,7 @@ export const ztalk: CaseStudy = {
   name: "ZTalk",
   live: { label: "ztalk.zyncat.app", href: "https://ztalk.zyncat.app" },
   intro:
-    "A push-to-talk Android app for people working in a substation. It works without internet or a SIM.",
+    "A push-to-talk Android app for people working in a substation. It works **without internet or a SIM**.",
   facts: [
     { label: "My part", value: "All of it" },
     { label: "Built with", value: "Java and HTML" },
@@ -25,7 +25,7 @@ export const ztalk: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "On a site, two people often need to talk while they stand at different panels. There may be no signal, and both of them have gloves on. ZTalk turns their phones into walkie-talkies. You hold the volume key and talk.",
+          text: "On a site, two people often need to talk while they stand at different panels. There may be **no signal**, and both of them have **gloves on**. ZTalk turns their phones into walkie-talkies. You **hold the volume key and talk**.",
         },
         {
           kind: "phones",
@@ -57,7 +57,7 @@ export const ztalk: CaseStudy = {
         },
         {
           kind: "text",
-          text: "It measures the links it has and uses the fastest one. You add a phone by scanning a QR code. After that, voice goes straight from phone to phone. It's encrypted, and there is no server in between.",
+          text: "It measures the links it has and **uses the fastest one**. You add a phone by **scanning a QR code**. After that, voice goes **straight from phone to phone**. It's encrypted, and there is **no server in between**.",
         },
       ],
     },
@@ -88,7 +88,7 @@ export const ztalk: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "Echo. When two phones are on loudspeaker, each one picks up the other, and the sound goes around and gets louder. Android's own echo filter wasn't enough at high volume, so I'm writing one. In my simulations it brings the echo down by about 30 dB. I still have to try it on more real phones.",
+          text: "Echo. When two phones are on loudspeaker, each one picks up the other, and the sound **goes around and gets louder**. Android's own echo filter wasn't enough at high volume, **so I'm writing one**. In my simulations it brings the echo down by **about 30 dB**. I still have to try it on more real phones.",
         },
       ],
     },
@@ -97,7 +97,7 @@ export const ztalk: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "I built the whole app in Termux, on an Android phone. No Android Studio.",
+          text: "I built the whole app **in Termux, on an Android phone**. No Android Studio.",
         },
       ],
     },
