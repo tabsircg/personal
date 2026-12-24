@@ -39,6 +39,14 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         },
         source: "https://github.com/tabsircg/meta-sdk",
         text: "A typed Node client for the **Facebook Graph API**. It's free on npm.",
+        clip: {
+          src: "/projects/fb-sdk/how-it-works.mp4",
+          poster: "/projects/fb-sdk/how-it-works.webp",
+          width: 1280,
+          height: 1138,
+          label:
+            "A Facebook post's fields falling away until only the requested ones are left, 120 calls stacking into 3 requests, and only the 4 posts with a new comment being read",
+        },
       },
     ],
   },

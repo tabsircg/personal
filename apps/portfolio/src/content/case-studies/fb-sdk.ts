@@ -35,6 +35,18 @@ export const fbSdk: CaseStudy = {
       title: "How it works",
       blocks: [
         {
+          kind: "clip",
+          clip: {
+            src: "/projects/fb-sdk/how-it-works.mp4",
+            poster: "/projects/fb-sdk/how-it-works.webp",
+            width: 1280,
+            height: 1138,
+            label:
+              "A Facebook post's fields falling away until only the requested ones are left, 120 calls stacking into 3 requests, and only the 4 posts with a new comment being read",
+          },
+          caption: "Typed fields, batching and comments in 29 seconds.",
+        },
+        {
           kind: "text",
           text: "The Graph API **only returns the fields you ask for**. So here **the type comes from your request**. If you didn't ask for createdTime, using it is an error.",
         },
