@@ -12,10 +12,10 @@ import {
 } from "react";
 import { copyPage, sheetBelow, sketchPage } from "./page-copy";
 import { curlFor, type Curl, type TurnDirection } from "./paper-curl";
+import { playSound } from "./sound";
+import { whenIdle } from "./when-idle";
 
 const ARRIVAL_LIMIT_MS = 5000;
-const IDLE_LIMIT_MS = 2000;
-const IDLE_DELAY_MS = 300;
 const HEADING_GAP = 32;
 const CLOSE_ENOUGH = 24;
 
@@ -50,15 +50,6 @@ const spotOf = (hash: string) => {
 };
 
 const jumpTo = (top: number) => window.scrollTo({ top, behavior: "instant" });
-
-const whenIdle = (task: () => void) => {
-  if (!("requestIdleCallback" in window)) {
-    const timer = setTimeout(task, IDLE_DELAY_MS);
-    return () => clearTimeout(timer);
-  }
-  const request = requestIdleCallback(task, { timeout: IDLE_LIMIT_MS });
-  return () => cancelIdleCallback(request);
-};
 
 const isOnScreen = (element: HTMLElement) => {
   const { top, bottom } = element.getBoundingClientRect();
@@ -170,6 +161,7 @@ export function PageTurn({ order, header, children }: PageTurnProps) {
         await changeOnce();
         if (direction === "backward") curl.print(sketchPage(current, sheet));
         await nextFrame();
+        playSound(`turn-${direction}`, curl.elapsed());
         await curl.settle();
       } catch (error) {
         reportError(error);

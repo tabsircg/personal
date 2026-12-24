@@ -47,6 +47,7 @@ interface Patch {
 export interface Curl {
   lay: (direction: TurnDirection, copy: HTMLElement) => void;
   print: (sketch: HTMLCanvasElement) => void;
+  elapsed: () => number;
   settle: () => Promise<void>;
   remove: () => void;
 }
@@ -411,6 +412,10 @@ const createCurl = (sheet: Sheet): Curl => {
         context.drawImage(sketch, 0, 0, back.width, back.height);
       }
       sketch.width = 0;
+    },
+    elapsed: () => {
+      const reached = Number(animations[0].currentTime);
+      return heading > 0 ? reached : DURATION_MS - reached;
     },
     settle: async () => {
       blank.remove();

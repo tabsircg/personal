@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { playSound } from "./sound";
 
 const DRAW_LINE = "0px 0px -18% 0px";
 
@@ -24,6 +25,7 @@ export function DrawOnView({ className, children }: DrawOnViewProps) {
       ([entry]) => {
         if (!entry.isIntersecting) return;
         element.dataset.drawn = "true";
+        if (!document.querySelector(".curl")) playSound("pen");
         observer.disconnect();
       },
       { rootMargin: DRAW_LINE },

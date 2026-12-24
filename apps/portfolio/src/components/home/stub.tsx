@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Binding } from "./binding";
+import { SoundSwitch } from "./sound-switch";
 import { TurnLink } from "./turn-link";
 
 const READING_LINE = 0.45;
@@ -83,6 +84,9 @@ export function Stub({ name, items }: StubProps) {
               </TurnLink>
             </li>
           ))}
+          <li>
+            <SoundSwitch />
+          </li>
         </ul>
       </nav>
     </header>
