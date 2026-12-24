@@ -11,6 +11,7 @@ const RUNTIME_VARS = new Set([
   "--anton",
   "--grotesk",
   "--jetbrains",
+  "--title-font",
   "--sans",
   "--serif",
   "--mono",

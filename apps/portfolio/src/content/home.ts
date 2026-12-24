@@ -1,7 +1,16 @@
+export type ProjectClip = {
+  src: string;
+  poster: string;
+  width: number;
+  height: number;
+  label: string;
+};
+
 export type HomeProject = {
   name: string;
   href: string;
   text: string;
+  clip?: ProjectClip;
   more?: { label: string; href: string; project: string };
 };
 
@@ -20,6 +29,14 @@ export const HOME_PROJECTS: HomeProject[] = [
     name: "Zyncat",
     href: "https://zyncat.app",
     text: "My own product. A social media scheduler that also cuts long videos into shorts.",
+    clip: {
+      src: "/zyncat.mp4",
+      poster: "/zyncat.webp",
+      width: 1280,
+      height: 1138,
+      label:
+        "Zyncat filling a week of posts from the media library, writing captions and answering a comment",
+    },
   },
   {
     name: "Phase",

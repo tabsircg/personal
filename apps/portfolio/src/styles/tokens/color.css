@@ -33,8 +33,10 @@
 
   --page: #ffffff;
   --page-ink: #141414;
-  --page-muted: #636363;
-  --page-rule: #c9c9c9;
+  --page-text: #454545;
+  --page-muted: #6b6b6b;
+  --page-rule: #c4c4c4;
+  --page-panel: #f4f4f4;
 
   --phase-tx: #ff5b47;
   --phase-rx: #34d69c;

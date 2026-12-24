@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Libre_Franklin } from "next/font/google";
+import { Nunito, Nunito_Sans } from "next/font/google";
 import Link from "next/link";
+import { ProjectClip } from "@/components/home/project-clip";
 import { StructuredData } from "@/components/sections/structured-data";
 import { Outbound } from "@/components/ui/outbound";
 import { CLIENT, HOME_PROJECTS } from "@/content/home";
@@ -14,7 +15,13 @@ import {
 } from "@/lib/identity";
 import "./home.css";
 
-const franklin = Libre_Franklin({ subsets: ["latin"], display: "swap" });
+const titleFont = Nunito({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--title-font",
+});
+
+const bodyFont = Nunito_Sans({ subsets: ["latin"], display: "swap" });
 
 const TITLE = "Tabsir, full-stack developer";
 const DESCRIPTION =
@@ -48,7 +55,6 @@ const ELSEWHERE = [
 ];
 
 const PAGES = [
-  { label: "Services", href: "/services" },
   { label: "Writing", href: "/blog" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
@@ -57,7 +63,7 @@ const PAGES = [
 
 export default function Home() {
   return (
-    <div className={`home ${franklin.className}`}>
+    <div className={`home ${bodyFont.className} ${titleFont.variable}`}>
       <StructuredData />
 
       <header className="home__intro">
@@ -69,8 +75,8 @@ export default function Home() {
           height={72}
         />
         <h1>
-          {"I'm Tabsir, a "}
-          <span className="home__together">full-stack</span> developer.
+          {"I'm Tabsir, "}
+          <span className="home__together">a full-stack developer.</span>
         </h1>
         <p>
           I build web products on my own, from an empty repo to live, and I fix
@@ -117,6 +123,7 @@ export default function Home() {
                   </>
                 ) : null}
               </p>
+              {project.clip ? <ProjectClip clip={project.clip} /> : null}
             </li>
           ))}
         </ul>
@@ -167,8 +174,7 @@ export default function Home() {
           >
             {CONTACT_EMAIL}
           </a>{" "}
-          and I will reply within 12 hours. I work at a fixed price, agreed
-          before I start. A code audit starts at $900, a full build at $6,000.
+          and I will reply within 12 hours.
         </p>
         <ul className="home__links">
           {ELSEWHERE.map((link) => (
