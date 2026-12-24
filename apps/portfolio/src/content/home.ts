@@ -45,7 +45,7 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
           width: 1280,
           height: 1138,
           label:
-            "A Facebook post's fields falling away until only the requested ones are left, 120 calls stacking into 3 requests, and only the 4 posts with a new comment being read",
+            "What fb-sdk does: a Facebook post's fields falling away until only the requested ones are left, 120 calls stacking into 3 requests, and only the 4 posts with a new comment being read",
         },
       },
     ],

@@ -42,9 +42,9 @@ export const fbSdk: CaseStudy = {
             width: 1280,
             height: 1138,
             label:
-              "A Facebook post's fields falling away until only the requested ones are left, 120 calls stacking into 3 requests, and only the 4 posts with a new comment being read",
+              "What fb-sdk does: a Facebook post's fields falling away until only the requested ones are left, 120 calls stacking into 3 requests, and only the 4 posts with a new comment being read",
           },
-          caption: "Typed fields, batching and comments in 29 seconds.",
+          caption: "What it does, in 38 seconds.",
         },
         {
           kind: "text",
