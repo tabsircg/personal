@@ -57,9 +57,9 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
     projects: [
       {
         slug: "zyncat",
-        name: "Scheduler",
+        name: "Zyncat platform",
         live: { label: "zyncat.app", href: "https://zyncat.app" },
-        text: "My own product, for **scheduling social media posts**. You plan the week and it does the posting. It can also **cut a long video into shorts**.",
+        text: "My own platform for **running social media**. You make the videos, plan the week, post, answer comments and see **what works**, all in **one place**.",
         clip: {
           src: "/zyncat.mp4",
           poster: "/zyncat.webp",

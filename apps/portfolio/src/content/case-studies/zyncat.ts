@@ -5,7 +5,7 @@ export const zyncat: CaseStudy = {
   name: "Zyncat",
   live: { label: "zyncat.app", href: "https://zyncat.app" },
   intro:
-    "My own app for social media. **Plan the week once**, and it posts to Facebook, Instagram and TikTok.",
+    "My own platform for social media. **Making, planning, posting, comments and results** are all in one app, instead of five.",
   facts: [
     { label: "My part", value: "All of it, with AI tools" },
     { label: "Built with", value: "Next.js, React, TypeScript" },
@@ -48,6 +48,36 @@ export const zyncat: CaseStudy = {
               "Zyncat filling a week of posts from the media library, writing captions and answering a comment",
           },
           caption: "Filling a week from the media library.",
+        },
+      ],
+    },
+    {
+      title: "What it covers",
+      blocks: [
+        {
+          kind: "points",
+          points: [
+            {
+              lead: "Making.",
+              text: "A media library and a video studio, so you can edit and export without another app.",
+            },
+            {
+              lead: "Planning and posting.",
+              text: "A calendar, weekly time slots and bulk posting to Facebook, Instagram and TikTok.",
+            },
+            {
+              lead: "Comments.",
+              text: "Facebook and Instagram comments in one inbox. AI can draft a reply for you.",
+            },
+            {
+              lead: "Results.",
+              text: "Views, reach, followers, top posts, and what Facebook paid.",
+            },
+            {
+              lead: "Teams.",
+              text: "Brands, roles, and approval before anything goes out.",
+            },
+          ],
         },
       ],
     },
@@ -124,9 +154,9 @@ export const zyncat: CaseStudy = {
     },
   ],
   seo: {
-    title: "Zyncat Case Study - Building My Own Social Media Scheduler",
+    title: "Zyncat Case Study - Building My Own Social Media Platform",
     description:
-      "Why I started my own social media app after a client project, what was hard, and where it is now.",
+      "Why I started my own social media platform after a client project, what was hard, and where it is now.",
     published: "2026-12-24",
     image: "/og.jpg",
     category: "BusinessApplication",
