@@ -22,15 +22,59 @@ html:has(.home) body {
 }
 
 .home h1 {
-  margin-top: 32px;
-  font-size: 44px;
-  font-weight: 800;
-  line-height: 52px;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 72px;
+}
+
+.home__line {
+  display: block;
+  white-space: nowrap;
 }
 
 .home__together {
+  display: inline-block;
+}
+
+.home__letter {
+  position: relative;
+  display: inline-block;
+  letter-spacing: -0.02em;
+}
+
+.home__letter::before {
+  content: attr(data-letter);
+  visibility: hidden;
+}
+
+.home__letter > span {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.home h1 .home__letter > span {
+  transition: font-weight 220ms ease-out;
+  animation: home-thicken 700ms ease-out calc(var(--index) * 36ms) backwards;
+}
+
+.home__letter[data-letter="T"] + .home__letter[data-letter="a"] {
+  margin-left: -0.07em;
+}
+
+@keyframes home-thicken {
+  from {
+    font-weight: 200;
+  }
+}
+
+.home__spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -83,15 +127,24 @@ html:has(.home) body {
 }
 
 .home__photo {
-  width: 96px;
-  height: 96px;
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline: 0.24em;
   border-radius: 50%;
   object-fit: cover;
   object-position: 50% 18%;
+  vertical-align: -0.24em;
+}
+
+.home__intro {
+  text-align: center;
 }
 
 .home__intro p {
-  margin-top: 16px;
+  max-width: 576px;
+  margin: 24px auto 0;
+  text-wrap: balance;
 }
 
 .home__work li + li {
@@ -148,11 +201,8 @@ html:has(.home) body {
 .home__links {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0 24px;
-}
-
-.home section .home__links {
-  margin-top: 8px;
 }
 
 .home__links a {
@@ -160,20 +210,79 @@ html:has(.home) body {
   padding-block: 8px;
 }
 
-.home__foot {
-  margin-top: 96px;
+.home__close {
+  margin-top: 144px;
+  text-align: center;
+}
+
+.home__email {
+  position: relative;
+  container-type: inline-size;
+}
+
+.home__email button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding-block: 8px;
+  color: var(--page-ink);
+  font-family: var(--title-font), sans-serif;
+  font-size: 10.7cqi;
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.home__email button[data-copied="true"] .home__address {
+  visibility: hidden;
+}
+
+.home__email button[data-copied="true"] .home__address .home__letter > span {
+  visibility: hidden;
+}
+
+.home__copied {
+  position: absolute;
+  inset: 8px 0;
+}
+
+.home__copied .home__letter > span {
+  animation: home-thicken 400ms ease-out calc(var(--index) * 40ms) backwards;
+}
+
+.home__email + p {
+  margin-top: 16px;
+}
+
+.home__close .home__links {
+  margin-top: 32px;
+}
+
+.home .home__small {
   color: var(--page-muted);
   font-size: 15px;
   line-height: 24px;
 }
 
-.home__foot .home__links a {
+.home__close .home__small {
+  margin-top: 48px;
+}
+
+.home__close address.home__small {
+  margin-top: 8px;
+  font-style: normal;
+}
+
+.home__small a {
   color: inherit;
 }
 
-.home__foot address {
-  margin-top: 8px;
-  font-style: normal;
+@media (prefers-reduced-motion: reduce) {
+  .home .home__letter > span {
+    animation: none;
+    transition: none;
+  }
 }
 
 @media (max-width: 600px) {
@@ -183,9 +292,8 @@ html:has(.home) body {
   }
 
   .home h1 {
-    margin-top: 24px;
     font-size: min(7.7vw, 40px);
-    line-height: 1.2;
+    line-height: 1.35;
   }
 
   .home h2 {
@@ -197,9 +305,12 @@ html:has(.home) body {
     margin-top: 24px;
   }
 
-  .home section,
-  .home__foot {
+  .home section {
     margin-top: 72px;
+  }
+
+  .home__close {
+    margin-top: 112px;
   }
 
   .home__links {

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Nunito, Nunito_Sans } from "next/font/google";
 import Link from "next/link";
+import { ClosingEmail } from "@/components/home/closing-email";
+import { IntroTitle } from "@/components/home/intro-title";
 import { ProjectClip } from "@/components/home/project-clip";
 import { StructuredData } from "@/components/sections/structured-data";
 import { Outbound } from "@/components/ui/outbound";
@@ -10,7 +12,6 @@ import {
   CONTACT_EMAIL,
   LEGAL_ADDRESS_LINE,
   LEGAL_ENTITY_NAME,
-  PERSON_NAME,
   SOCIAL_URLS,
 } from "@/lib/identity";
 import "./home.css";
@@ -67,17 +68,7 @@ export default function Home() {
       <StructuredData />
 
       <header className="home__intro">
-        <img
-          className="home__photo"
-          src="/headshot.webp"
-          alt={PERSON_NAME}
-          width={72}
-          height={72}
-        />
-        <h1>
-          {"I'm Tabsir, "}
-          <span className="home__together">a full-stack developer.</span>
-        </h1>
+        <IntroTitle />
         <p>
           I build web products on my own, from an empty repo to live, and I fix
           them when they break. Two years in production, mostly TypeScript,
@@ -163,18 +154,18 @@ export default function Home() {
         </figure>
       </section>
 
-      <section aria-labelledby="contact">
-        <h2 id="contact">Contact</h2>
+      <footer className="home__close">
+        <h2 id="contact">Got something to build?</h2>
+        <ClosingEmail />
         <p>
-          Email{" "}
+          I will reply within 12 hours.{" "}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
             data-cgd-goal="contact_email"
             data-cgd-goal-source="footer"
           >
-            {CONTACT_EMAIL}
-          </a>{" "}
-          and I will reply within 12 hours.
+            Open in mail
+          </a>
         </p>
         <ul className="home__links">
           {ELSEWHERE.map((link) => (
@@ -193,18 +184,16 @@ export default function Home() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <footer className="home__foot">
-        <ul className="home__links">
+        <ul className="home__links home__small">
           {PAGES.map((link) => (
             <li key={link.href}>
               <Link href={link.href}>{link.label}</Link>
             </li>
           ))}
         </ul>
-        <address>
-          {LEGAL_ENTITY_NAME}, {LEGAL_ADDRESS_LINE}
+        <address className="home__small">
+          {LEGAL_ENTITY_NAME},{" "}
+          <span className="home__together">{LEGAL_ADDRESS_LINE}</span>
         </address>
       </footer>
     </div>
