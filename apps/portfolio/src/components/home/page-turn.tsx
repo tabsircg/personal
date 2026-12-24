@@ -10,15 +10,12 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import {
-  createCurl,
-  takeSheet,
-  type Curl,
-  type Sheet,
-  type TurnDirection,
-} from "./paper-curl";
+import { copyPage, sheetBelow, sketchPage } from "./page-copy";
+import { curlFor, type Curl, type TurnDirection } from "./paper-curl";
 
 const ARRIVAL_LIMIT_MS = 5000;
+const IDLE_LIMIT_MS = 2000;
+const IDLE_DELAY_MS = 300;
 const HEADING_GAP = 32;
 const CLOSE_ENOUGH = 24;
 
@@ -32,6 +29,11 @@ const nextFrame = () =>
   new Promise<void>((resolve) => {
     requestAnimationFrame(() => resolve());
   });
+
+const afterPaint = async () => {
+  await nextFrame();
+  await new Promise((resolve) => setTimeout(resolve));
+};
 
 const wantsStillness = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,13 +51,43 @@ const spotOf = (hash: string) => {
 
 const jumpTo = (top: number) => window.scrollTo({ top, behavior: "instant" });
 
-const cover = (sheet: Sheet) => {
-  const layer = document.createElement("div");
-  layer.className = "curl curl--under";
-  layer.style.top = `${sheet.top}px`;
-  layer.append(sheet.node);
-  document.querySelector(".home")?.append(layer);
-  return layer;
+const whenIdle = (task: () => void) => {
+  if (!("requestIdleCallback" in window)) {
+    const timer = setTimeout(task, IDLE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }
+  const request = requestIdleCallback(task, { timeout: IDLE_LIMIT_MS });
+  return () => cancelIdleCallback(request);
+};
+
+const isOnScreen = (element: HTMLElement) => {
+  const { top, bottom } = element.getBoundingClientRect();
+  const middle = (top + bottom) / 2;
+  return middle > 0 && middle < window.innerHeight;
+};
+
+const holdVideos = () => {
+  const held = new Set<HTMLVideoElement>();
+  const hold = (video: HTMLVideoElement) => {
+    if (!video.muted) return;
+    held.add(video);
+    video.pause();
+  };
+  const handlePlay = ({ target }: Event) => {
+    if (target instanceof HTMLVideoElement) hold(target);
+  };
+
+  document.querySelectorAll("video").forEach((video) => {
+    if (!video.paused) hold(video);
+  });
+  document.addEventListener("play", handlePlay, { capture: true });
+
+  return () => {
+    document.removeEventListener("play", handlePlay, { capture: true });
+    held.forEach((video) => {
+      if (isOnScreen(video)) video.play().catch(() => {});
+    });
+  };
 };
 
 interface PageTurnProps {
@@ -69,54 +101,82 @@ export function PageTurn({ order, header, children }: PageTurnProps) {
   const pathname = usePathname();
   const page = useRef<HTMLDivElement>(null);
   const shown = useRef(pathname);
-  const arrive = useRef<(() => void) | null>(null);
+  const waiting = useRef<(() => void)[]>([]);
   const turning = useRef(false);
   const spots = useRef(new Map<string, number>());
 
+  const announceArrival = useCallback(() => {
+    waiting.current.forEach((arrive) => arrive());
+    waiting.current = [];
+  }, []);
+
   useLayoutEffect(() => {
     shown.current = pathname;
-    arrive.current?.();
-    arrive.current = null;
-  }, [pathname]);
+    announceArrival();
+  }, [announceArrival, pathname]);
+
+  useEffect(() => {
+    if (wantsStillness()) return;
+    const prepare = () => {
+      curlFor(sheetBelow(stubHeight()));
+    };
+    let cancel = whenIdle(prepare);
+    const handleResize = () => {
+      cancel();
+      cancel = whenIdle(prepare);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => {
+      cancel();
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
   const arrival = useCallback(
     () =>
       new Promise<void>((resolve) => {
         const timer = setTimeout(resolve, ARRIVAL_LIMIT_MS);
-        arrive.current = () => {
+        waiting.current.push(() => {
           clearTimeout(timer);
           resolve();
-        };
+        });
       }),
     [],
   );
 
   const turn = useCallback(
     async (direction: TurnDirection, change: () => void | Promise<void>) => {
-      const sheet = page.current;
-      if (!sheet || turning.current || wantsStillness()) return change();
+      const current = page.current;
+      if (!current || turning.current || wantsStillness()) return change();
 
       turning.current = true;
-      document.documentElement.dataset.turned = "true";
-      let old: HTMLElement | null = null;
+      let releaseVideos: (() => void) | null = null;
       let curl: Curl | null = null;
+      let hasChanged = false;
+      const changeOnce = () => {
+        hasChanged = true;
+        return change();
+      };
 
       try {
-        if (direction === "forward") {
-          curl = createCurl(takeSheet(sheet, stubHeight()));
-          curl.lay(direction);
-          await change();
-        } else {
-          old = cover(takeSheet(sheet, stubHeight()));
-          await change();
-          curl = createCurl(takeSheet(sheet, stubHeight()));
-          curl.lay(direction);
-        }
+        releaseVideos = holdVideos();
+        const sheet = sheetBelow(stubHeight());
+        curl = curlFor(sheet);
+        curl.lay(direction, copyPage(current, sheet));
+        document.documentElement.dataset.turned = "true";
+        await afterPaint();
+        if (direction === "forward") curl.print(sketchPage(current, sheet));
+        await changeOnce();
+        if (direction === "backward") curl.print(sketchPage(current, sheet));
         await nextFrame();
-        await curl.play(direction);
+        await curl.settle();
+      } catch (error) {
+        reportError(error);
+        if (!hasChanged) await changeOnce();
       } finally {
         curl?.remove();
-        old?.remove();
+        releaseVideos?.();
         turning.current = false;
       }
     },
@@ -158,7 +218,8 @@ export function PageTurn({ order, header, children }: PageTurnProps) {
   useEffect(() => {
     const handleHistory = () => {
       const path = window.location.pathname;
-      if (path === shown.current || !order.includes(path)) return;
+      if (path === shown.current) return announceArrival();
+      if (!order.includes(path)) return;
 
       spots.current.set(shown.current, window.scrollY);
       void turn(directionTo(path), async () => {
@@ -170,7 +231,7 @@ export function PageTurn({ order, header, children }: PageTurnProps) {
     window.addEventListener("popstate", handleHistory, { capture: true });
     return () =>
       window.removeEventListener("popstate", handleHistory, { capture: true });
-  }, [arrival, directionTo, order, turn]);
+  }, [announceArrival, arrival, directionTo, order, turn]);
 
   return (
     <TurnContext value={turnTo}>

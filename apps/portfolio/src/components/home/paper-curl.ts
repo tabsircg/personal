@@ -1,308 +1,429 @@
+import { tone, type Sheet } from "./page-copy";
+
 export type TurnDirection = "forward" | "backward";
 
-const STRIPS = 12;
-const WRAP = (170 * Math.PI) / 180;
+const DEGREE = Math.PI / 180;
+const FRONT_ANGLES = [0, 35, 70, 90].map((angle) => angle * DEGREE);
+const BACK_ANGLES = [90, 117, 144, 170].map((angle) => angle * DEGREE);
+const INKED_BANDS = 2;
+const WRAP = 170 * DEGREE;
+
 const STEPS = 48;
+const DURATION_MS = 1150;
+const WAITING_PACE = 0.35;
 const START_TILT = 0.56;
 const END_TILT = 0.06;
 const CLEARANCE = 90;
-const OFFSCREEN_MARGIN = 48;
-const SEAM = 2;
-const DURATION_MS = 1150;
+
+const OVERLAP = 0.8;
+const TUCK = 0.6;
+const SLIVER = 0.2;
+const MAX_TAPER = 24;
+const RIBBON_WIDTH = 100;
+const SHADES = 16;
+const CREASE_FROM = 135 * DEGREE;
+const CREASE = 0.03;
+const CAST_REACH = 150;
+const LIFT_BLUR = 72;
+const LIFT_SCALE = 1 / 8;
+const GHOST_INK = 0.07;
+const GHOST_SCALE = 1.25;
 
 interface Frame {
   tilt: number;
   fold: number;
 }
 
-interface Part {
-  element: HTMLElement;
-  frames: Keyframe[];
-}
+type Move = (frame: Frame) => string;
 
-export interface Sheet {
+interface Patch {
+  left: number;
+  top: number;
   width: number;
   height: number;
-  top: number;
-  node: HTMLElement;
+  canvas: HTMLCanvasElement;
 }
 
 export interface Curl {
-  lay: (direction: TurnDirection) => void;
-  play: (direction: TurnDirection) => Promise<void>;
+  lay: (direction: TurnDirection, copy: HTMLElement) => void;
+  print: (sketch: HTMLCanvasElement) => void;
+  settle: () => Promise<void>;
   remove: () => void;
 }
 
 const px = (value: number) => `${value.toFixed(2)}px`;
 const rad = (value: number) => `${value.toFixed(5)}rad`;
 
-const box = (className: string, style: Partial<CSSStyleDeclaration> = {}) => {
+const clamp = (value: number, low: number, high: number) =>
+  Math.min(high, Math.max(low, value));
+
+const box = (
+  className: string,
+  style: Partial<CSSStyleDeclaration> = {},
+  children: HTMLElement[] = [],
+) => {
   const element = document.createElement("div");
   element.className = className;
   Object.assign(element.style, style);
+  element.append(...children);
   return element;
 };
 
-const freezeVideo = (source: HTMLVideoElement, copy: Element) => {
-  const { width, height, borderRadius, objectFit } = getComputedStyle(source);
-  const still = document.createElement("canvas");
-  const context = still.getContext("2d");
-
-  if (source.readyState >= 2 && source.currentTime > 0 && context) {
-    still.width = source.videoWidth;
-    still.height = source.videoHeight;
-    context.drawImage(source, 0, 0);
-  }
-
-  const picture =
-    still.width && source.currentTime > 0
-      ? still
-      : Object.assign(new Image(), { src: source.poster });
-  Object.assign(picture.style, {
-    display: "block",
-    width,
-    height,
-    borderRadius,
-    objectFit,
-    maxWidth: "none",
-  });
-  copy.replaceWith(picture);
-};
-
-const thinOut = (
-  source: Element,
-  copy: Element,
-  top: number,
-  bottom: number,
+const tint = (
+  size: { width: number; height: number },
+  rows: number,
+  paint: (context: CanvasRenderingContext2D) => void,
 ) => {
-  const copies = Array.from(copy.children);
-
-  Array.from(source.children).forEach((child, index) => {
-    const twin = copies[index];
-    if (!(child instanceof HTMLElement) || !(twin instanceof HTMLElement)) {
-      return;
-    }
-    if (child instanceof HTMLScriptElement) return twin.remove();
-    if (child instanceof HTMLVideoElement) return freezeVideo(child, twin);
-
-    const area = child.getBoundingClientRect();
-    const hidden = area.bottom < top || area.top > bottom;
-    if (hidden && child.offsetHeight > 0 && child.childElementCount > 0) {
-      twin.replaceChildren();
-      twin.style.boxSizing = "border-box";
-      twin.style.height = px(child.offsetHeight);
-      return;
-    }
-    thinOut(child, twin, top, bottom);
-  });
+  const canvas = document.createElement("canvas");
+  canvas.className = "curl__part";
+  canvas.width = 1;
+  canvas.height = rows;
+  canvas.style.width = px(size.width);
+  canvas.style.height = px(size.height);
+  const context = canvas.getContext("2d");
+  if (context) paint(context);
+  return canvas;
 };
 
-export const takeSheet = (page: HTMLElement, top: number): Sheet => {
-  const root = page.closest<HTMLElement>(".home");
-  const width = document.documentElement.clientWidth;
-  const height = window.innerHeight - top;
-  const area = page.getBoundingClientRect();
-  const copy = page.cloneNode(true) as HTMLElement;
-
-  thinOut(
-    page,
-    copy,
-    top - OFFSCREEN_MARGIN,
-    window.innerHeight + OFFSCREEN_MARGIN,
-  );
-  Object.assign(copy.style, {
-    position: "absolute",
-    left: px(area.left),
-    top: px(area.top - top),
-    width: px(area.width),
-    height: px(area.height),
+const fade = (width: number, height: number, color: string) =>
+  tint({ width, height }, 64, (context) => {
+    const gradient = context.createLinearGradient(0, 0, 0, 64);
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(1, "transparent");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 1, 64);
   });
 
-  const node = box(`${root?.className ?? "home"} curl__sheet`, {
-    width: px(width),
-    height: px(height),
+const shadeAt = (angle: number) =>
+  0.24 * Math.sin(angle) ** 1.6 +
+  CREASE * clamp((angle - CREASE_FROM) / (WRAP - CREASE_FROM), 0, 1) ** 2;
+
+const bentPaper = (from: number, to: number, height: number) =>
+  tint({ width: RIBBON_WIDTH, height }, SHADES, (context) => {
+    const face = tone("--page");
+    const back = tone("--page-back");
+    const ink = tone("--page-ink");
+
+    for (let row = 0; row < SHADES; row += 1) {
+      const angle = from + ((to - from) * (row + 0.5)) / SHADES;
+      const layers: [string, number][] = [
+        [face, 1],
+        [back, clamp(angle / (Math.PI / 2) - 1, 0, 1)],
+        [ink, shadeAt(angle)],
+      ];
+      layers.forEach(([color, alpha]) => {
+        context.globalAlpha = alpha;
+        context.fillStyle = color;
+        context.fillRect(0, row, 1, 1);
+      });
+    }
   });
-  node.append(copy);
-  return { width, height, top, node };
+
+const liftShadow = ({ width, height }: Sheet) => {
+  const canvas = document.createElement("canvas");
+  canvas.className = "curl__part";
+  canvas.width = Math.round((width + LIFT_BLUR * 2) * LIFT_SCALE);
+  canvas.height = Math.round((height + LIFT_BLUR * 2) * LIFT_SCALE);
+  Object.assign(canvas.style, {
+    left: px(-LIFT_BLUR),
+    top: px(-LIFT_BLUR),
+    width: px(width + LIFT_BLUR * 2),
+    height: px(height + LIFT_BLUR * 2),
+  });
+
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.scale(LIFT_SCALE, LIFT_SCALE);
+    context.shadowColor = tone("--page-shadow");
+    context.shadowBlur = LIFT_BLUR * LIFT_SCALE;
+    context.fillStyle = tone("--page-back");
+    context.fillRect(LIFT_BLUR, LIFT_BLUR, width, height);
+  }
+  return canvas;
 };
 
-const shadeAt = (angle: number) => 0.24 * Math.sin(angle) ** 1.6;
+const coat = (canvas: HTMLCanvasElement, width: number, height: number) => {
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  context.fillStyle = tone("--page-back");
+  context.fillRect(0, 0, width, height);
+  return context;
+};
 
-const ink = (alpha: number) =>
-  `color-mix(in srgb, var(--page-ink) ${(alpha * 100).toFixed(1)}%, transparent)`;
+const pageCanvas = (width: number, height: number) => {
+  const canvas = document.createElement("canvas");
+  canvas.className = "curl__part";
+  canvas.style.width = px(width);
+  canvas.style.height = px(height);
+  return canvas;
+};
 
-const shadeBetween = (from: number, to: number) =>
-  `linear-gradient(${ink(shadeAt(from))}, ${ink(shadeAt(to))})`;
+const cutPatches = ({ width, height }: Sheet, radius: number): Patch[] => {
+  const bent = radius * WRAP;
+  const deep = Math.min(height, Math.ceil(bent / Math.cos(START_TILT)));
+  const wide = Math.min(width, Math.ceil(bent * Math.sin(START_TILT)));
+  return [
+    { left: 0, top: height - deep, width, height: deep },
+    { left: width - wide, top: 0, width: wide, height: height - deep },
+  ].map((area) => {
+    const canvas = pageCanvas(area.width, area.height);
+    canvas.style.left = px(area.left);
+    canvas.style.top = px(area.top);
+    return { ...area, canvas };
+  });
+};
 
 const pace = (time: number) =>
   0.45 * (time * time * (3 - 2 * time)) + 0.55 * time;
 
+const tipOf = ({ width, height }: Sheet, tilt: number) =>
+  width * Math.sin(tilt) + height * Math.cos(tilt);
+
 const planFrames = (sheet: Sheet, radius: number): Frame[] => {
-  const start =
-    sheet.width * Math.sin(START_TILT) + sheet.height * Math.cos(START_TILT);
+  const start = tipOf(sheet, START_TILT);
   const end = -(sheet.top + radius + CLEARANCE);
 
   return Array.from({ length: STEPS + 1 }, (_, step) => {
     const progress = pace(step / STEPS);
-    const settle = 1 - (1 - progress) ** 1.7;
+    const settled = 1 - (1 - progress) ** 1.7;
     return {
-      tilt: START_TILT + (END_TILT - START_TILT) * settle,
+      tilt: START_TILT + (END_TILT - START_TILT) * settled,
       fold: start + (end - start) * progress,
     };
   });
 };
 
-export const createCurl = (sheet: Sheet): Curl => {
+const edgesAt = ({ width, height }: Sheet, tilt: number, depth: number) => {
+  const sin = Math.sin(tilt);
+  const cos = Math.cos(tilt);
+  return {
+    left:
+      depth > height * cos
+        ? (depth * cos - height) / sin
+        : (-depth * sin) / cos,
+    right:
+      depth < width * sin ? (depth * cos) / sin : (width - depth * sin) / cos,
+  };
+};
+
+const fitToPage = (
+  sheet: Sheet,
+  { tilt, fold }: Frame,
+  from: number,
+  length: number,
+) => {
+  const tip = tipOf(sheet, tilt);
+  const start = fold + from;
+  const near = clamp(start - OVERLAP, 0, tip - SLIVER);
+  const far = clamp(start + length + OVERLAP, near + SLIVER, tip);
+  const head = edgesAt(sheet, tilt, near);
+  const foot = edgesAt(sheet, tilt, far);
+  const widest = Math.max(head.right - head.left, foot.right - foot.left);
+  const headSpan = Math.max(head.right - head.left, widest / MAX_TAPER);
+  const footSpan = Math.max(foot.right - foot.left, widest / MAX_TAPER);
+  const taper = headSpan / footSpan;
+  const lean = (foot.left - head.left) / (far - near);
+  const headAt = clamp(near - start, -OVERLAP, length);
+
+  return [
+    `translate(${px(head.left)}, ${px(headAt)})`,
+    `matrix(1, 0, ${lean.toFixed(5)}, 1, 0, 0)`,
+    `scale(${(headSpan / RIBBON_WIDTH).toFixed(5)}, ${((taper * (far - near)) / length).toFixed(5)})`,
+    `matrix3d(1, 0, 0, 0, 0, 1, 0, ${((taper - 1) / length).toFixed(7)}, 0, 0, 1, 0, 0, 0, 0, 1)`,
+  ].join(" ");
+};
+
+const createCurl = (sheet: Sheet): Curl => {
   const { width, height, top } = sheet;
-  const radius = Math.min(96, Math.max(44, Math.min(width, height) * 0.135));
-  const reach = Math.ceil(Math.hypot(width, height)) + 40;
-  const strip = (radius * WRAP) / STRIPS;
+  const radius = clamp(Math.min(width, height) * 0.135, 44, 96);
+  const reach = Math.ceil(Math.hypot(width, height) + top + radius + CLEARANCE);
   const plan = planFrames(sheet, radius);
-  const parts: Part[] = [];
+  const animations: Animation[] = [];
+  let heading = 1;
 
-  const place = {
-    top: px(top),
-    width: px(width),
-    height: px(height),
-  };
-  const under = box("curl curl--under", place);
-  const over = box("curl curl--over", place);
-
-  const track = (element: HTMLElement, transform: (frame: Frame) => string) => {
-    parts.push({
-      element,
-      frames: plan.map((frame) => ({ transform: transform(frame) })),
-    });
-    return element;
+  const move = <Part extends HTMLElement>(part: Part, transform: Move) => {
+    animations.push(
+      new Animation(
+        new KeyframeEffect(
+          part,
+          plan.map((frame) => ({ transform: transform(frame) })),
+          { duration: DURATION_MS, fill: "both" },
+        ),
+      ),
+    );
+    return part;
   };
 
-  const band = (size: number) =>
-    box("curl__band", {
+  const bend =
+    (angle: number, tangent: number): Move =>
+    ({ tilt, fold }) =>
+      `rotate(${rad(-tilt)}) translate3d(0, ${px(fold + radius * Math.sin(angle))}, ${px(radius * (1 - Math.cos(angle)))}) rotateX(${rad(tangent)})`;
+
+  const flatten =
+    (from: number): Move =>
+    ({ tilt, fold }) =>
+      `translateY(${px(-(fold + from))}) rotate(${rad(tilt)})`;
+
+  const crop = (
+    window: HTMLElement,
+    content: HTMLElement,
+    above: number,
+    below: number,
+  ) => {
+    Object.assign(content.style, { left: px(reach), top: px(above) });
+    Object.assign(window.style, {
       left: px(-reach),
+      top: px(-above),
       width: px(width + reach * 2),
-      height: px(size),
-      transformOrigin: `${reach}px 0`,
-    });
-
-  const paper = (content: "front" | "back" | "blank") => {
-    const face =
-      content === "blank"
-        ? box("curl__sheet curl__sheet--blank", {
-            width: px(width),
-            height: px(height),
-          })
-        : (sheet.node.cloneNode(true) as HTMLElement);
-    sheet.node
-      .querySelectorAll("canvas")
-      .forEach((canvas, index) =>
-        face
-          .querySelectorAll("canvas")
-          [index]?.getContext("2d")
-          ?.drawImage(canvas, 0, 0),
-      );
-    if (content === "back") face.append(box("curl__veil"));
-    face.style.left = px(reach);
-    return face;
-  };
-
-  const shadow = band(radius + 150);
-  shadow.className = "curl__shadow";
-  under.append(
-    track(
-      shadow,
-      ({ tilt, fold }) => `rotate(${rad(-tilt)}) translateY(${px(fold)})`,
-    ),
-  );
-
-  const flat = track(
-    band(reach),
-    ({ tilt, fold }) => `rotate(${rad(-tilt)}) translateY(${px(fold - reach)})`,
-  );
-  flat.append(
-    track(
-      paper("front"),
-      ({ tilt, fold }) =>
-        `translateY(${px(reach - fold)}) rotate(${rad(tilt)})`,
-    ),
-  );
-  under.append(flat);
-
-  for (let index = 0; index < STRIPS; index += 1) {
-    const from = (WRAP * index) / STRIPS;
-    const to = (WRAP * (index + 1)) / STRIPS;
-    const middle = (from + to) / 2;
-    const lift = radius * (1 - Math.cos(from));
-    const drift = radius * Math.sin(from);
-
-    const outer = track(
-      band(strip + 0.8),
-      ({ tilt, fold }) =>
-        `rotate(${rad(-tilt)}) translate3d(0, ${px(fold + drift)}, ${px(lift)}) rotateX(${rad(middle)})`,
-    );
-    const face = track(
-      paper(middle < Math.PI / 2 ? "front" : "blank"),
-      ({ tilt, fold }) =>
-        `translateY(${px(-(fold + strip * index))}) rotate(${rad(tilt)})`,
-    );
-    const shade = track(
-      band(strip + SEAM * 2),
-      ({ tilt, fold }) =>
-        `rotate(${rad(-tilt)}) translateY(${px(fold + strip * index - SEAM)})`,
-    );
-    shade.style.background = shadeBetween(from, to);
-    face.append(shade);
-    outer.append(face);
-    over.append(outer);
-  }
-
-  const flap = track(
-    band(reach),
-    ({ tilt, fold }) =>
-      `rotate(${rad(-tilt)}) translate3d(0, ${px(fold + radius * Math.sin(WRAP))}, ${px(radius * (1 - Math.cos(WRAP)))}) rotateX(${rad(WRAP)})`,
-  );
-  const back = track(
-    paper("back"),
-    ({ tilt, fold }) =>
-      `translateY(${px(-(fold + strip * STRIPS))}) rotate(${rad(tilt)})`,
-  );
-  back.classList.add("curl__sheet--lifted");
-  const glow = track(
-    band(200),
-    ({ tilt, fold }) =>
-      `rotate(${rad(-tilt)}) translateY(${px(fold + strip * STRIPS)})`,
-  );
-  glow.classList.add("curl__glow");
-  back.append(glow);
-  flap.append(back);
-  over.append(flap);
-
-  const pose = (step: number) => {
-    parts.forEach(({ element, frames }) => {
-      element.style.transform = String(frames[step].transform);
+      height: px(above + below),
+      transformOrigin: `${reach}px ${above}px`,
     });
   };
 
-  const lay = (direction: TurnDirection) => {
-    pose(direction === "forward" ? 0 : STEPS);
-    document.querySelector(".home")?.append(under, over);
+  const band = (size: number, content: HTMLElement, lead = OVERLAP) => {
+    const window = box("curl__part curl__part--cropped", {}, [content]);
+    crop(window, content, lead, size + OVERLAP);
+    return window;
   };
+
+  const ribbon = (from: number, to: number) => {
+    const length = radius * (to - from);
+    const place = bend(from, (from + to) / 2);
+    return move(
+      bentPaper(from, to, length),
+      (frame) =>
+        `${place(frame)} ${fitToPage(sheet, frame, radius * from, length)}`,
+    );
+  };
+
+  const inkedBand = (from: number, to: number, patches: Patch[]) => {
+    const ink = box(
+      "curl__part",
+      {},
+      patches.map(({ canvas }) => canvas),
+    );
+    return move(
+      band(radius * (to - from), move(ink, flatten(radius * from))),
+      bend(from, (from + to) / 2),
+    );
+  };
+
+  const pane = move(
+    box("curl__part curl__pane", { width: px(width), height: px(height) }),
+    flatten(0),
+  );
+  const opening = move(
+    band(0, pane),
+    ({ tilt, fold }) => `rotate(${rad(-tilt)}) translateY(${px(fold)})`,
+  );
+  const cast = move(
+    fade(width + reach * 2, radius + CAST_REACH, tone("--page-shadow")),
+    ({ tilt, fold }) => `rotate(${rad(-tilt)}) translateY(${px(fold)})`,
+  );
+  cast.style.left = px(-reach);
+  cast.style.transformOrigin = `${reach}px 0`;
+
+  const inks = Array.from({ length: INKED_BANDS }, () =>
+    cutPatches(sheet, radius),
+  );
+  const back = pageCanvas(width, height);
+  const leaf = move(
+    box("curl__part", {}, [liftShadow(sheet), back]),
+    flatten(radius * WRAP),
+  );
+  const flap = move(band(reach, leaf, radius * TUCK), bend(WRAP, WRAP));
+  const [front, behind] = [FRONT_ANGLES, BACK_ANGLES].map((angles) =>
+    angles.slice(1).map((to, index) => ribbon(angles[index], to)),
+  );
+
+  const place = { top: px(top), height: px(height) };
+  const blank = box("curl__blank");
+  const under = box("curl curl--under", place, [blank, opening, cast]);
+  const over = box("curl curl--over", place, [
+    ...front.flatMap((part, index) =>
+      inks[index]
+        ? [
+            part,
+            inkedBand(
+              FRONT_ANGLES[index],
+              FRONT_ANGLES[index + 1],
+              inks[index],
+            ),
+          ]
+        : [part],
+    ),
+    flap,
+    ...behind,
+  ]);
 
   return {
-    lay,
-    play: async (direction) => {
-      const animations = parts.map(({ element, frames }) =>
-        element.animate(frames, {
-          duration: DURATION_MS,
-          easing: "linear",
-          fill: "both",
-          direction: direction === "forward" ? "normal" : "reverse",
-        }),
-      );
+    lay: (direction, copy) => {
+      heading = direction === "forward" ? 1 : -1;
+      if (direction === "forward") crop(opening, pane, reach, 0);
+      else crop(opening, pane, 0, reach);
+      pane.replaceChildren(copy);
+      coat(back, 1, 1);
+      under.prepend(blank);
+      document.querySelector(".home")?.append(under, over);
+
+      animations.forEach((animation) => {
+        animation.playbackRate = heading * WAITING_PACE;
+        animation.currentTime = heading > 0 ? 0 : DURATION_MS;
+        animation.play();
+      });
+    },
+    print: (sketch) => {
+      const scale = sketch.width / width;
+      inks.flat().forEach(({ canvas, ...area }) => {
+        canvas.width = Math.round(area.width * scale);
+        canvas.height = Math.round(area.height * scale);
+        canvas
+          .getContext("2d")
+          ?.drawImage(sketch, -area.left * scale, -area.top * scale);
+      });
+
+      const context = coat(back, width * GHOST_SCALE, height * GHOST_SCALE);
+      if (context) {
+        const { width: right, height: bottom } = back;
+        const shade = context.createLinearGradient(
+          right,
+          bottom,
+          right * 0.7,
+          0,
+        );
+        shade.addColorStop(0, "transparent");
+        shade.addColorStop(1, tone("--page-fold"));
+        context.fillStyle = shade;
+        context.fillRect(0, 0, right, bottom);
+        context.globalAlpha = GHOST_INK;
+        context.drawImage(sketch, 0, 0, back.width, back.height);
+      }
+      sketch.width = 0;
+    },
+    settle: async () => {
+      blank.remove();
+      animations.forEach((animation) => animation.updatePlaybackRate(heading));
       await Promise.all(animations.map((animation) => animation.finished));
     },
     remove: () => {
       under.remove();
       over.remove();
+      pane.replaceChildren();
+      animations.forEach((animation) => animation.cancel());
+      back.width = 0;
+      inks.flat().forEach(({ canvas }) => {
+        canvas.width = 0;
+      });
     },
   };
+};
+
+let kept: { size: string; curl: Curl } | null = null;
+
+export const curlFor = (sheet: Sheet): Curl => {
+  const size = [sheet.width, sheet.height, sheet.top].join();
+  if (kept?.size !== size) kept = { size, curl: createCurl(sheet) };
+  return kept.curl;
 };
