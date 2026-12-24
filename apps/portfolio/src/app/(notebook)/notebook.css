@@ -462,7 +462,7 @@ html:has(.home) body {
   container-type: inline-size;
 }
 
-.home__clip,
+.home__screen,
 .home__reel {
   position: relative;
   top: calc(var(--ruled-from) - var(--rule));
@@ -482,7 +482,7 @@ html:has(.home) body {
   background: var(--page-panel);
 }
 
-.home__clip video {
+.home__screen video {
   object-fit: contain;
 }
 
@@ -494,18 +494,27 @@ html:has(.home) body {
   white-space: nowrap;
 }
 
-.home__clip button {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  min-width: 80px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 22px;
-  background: var(--page);
-  color: var(--page-ink);
-  font-size: 15px;
+.home__clipBar {
+  position: relative;
+  top: calc(var(--ruled-from) - var(--rule) + var(--sit));
+  display: flex;
+  gap: 8px;
+  height: var(--rule);
+  margin-left: -12px;
+}
+
+.home__clipBar button {
+  height: 44px;
+  margin-block: -6px;
+  padding: 0 12px;
+  background: none;
+  color: var(--page-muted);
+  font-size: 16px;
   font-weight: 700;
+}
+
+.home__clipBar button:hover {
+  color: var(--page-ink);
 }
 
 .home__client {

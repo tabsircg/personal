@@ -9,6 +9,7 @@ export function ProjectClip({ clip }: { clip: Clip }) {
   const video = useRef<HTMLVideoElement>(null);
   const pausedByVisitor = useRef(false);
   const [playing, setPlaying] = useState(false);
+  const [silent, setSilent] = useState(true);
 
   useEffect(() => {
     const player = video.current;
@@ -38,28 +39,47 @@ export function ProjectClip({ clip }: { clip: Clip }) {
     else player.pause();
   };
 
+  const toggleSound = () => {
+    const player = video.current;
+    if (!player) return;
+    player.muted = !player.muted;
+    setSilent(player.muted);
+    if (player.muted || !player.paused) return;
+    pausedByVisitor.current = false;
+    player.play().catch(() => {});
+  };
+
   return (
-    <div
-      className="home__clip"
-      style={{ "--ratio": clip.height / clip.width } as CSSProperties}
-    >
-      <video
-        ref={video}
-        src={clip.src}
-        poster={clip.poster}
-        width={clip.width}
-        height={clip.height}
-        aria-label={clip.label}
-        muted
-        loop
-        playsInline
-        preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      />
-      <button type="button" onClick={toggle}>
-        {playing ? "Pause" : "Play"}
-      </button>
+    <div className="home__clip">
+      <div
+        className="home__screen"
+        style={{ "--ratio": clip.height / clip.width } as CSSProperties}
+      >
+        <video
+          ref={video}
+          src={clip.src}
+          poster={clip.poster}
+          width={clip.width}
+          height={clip.height}
+          aria-label={clip.label}
+          muted
+          loop
+          playsInline
+          preload="none"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        />
+      </div>
+      <div className="home__clipBar">
+        <button type="button" onClick={toggle}>
+          {playing ? "Pause" : "Play"}
+        </button>
+        {clip.hasSound ? (
+          <button type="button" onClick={toggleSound}>
+            {silent ? "Turn sound on" : "Turn sound off"}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ export type ProjectClip = {
   width: number;
   height: number;
   label: string;
+  hasSound?: boolean;
 };
 
 export type HomeProject = {
@@ -42,10 +43,11 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         clip: {
           src: "/projects/fb-sdk/how-it-works.mp4",
           poster: "/projects/fb-sdk/how-it-works.webp",
-          width: 1280,
-          height: 1138,
+          width: 1600,
+          height: 900,
           label:
             "What fb-sdk does: a Facebook post's fields falling away until only the requested ones are left, 120 calls stacking into 3 requests, and only the 4 posts with a new comment being read",
+          hasSound: true,
         },
       },
     ],
