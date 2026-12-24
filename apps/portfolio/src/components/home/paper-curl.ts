@@ -235,6 +235,17 @@ const fitToPage = (
   ].join(" ");
 };
 
+const run = (
+  animation: Animation,
+  pace: number,
+  from: Animation["currentTime"],
+) => {
+  animation.cancel();
+  animation.playbackRate = pace;
+  animation.currentTime = from;
+  animation.play();
+};
+
 const createCurl = (sheet: Sheet): Curl => {
   const { width, height, top } = sheet;
   const radius = clamp(Math.min(width, height) * 0.135, 44, 96);
@@ -368,11 +379,10 @@ const createCurl = (sheet: Sheet): Curl => {
       under.prepend(blank);
       document.querySelector(".home")?.append(under, over);
 
-      animations.forEach((animation) => {
-        animation.playbackRate = heading * WAITING_PACE;
-        animation.currentTime = heading > 0 ? 0 : DURATION_MS;
-        animation.play();
-      });
+      const start = heading > 0 ? 0 : DURATION_MS;
+      animations.forEach((animation) =>
+        run(animation, heading * WAITING_PACE, start),
+      );
     },
     print: (sketch) => {
       const scale = sketch.width / width;
@@ -404,7 +414,8 @@ const createCurl = (sheet: Sheet): Curl => {
     },
     settle: async () => {
       blank.remove();
-      animations.forEach((animation) => animation.updatePlaybackRate(heading));
+      const reached = animations[0].currentTime;
+      animations.forEach((animation) => run(animation, heading, reached));
       await Promise.all(animations.map((animation) => animation.finished));
     },
     remove: () => {
