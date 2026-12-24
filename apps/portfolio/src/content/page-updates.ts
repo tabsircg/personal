@@ -1,5 +1,5 @@
 export const PAGE_LAST_MODIFIED: Record<string, string> = {
-  "/": "2026-08-31",
+  "/": "2026-12-24",
   "/services": "2026-08-31",
   "/services/saas-mvp-development": "2026-08-31",
   "/services/figma-to-react": "2026-08-31",

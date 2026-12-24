@@ -8,7 +8,6 @@ import {
   Instrument_Serif,
 } from "next/font/google";
 import Script from "next/script";
-import { ScrollIsland } from "@/components/ui/scroll-island";
 import {
   ANALYTICS_SCRIPT_URL,
   ANALYTICS_WEBSITE_ID,
@@ -21,19 +20,19 @@ import {
 const antonFont = Anton({
   weight: "400",
   display: "swap",
-  preload: true,
+  preload: false,
   subsets: ["latin"],
 });
 
 const spaceGroteskFont = Space_Grotesk({
   display: "swap",
-  preload: true,
+  preload: false,
   subsets: ["latin"],
 });
 
 const jetbrainsMonoFont = JetBrains_Mono({
   display: "swap",
-  preload: true,
+  preload: false,
   subsets: ["latin"],
 });
 
@@ -105,7 +104,6 @@ export default function RootLayout({
               }
             : {})}
         />
-        <ScrollIsland />
         <main>{children}</main>
       </body>
     </html>

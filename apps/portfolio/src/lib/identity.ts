@@ -30,13 +30,14 @@ export const NAME_ALIASES = [
 export const CONTACT_EMAIL = "hello@tabsircg.com";
 
 export const SOCIAL_URLS = {
-  github: "https://github.com/tabsir99",
+  github: "https://github.com/tabsircg",
   x: "https://x.com/not_tabsircg",
   facebook: "https://www.facebook.com/profile.php?id=61588762335204",
-  upwork: "https://www.upwork.com/tabsircg",
+  upwork: "https://www.upwork.com/freelancers/tabsircg",
   productHunt: "https://www.producthunt.com/@tabsircg",
   discord: "https://discord.com/users/tabsircg",
   whatsapp: "https://wa.me/13075336744",
+  linkedin: "https://www.linkedin.com/in/tabsircg/",
 };
 
 export const PERSON_ID = `${SITE_URL}/#person`;

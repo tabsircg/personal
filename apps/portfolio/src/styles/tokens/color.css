@@ -31,6 +31,11 @@
   --postchart-post: #fa6900;
   --postchart-chart: #69d2e7;
 
+  --page: #ffffff;
+  --page-ink: #141414;
+  --page-muted: #636363;
+  --page-rule: #c9c9c9;
+
   --phase-tx: #ff5b47;
   --phase-rx: #34d69c;
   --phase-beep: #ffb53d;
