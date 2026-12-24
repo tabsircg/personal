@@ -44,10 +44,10 @@ export const ztalk: CaseStudy = {
             width: 1600,
             height: 900,
             label:
-              "How ZTalk came about and what it does: two people testing a cable at two panels with no network, then their phones pairing with a code, talking directly, and cutting the echo",
+              "How ZTalk came about and what it does: two people testing a cable at two panels with no network, then their phones pairing with a code, talking inside one building, sharing a camera, and cutting the echo",
             hasSound: true,
           },
-          caption: "The story and the app, in 40 seconds.",
+          caption: "The story and the app, in under a minute.",
         },
         {
           kind: "phones",
