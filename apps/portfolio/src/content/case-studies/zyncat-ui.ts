@@ -6,10 +6,11 @@ export const zyncatUi: CaseStudy = {
   live: { label: "ui.zyncat.app", href: "https://ui.zyncat.app" },
   source: "https://github.com/zyncat/ui",
   intro:
-    "The React components I use in my own apps. **More than 40** of them, with no other packages needed.",
+    "The React components behind Zyncat. **More than 40** of them, with no other packages needed.",
   facts: [
     { label: "My part", value: "All of it" },
     { label: "Built with", value: "React 19, TypeScript, CSS" },
+    { label: "Used in", value: "Zyncat" },
     { label: "Depends on", value: "Only React" },
     { label: "License", value: "MIT" },
   ],
@@ -19,12 +20,12 @@ export const zyncatUi: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "I made it **for my own apps first**. Every component is there because **one of my products needed it**, and the props are the ones that made that product simpler.",
+          text: "**No special reason**. I wanted **a unique look for Zyncat**, so I had to build a design system either way. **Later I made it public**.",
         },
       ],
     },
     {
-      title: "What I decided",
+      title: "How it works",
       blocks: [
         {
           kind: "points",
@@ -39,7 +40,7 @@ export const zyncatUi: CaseStudy = {
             },
             {
               lead: "One import, one component.",
-              text: "You can't import the whole library by accident. A dialog loads the dialog's CSS and nothing else.",
+              text: "A dialog loads the dialog's CSS and nothing else.",
             },
           ],
         },
@@ -62,12 +63,12 @@ export const zyncatUi: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "I wrote a **small animation engine** on top of the browser's own animation API, so there is no animation package to install. You can **interrupt any animation halfway** and it carries on from where it is. If someone has reduced motion turned on, all of it calms down in one place.",
+          text: "It has its own **small animation engine**, on top of the browser's animation API. You can **interrupt any animation halfway** and it carries on from where it is. If someone has reduced motion turned on, all of it calms down.",
         },
       ],
     },
     {
-      title: "Made for coding agents too",
+      title: "Works with coding agents",
       blocks: [
         {
           kind: "text",
@@ -80,7 +81,7 @@ export const zyncatUi: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "It's **free on npm** and the code is public. Zyncat runs on it. I don't run it as a community project, so if you use it, **pin a version**.",
+          text: "It's **free on npm** and the code is public. I change it when Zyncat needs something, so if you use it, **pin a version**.",
         },
       ],
     },

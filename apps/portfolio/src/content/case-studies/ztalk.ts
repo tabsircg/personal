@@ -12,20 +12,29 @@ export const ztalk: CaseStudy = {
   name: "ZTalk",
   live: { label: "ztalk.zyncat.app", href: "https://ztalk.zyncat.app" },
   intro:
-    "A push-to-talk Android app for people working in a substation. It works **without internet or a SIM**.",
+    "An Android app that turns your phone into a walkie-talkie. **No network, no SIM**, just phones talking to each other.",
   facts: [
     { label: "My part", value: "All of it" },
     { label: "Built with", value: "Java and HTML" },
+    { label: "Used by", value: "My crew on site" },
     { label: "Runs on", value: "Android 12 or newer" },
     { label: "Size", value: "About 410 KB" },
   ],
   sections: [
     {
-      title: "What it's for",
+      title: "Why I made it",
       blocks: [
         {
           kind: "text",
-          text: "On a site, two people often need to talk while they stand at different panels. There may be **no signal**, and both of them have **gloves on**. ZTalk turns their phones into walkie-talkies. You **hold the volume key and talk**.",
+          text: "I joined **a solar project as a technician**. Before commissioning, we checked cables together with the engineers. Often they had to test continuity between **two panels that are far apart**. The engineer stays at the main panel, and a technician walks to the other one.",
+        },
+        {
+          kind: "text",
+          text: "Talking was the problem. We had **no walkie-talkies**, the building had **zero network**, and other people were drilling around us. So **we shouted**.",
+        },
+        {
+          kind: "text",
+          text: "I figured our phones could do it. So I made an app that lets them **talk to each other directly**, and added what we needed there, like a **volume boost** and **noise reduction**.",
         },
         {
           kind: "phones",
@@ -45,6 +54,15 @@ export const ztalk: CaseStudy = {
       ],
     },
     {
+      title: "What it can't do",
+      blocks: [
+        {
+          kind: "text",
+          text: "It's **not a replacement for real walkie-talkies**. It only reaches as far as a hotspot or a nearby phone, at least for now. It's good for **quick talk in the same building** or in an open area.",
+        },
+      ],
+    },
+    {
       title: "How the phones connect",
       blocks: [
         {
@@ -57,27 +75,22 @@ export const ztalk: CaseStudy = {
         },
         {
           kind: "text",
-          text: "It measures the links it has and **uses the fastest one**. You add a phone by **scanning a QR code**. After that, voice goes **straight from phone to phone**. It's encrypted, and there is **no server in between**.",
+          text: "You add a phone by **scanning a QR code**. After that, voice goes **straight from phone to phone**. It's encrypted, and there is no server in between.",
         },
-      ],
-    },
-    {
-      title: "What I decided",
-      blocks: [
         {
           kind: "points",
           points: [
             {
-              lead: "Two modes.",
-              text: "Walkie-talkie, where you hold to talk, and Call, where the mic stays on.",
+              lead: "Hold to talk.",
+              text: "Hold the volume key and speak, so it works with gloves on.",
             },
             {
-              lead: "Always show who hears you.",
-              text: "The screen says how many people can hear you right now, so you don't talk to nobody.",
+              lead: "Or stay on a call.",
+              text: "There is a second mode where the mic stays on.",
             },
             {
-              lead: "Keep Android out of the engine.",
-              text: "The network, encryption and audio code is plain Java. I can test it on its own, with a fake second phone that answers back.",
+              lead: "See who hears you.",
+              text: "The screen shows how many people can hear you right now.",
             },
           ],
         },
@@ -88,24 +101,28 @@ export const ztalk: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "Echo. When two phones are on loudspeaker, each one picks up the other, and the sound **goes around and gets louder**. Android's own echo filter wasn't enough at high volume, **so I'm writing one**. In my simulations it brings the echo down by **about 30 dB**. I still have to try it on more real phones.",
+          text: "**Echo.** With two phones on loudspeaker, each one picks up the other, and the sound **goes around and gets louder**. Android's own filter wasn't enough at high volume, so I **wrote my own**.",
+        },
+        {
+          kind: "text",
+          text: "**Dropped connections.** The phones lost each other **at random and didn't reconnect**. It was something low level inside the app. I fixed it, but honestly **I don't remember the details** anymore.",
         },
       ],
     },
     {
-      title: "Built on a phone",
+      title: "Now",
       blocks: [
         {
           kind: "text",
-          text: "I built the whole app **in Termux, on an Android phone**. No Android Studio.",
+          text: "**My crew uses it on site**. I build it on my phone and my laptop.",
         },
       ],
     },
   ],
   seo: {
-    title: "ZTalk Case Study - Push-to-Talk App for Substation Crews",
+    title: "ZTalk Case Study - A Walkie-Talkie App for Places Without Network",
     description:
-      "How I built ZTalk, an Android walkie-talkie app that works over Wi-Fi, a hotspot or a direct phone link, without internet.",
+      "I was a technician on a solar project with no network and no walkie-talkies, so I built an Android app that turns phones into walkie-talkies.",
     published: "2026-12-24",
     image: "/og.jpg",
     category: "CommunicationApplication",

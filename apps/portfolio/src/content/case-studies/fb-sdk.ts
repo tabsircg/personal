@@ -9,10 +9,11 @@ export const fbSdk: CaseStudy = {
   },
   source: "https://github.com/tabsircg/meta-sdk",
   intro:
-    "A typed Node client for the Facebook Graph API. You list the fields you want, and you get **exactly those back**.",
+    "A typed Node client for the Facebook and Instagram APIs. You list the fields you want, and you get **exactly those back**.",
   facts: [
     { label: "My part", value: "All of it" },
     { label: "Built with", value: "TypeScript, Node, Redis" },
+    { label: "Used in", value: "Zyncat" },
     { label: "Works with", value: "Graph API v25.0" },
     { label: "License", value: "MIT" },
   ],
@@ -22,11 +23,20 @@ export const fbSdk: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "It started as the **Facebook part of a scheduling tool**, and later I moved it into its own package.",
+          text: "Facebook's API is **the worst one I've worked with**. The docs are often **out of date**, the limits and errors feel **random**, and it's hard to tell which API you need. I also couldn't find a **properly typed SDK** for it.",
         },
         {
           kind: "text",
-          text: "The Graph API **only returns the fields you ask for**. If you write one fixed type for a post, it's wrong most of the time. So here **the type comes from the request**. You didn't ask for createdTime, so using it is an error.",
+          text: "Agents write a lot of the code now. Even then, **you need types** if the project is going to grow. So I built one **while working on Zyncat**, for Facebook and Instagram.",
+        },
+      ],
+    },
+    {
+      title: "How it works",
+      blocks: [
+        {
+          kind: "text",
+          text: "The Graph API **only returns the fields you ask for**. So here **the type comes from your request**. If you didn't ask for createdTime, using it is an error.",
         },
         {
           kind: "code",
@@ -44,40 +54,49 @@ export const fbSdk: CaseStudy = {
             ],
           },
         },
-      ],
-    },
-    {
-      title: "How it works",
-      blocks: [
         {
           kind: "points",
           points: [
             {
               lead: "Wrong fields don't compile.",
-              text: "If you ask for a field that doesn't exist, TypeScript stops you before you run anything.",
-            },
-            {
-              lead: "One kind of request.",
-              text: "You can await a call on its own, or put the same call in a batch. Facebook allows 50 in one batch, so bigger ones get split for you.",
+              text: "If a field doesn't exist, TypeScript stops you before you run anything.",
             },
             {
               lead: "Normal names.",
-              text: "You write createdTime and Facebook sees created_time. The answer comes back as createdTime again.",
+              text: "You write createdTime and Facebook sees created_time. It's converted both ways, in the types too.",
             },
           ],
         },
       ],
     },
     {
-      title: "The comments problem",
+      title: "The hard parts",
+      blocks: [
+        {
+          kind: "points",
+          points: [
+            {
+              lead: "The types.",
+              text: "I spent days on them until the structure was clear.",
+            },
+            {
+              lead: "Batching.",
+              text: "Facebook allows 50 calls in one batch. You can await a call on its own or put the same call in a batch, and bigger batches get split for you.",
+            },
+            {
+              lead: "Comments.",
+              text: "Facebook has no way to get all the comments of a page. You have to check every post, and most of them have nothing new.",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: "How I solved the comments",
       blocks: [
         {
           kind: "text",
-          text: "Facebook has no quick way to read all new comments on a page. You have to **check every post**, and most of them have nothing new.",
-        },
-        {
-          kind: "text",
-          text: "But Facebook does **send a webhook** when a post gets a comment. So the SDK keeps a small list of posts that were active, in memory or in Redis, and **only reads those**.",
+          text: "Facebook does **send a webhook** when a post gets a comment. You give the SDK **a store**, in memory or in Redis, and it remembers which posts were active. Then it **only reads those**. Getting the webhooks right was hard too.",
         },
         {
           kind: "steps",
@@ -94,7 +113,7 @@ export const fbSdk: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "It's **on npm and the code is public**. It covers the parts I needed: pages, posts, comments, videos, reels, images, insights and webhooks. It **doesn't cover the whole Graph API**. Instagram has its own client in the same package.",
+          text: "It's **on npm and the code is public**. It doesn't cover the whole Graph API, only the parts I needed: pages, posts, comments, videos, reels, images, insights and webhooks.",
         },
       ],
     },
@@ -102,7 +121,7 @@ export const fbSdk: CaseStudy = {
   seo: {
     title: "fb-sdk Case Study - Typed Facebook Graph API Client for Node",
     description:
-      "How I built fb-sdk, a TypeScript client for the Facebook Graph API where the type of the answer comes from the fields you ask for.",
+      "Why I wrote my own typed SDK for the Facebook and Instagram APIs, and how it handles types, batching and comments.",
     published: "2026-12-24",
     image: "/og.jpg",
     category: "DeveloperApplication",

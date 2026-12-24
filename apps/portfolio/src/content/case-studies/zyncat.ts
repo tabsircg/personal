@@ -5,11 +5,11 @@ export const zyncat: CaseStudy = {
   name: "Zyncat",
   live: { label: "zyncat.app", href: "https://zyncat.app" },
   intro:
-    "My own social media scheduler. You **plan the week once** and it posts to Facebook, Instagram and TikTok.",
+    "My own app for social media. **Plan the week once**, and it posts to Facebook, Instagram and TikTok.",
   facts: [
-    { label: "My part", value: "All of it" },
+    { label: "My part", value: "All of it, with AI tools" },
     { label: "Built with", value: "Next.js, React, TypeScript" },
-    { label: "For", value: "Creators and agencies" },
+    { label: "Users", value: "Only me for now" },
   ],
   sections: [
     {
@@ -17,7 +17,25 @@ export const zyncat: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "PostChart was made for **one client and only for Facebook**. **Zyncat is mine**, and it's for anyone who posts to a few accounts every week.",
+          text: "PostChart was **a client project**. It was built around **one way of working**, and it had to be ready quickly. The design and the features were **not my decisions** to make, and that's normal for client work.",
+        },
+        { kind: "text", text: "But working on it showed me two things." },
+        {
+          kind: "points",
+          points: [
+            {
+              lead: "There is real money in this.",
+              text: "I saw pages earn thousands of dollars a month with very simple videos. The people behind them knew something I didn't.",
+            },
+            {
+              lead: "No app does all of it.",
+              text: "Making content, finding what goes viral, editing and scheduling were separate apps. Most of them cost far more than they should, and with AI that makes even less sense.",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: "So I wanted **one polished app that does all of it**, cheap enough that nobody wants the trouble of building it themselves. I also **wanted the studio for myself**.",
         },
         {
           kind: "clip",
@@ -46,24 +64,25 @@ export const zyncat: CaseStudy = {
             { name: "Posted", note: "with two retries if it fails" },
           ],
         },
+      ],
+    },
+    {
+      title: "The hard parts",
+      blocks: [
         {
           kind: "points",
           points: [
             {
-              lead: "Fill the week at once.",
-              text: "Each channel has its own posting times. You pick videos from the library, and they go into the next free slots.",
+              lead: "The architecture.",
+              text: "I started from where PostChart ended, but I had to redo the whole UI and the whole backend. Settling on the backend was hard.",
             },
             {
-              lead: "Check before saving.",
-              text: "Every network has its own limits for length, size and captions. Zyncat checks them when you save, not when the post is due.",
+              lead: "Finding what goes viral.",
+              text: "Showing popular videos is easy. Making it good enough to be useful was not.",
             },
             {
-              lead: "Nobody approves their own post.",
-              text: "In a team, someone else has to say yes. You can also ask for changes and leave a note.",
-            },
-            {
-              lead: "One inbox.",
-              text: "Comments from Facebook and Instagram come to the same place, and you answer them there.",
+              lead: "The content studio.",
+              text: "AI can already make endless low quality content. The hard part is tools that help you make something people really want to watch.",
             },
           ],
         },
@@ -74,20 +93,11 @@ export const zyncat: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "There are **four parts**: the web app, the backend, a publisher that sends the posts, and a video studio. The web app's API code is **generated from the backend**. When I change something in the backend, TypeScript **shows me what broke** in the app.",
+          text: "There are **four parts**: the web app, the backend, a publisher that sends the posts, and a video studio. The web app's API code is **generated from the backend**. When I change the backend, TypeScript **shows me what broke** in the app.",
         },
         {
           kind: "text",
-          text: "The buttons, tables, calendars and menus come from Zyncat UI, **my own component library**.",
-        },
-      ],
-    },
-    {
-      title: "Seeing what works",
-      blocks: [
-        {
-          kind: "text",
-          text: "The analytics page starts with **a few plain sentences**, then the charts. It shows which kind of post **does better than your usual one**, and what time of day works.",
+          text: "The buttons, tables and menus come from Zyncat UI, **my own component library**.",
         },
         {
           kind: "clip",
@@ -108,7 +118,7 @@ export const zyncat: CaseStudy = {
       blocks: [
         {
           kind: "text",
-          text: "**Zyncat is live** and I'm still working on it. There's a **free trial** if you want to look around.",
+          text: "It's **still early**. Right now **I'm the only one using it**. The app is open at zyncat.app, and there's a free trial if you want to look around.",
         },
       ],
     },
@@ -116,7 +126,7 @@ export const zyncat: CaseStudy = {
   seo: {
     title: "Zyncat Case Study - Building My Own Social Media Scheduler",
     description:
-      "How I built Zyncat, a social media scheduler with a calendar, approvals, a comment inbox and analytics.",
+      "Why I started my own social media app after a client project, what was hard, and where it is now.",
     published: "2026-12-24",
     image: "/og.jpg",
     category: "BusinessApplication",
