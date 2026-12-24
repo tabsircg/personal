@@ -32,10 +32,6 @@ html:has(.home) body {
   white-space: nowrap;
 }
 
-.home__together {
-  display: inline-block;
-}
-
 .home__letter {
   position: relative;
   display: inline-block;
@@ -128,13 +124,13 @@ html:has(.home) body {
 
 .home__photo {
   display: inline-block;
-  width: 1.1em;
-  height: 1.1em;
-  margin-inline: 0.24em;
+  width: 1.5em;
+  height: 1.5em;
+  margin-inline: 0.22em;
   border-radius: 50%;
   object-fit: cover;
   object-position: 50% 18%;
-  vertical-align: -0.24em;
+  vertical-align: -0.42em;
 }
 
 .home__intro {
@@ -269,9 +265,8 @@ html:has(.home) body {
   margin-top: 48px;
 }
 
-.home__close address.home__small {
+.home__close .home__company {
   margin-top: 8px;
-  font-style: normal;
 }
 
 .home__small a {
@@ -313,7 +308,20 @@ html:has(.home) body {
     margin-top: 112px;
   }
 
-  .home__links {
-    column-gap: 20px;
+  .home__lists {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 32px;
+  }
+
+  .home__close .home__lists .home__links {
+    flex-direction: column;
+    margin-top: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .home__close .home__company {
+    margin-top: 32px;
   }
 }

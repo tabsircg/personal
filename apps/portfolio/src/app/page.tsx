@@ -10,7 +10,6 @@ import { CLIENT, HOME_PROJECTS } from "@/content/home";
 import {
   BRAND_NAME,
   CONTACT_EMAIL,
-  LEGAL_ADDRESS_LINE,
   LEGAL_ENTITY_NAME,
   SOCIAL_URLS,
 } from "@/lib/identity";
@@ -167,34 +166,33 @@ export default function Home() {
             Open in mail
           </a>
         </p>
-        <ul className="home__links">
-          {ELSEWHERE.map((link) => (
-            <li key={link.label}>
-              <Outbound
-                href={link.href}
-                {...(link.goal
-                  ? {
-                      "data-cgd-goal": link.goal,
-                      "data-cgd-goal-source": "footer",
-                    }
-                  : {})}
-              >
-                {link.label}
-              </Outbound>
-            </li>
-          ))}
-        </ul>
-        <ul className="home__links home__small">
-          {PAGES.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href}>{link.label}</Link>
-            </li>
-          ))}
-        </ul>
-        <address className="home__small">
-          {LEGAL_ENTITY_NAME},{" "}
-          <span className="home__together">{LEGAL_ADDRESS_LINE}</span>
-        </address>
+        <div className="home__lists">
+          <ul className="home__links">
+            {ELSEWHERE.map((link) => (
+              <li key={link.label}>
+                <Outbound
+                  href={link.href}
+                  {...(link.goal
+                    ? {
+                        "data-cgd-goal": link.goal,
+                        "data-cgd-goal-source": "footer",
+                      }
+                    : {})}
+                >
+                  {link.label}
+                </Outbound>
+              </li>
+            ))}
+          </ul>
+          <ul className="home__links home__small">
+            {PAGES.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="home__small home__company">{LEGAL_ENTITY_NAME}</p>
       </footer>
     </div>
   );
