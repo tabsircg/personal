@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, parse, relative } from "node:path";
+import { promisify } from "node:util";
+import { brotliCompress, type BrotliOptions, constants } from "node:zlib";
 import { build, type Metafile } from "esbuild";
 import {
   fileOf,
@@ -18,6 +20,10 @@ const PUBLIC = join(ROOT, "public");
 const SITE = join(ROOT, "dist/site");
 const MEDIA_FILE = /\.(webp|png|jpg|mp4|vtt)$/;
 const MEDIA_ATTRIBUTE = /(?<=\b(?:src|poster)=")\/[^"]+/g;
+const COMPRESSIBLE_FILE = /\.(html|css|js)$/;
+const STRONGEST = {
+  params: { [constants.BROTLI_PARAM_QUALITY]: constants.BROTLI_MAX_QUALITY },
+};
 const BROWSERS = ["chrome111", "edge111", "firefox114", "safari16.4"];
 
 const bundleAssets = async () => {
@@ -89,6 +95,19 @@ const writeSiteFile = async (path: string, content: string | Buffer) => {
   await writeFile(file, content);
 };
 
+const compress = promisify<Buffer, BrotliOptions, Buffer>(brotliCompress);
+
+const compressSite = async () => {
+  const files = await readdir(SITE, { recursive: true });
+  const compressed = files
+    .filter((file) => COMPRESSIBLE_FILE.test(file))
+    .map(async (file) => {
+      const content = await readFile(join(SITE, file));
+      await writeSiteFile(`${file}.br`, await compress(content, STRONGEST));
+    });
+  await Promise.all(compressed);
+};
+
 await rm(SITE, { recursive: true, force: true });
 await cp(PUBLIC, SITE, { recursive: true });
 
@@ -109,5 +128,6 @@ await Promise.all([
     );
   }),
 ]);
+await compressSite();
 
 console.info(`${pages.length} pages in ${SITE}`);
