@@ -1,0 +1,20 @@
+{
+  "name": "portfolio",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-07-01",
+  "build": {
+    "command": "pnpm build",
+    "watch_dir": ["src", "public"],
+  },
+  "assets": {
+    "directory": "dist/site",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/*", "!/assets/*", "!/sounds/*", "!/projects/*.mp4"],
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "HEARTS", "class_name": "Hearts" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hearts"] }],
+  "observability": { "enabled": true },
+}

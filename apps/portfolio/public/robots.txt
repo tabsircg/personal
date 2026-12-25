@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+
+Host: https://tabsircg.com
+Sitemap: https://tabsircg.com/sitemap.xml

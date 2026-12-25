@@ -1,7 +1,12 @@
 :root {
-  --font-display: var(--anton), "Arial Narrow", sans-serif;
-  --font-sans: var(--grotesk), system-ui, sans-serif;
-  --font-mono: var(--jetbrains), ui-monospace, monospace;
+  --font-display: "Anton", "Anton Fallback", "Arial Narrow", sans-serif;
+  --font-sans:
+    "Space Grotesk Variable", "Space Grotesk Fallback", system-ui, sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", "JetBrains Mono Fallback", ui-monospace,
+    monospace;
+  --title-font: "Nunito Variable", "Nunito Fallback";
+  --body-font: "Nunito Sans Variable", "Nunito Fallback";
 
   --size-hero: clamp(42px, calc(29.75px + 3.14cqw), 90px);
   --size-display: clamp(34px, calc(20.34px + 2.22cqw), 63px);

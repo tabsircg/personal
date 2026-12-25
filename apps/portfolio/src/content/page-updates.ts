@@ -1,4 +1,4 @@
-export const PAGE_LAST_MODIFIED: Record<string, string> = {
+const PAGE_LAST_MODIFIED: Record<string, string> = {
   "/": "2026-12-25",
   "/services": "2026-08-31",
   "/services/saas-mvp-development": "2026-08-31",
@@ -16,7 +16,5 @@ export const PAGE_LAST_MODIFIED: Record<string, string> = {
   "/refund-policy": "2026-08-31",
 };
 
-export function lastModifiedFor(path: string): { lastModified: Date } | object {
-  const stamp = PAGE_LAST_MODIFIED[path];
-  return stamp ? { lastModified: new Date(stamp) } : {};
-}
+export const lastModifiedFor = (path: string): string | undefined =>
+  PAGE_LAST_MODIFIED[path];

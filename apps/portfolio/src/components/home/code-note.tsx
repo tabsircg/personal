@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
 import type { CodeSample } from "@/content/case-studies/types";
+import { cssVars } from "@/lib/css-vars";
 
 const INKS = [
   { ink: "pencil", pattern: /\/\/.*$/ },
@@ -34,10 +34,7 @@ export function CodeNote({ sample }: CodeNoteProps) {
   const { file, lines, wrong } = sample;
 
   return (
-    <figure
-      className="code"
-      style={{ "--lines": lines.length } as CSSProperties}
-    >
+    <figure className="code" style={cssVars({ "--lines": lines.length })}>
       <figcaption>{file}</figcaption>
       <pre tabIndex={0} aria-label={`Code from ${file}`}>
         <code>
@@ -46,13 +43,10 @@ export function CodeNote({ sample }: CodeNoteProps) {
             const rest = isWrong ? line.slice(wrong.length) : line;
 
             return (
-              <span className="code__line" key={index}>
+              <span className="code__line">
                 {isWrong ? <span className="code__wrong">{wrong}</span> : null}
                 {inkLine(rest).map((part, position) => (
-                  <span
-                    key={position}
-                    className={part.ink ? `code__${part.ink}` : undefined}
-                  >
+                  <span className={part.ink ? `code__${part.ink}` : undefined}>
                     {part.text}
                   </span>
                 ))}

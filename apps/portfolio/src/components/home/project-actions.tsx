@@ -1,4 +1,4 @@
-import { Outbound } from "@/components/ui/outbound";
+import { Outbound } from "@/components/home/outbound";
 import { PenMark } from "./pen-mark";
 import { TurnLink } from "./turn-link";
 

@@ -1,0 +1,252 @@
+.home .post h1 {
+  top: var(--sit-even);
+  font-size: 44px;
+  line-height: calc(var(--rule) * 2);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.post__crumbs,
+.home .post__crumbs a {
+  color: var(--page-muted);
+}
+
+.home .post__crumbs a:hover {
+  color: var(--page-ink);
+}
+
+.post .home__intro .entry__facts {
+  margin-top: 0;
+}
+
+.post .home__intro .tags {
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.post__contents {
+  margin-top: 64px;
+}
+
+.post__contents summary {
+  width: fit-content;
+  color: var(--page-ink);
+  font-family: var(--title-font), sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.post__contents ul,
+.toc ul ul {
+  padding-left: 24px;
+}
+
+.post__spread {
+  position: relative;
+  margin-top: 64px;
+}
+
+.post__margin--right {
+  margin-top: 64px;
+}
+
+.post__margin--right .post__pinned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.post__margin:not(.post__margin--right) {
+  display: none;
+}
+
+.share a,
+.share button {
+  color: var(--page-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--page-rule);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.share button:hover {
+  text-decoration-color: currentColor;
+}
+
+.home .note__end {
+  text-wrap: pretty;
+}
+
+.toc a {
+  display: block;
+  color: var(--page-muted);
+  text-decoration: none;
+}
+
+.home .toc a {
+  color: var(--page-muted);
+  text-decoration: none;
+}
+
+.home .toc a:hover,
+.home .toc a[aria-current] {
+  color: var(--page-ink);
+}
+
+.prose > * + * {
+  margin-top: var(--rule);
+}
+
+.home .prose > :is(h2, h3, h4):not(:first-child) {
+  margin-top: 32px;
+}
+
+.home .prose :is(h2, h3, h4) {
+  scroll-margin-top: 112px;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.home .prose h2 {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: var(--rule);
+}
+
+.home .prose h3 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: var(--rule);
+}
+
+.home .prose h4 {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: var(--rule);
+}
+
+.home .prose :not(pre) > code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--page-panel);
+  color: var(--page-ink);
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.home .prose ul {
+  padding-left: 28px;
+  list-style: disc;
+}
+
+.home .prose ol {
+  padding-left: 28px;
+  list-style: decimal;
+}
+
+.home .prose li:has(> input) {
+  margin-left: -28px;
+  list-style: none;
+}
+
+.home .prose li::marker {
+  color: var(--page-ink);
+  font-family: var(--title-font), sans-serif;
+  font-weight: 700;
+}
+
+.home .prose hr {
+  width: 96px;
+  height: var(--rule);
+  margin-inline: auto;
+  border: 0;
+  background: linear-gradient(var(--page-ink) 0 0) 50% / 100% 2px no-repeat;
+}
+
+.post__tip {
+  padding: 16px 24px;
+  border-radius: 2px;
+  background: var(--page-panel);
+  box-shadow:
+    0 1px 2px var(--page-shade),
+    0 8px 18px -10px var(--page-shadow);
+  rotate: 0.4deg;
+}
+
+.home .prose :is(th, td) {
+  padding-right: 16px;
+  text-align: left;
+}
+
+.home .prose th {
+  color: var(--page-ink);
+  font-weight: 700;
+}
+
+.code figcaption button {
+  position: absolute;
+  right: 16px;
+  color: var(--page-ink);
+  font: inherit;
+}
+
+.post__picture img {
+  position: relative;
+  top: calc(var(--ruled-from) - var(--rule));
+  width: 100%;
+  height: calc(var(--rule) * 11);
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.post__picture figcaption {
+  color: var(--page-muted);
+  text-align: center;
+}
+
+@media (min-width: 1180px) {
+  .post__contents {
+    display: none;
+  }
+
+  .post__margin,
+  .post__margin:not(.post__margin--right) {
+    position: absolute;
+    inset-block: 0;
+    right: calc(100% + 48px);
+    display: block;
+    width: min(224px, calc((100vw - 688px) / 2 - 72px));
+    margin: 0;
+  }
+
+  .post__margin--right {
+    right: auto;
+    left: calc(100% + 48px);
+  }
+
+  .post__pinned {
+    position: sticky;
+    top: 144px;
+  }
+
+  .toc {
+    max-height: calc(100vh - 176px);
+    overflow-y: auto;
+  }
+
+  .post__margin--right .post__pinned {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .home .post h1 {
+    top: var(--sit);
+    margin-top: 32px;
+    font-size: 28px;
+    line-height: var(--rule);
+  }
+}

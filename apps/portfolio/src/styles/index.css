@@ -1,3 +1,5 @@
+@import "./fonts.css";
+
 @import "./tokens/color.css";
 @import "./tokens/type.css";
 @import "./tokens/space.css";
@@ -9,6 +11,3 @@
 @import "./primitives/type.css";
 @import "./primitives/cta.css";
 @import "./primitives/plate.css";
-@import "./primitives/dim-run.css";
-@import "./primitives/tile.css";
-@import "./primitives/nav-row.css";

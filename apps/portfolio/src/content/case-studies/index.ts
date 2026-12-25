@@ -13,7 +13,4 @@ export const CASE_STUDIES: CaseStudy[] = [
   ztalk,
 ];
 
-export const getCaseStudy = (slug: string) =>
-  CASE_STUDIES.find((study) => study.slug === slug);
-
 export type { CaseStudy } from "./types";

@@ -4,3 +4,5 @@ export const BLOG_LANDING = {
   metaTitle: "Writing - Tabsir CG",
   metaDescription: "Field notes from a software engineer.",
 } as const;
+
+export const POSTS_PER_PAGE = 9;

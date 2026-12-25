@@ -1,0 +1,66 @@
+.legal {
+  max-width: 800px;
+  margin-inline: auto;
+  padding: 80px 16px;
+}
+
+.legal h1 {
+  color: var(--ink-1);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 40px;
+}
+
+.legal p {
+  color: var(--ink-3);
+  font-size: 14px;
+  line-height: 1.625;
+}
+
+.legal .legal__updated {
+  margin-block: 8px 64px;
+  color: var(--ink-4);
+  line-height: 20px;
+}
+
+.legal section + section {
+  margin-top: 48px;
+}
+
+.legal h2 {
+  margin-bottom: 16px;
+  color: var(--ink-1);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.legal p + p {
+  margin-top: 12px;
+}
+
+.legal__note {
+  display: flex;
+  gap: 12px;
+  margin-top: 48px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--face);
+}
+
+.legal__note svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  fill: none;
+  stroke: var(--ink-4);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.legal .legal__note p {
+  color: var(--ink-4);
+  font-size: 12px;
+}

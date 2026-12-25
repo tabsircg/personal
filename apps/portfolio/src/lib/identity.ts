@@ -1,4 +1,5 @@
 export const SITE_URL = "https://tabsircg.com";
+export const MEDIA_URL = "https://media.tabsircg.com";
 export const SITE_DOMAIN = new URL(SITE_URL).host;
 
 export const ANALYTICS_WEBSITE_ID = "4b806cdc-0b52-4ead-9840-dd92c7152114";
@@ -16,8 +17,6 @@ export const LEGAL_ADDRESS = {
   postalCode: "82801",
   country: "US",
 };
-
-export const LEGAL_ADDRESS_LINE = `${LEGAL_ADDRESS.street}, ${LEGAL_ADDRESS.locality}, ${LEGAL_ADDRESS.region} ${LEGAL_ADDRESS.postalCode}, USA`;
 
 export const NAME_ALIASES = [
   BRAND_NAME,

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { cssVars } from "@/lib/css-vars";
 
 const HARD_SPACE = "\u00a0";
 
@@ -13,10 +13,9 @@ export function Letters({ text, startIndex = 0 }: LettersProps) {
 
     return (
       <span
-        key={index}
         className="home__letter"
         data-letter={letter}
-        style={{ "--index": startIndex + index } as CSSProperties}
+        style={cssVars({ "--index": startIndex + index })}
       >
         <span>{letter}</span>
       </span>

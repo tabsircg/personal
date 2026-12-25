@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
 import { PEN_SHAPES, type PenShapeName } from "./pen-shapes";
+import { cssVars } from "@/lib/css-vars";
 
 const MASK_MARGIN = 12;
 
@@ -20,12 +20,7 @@ export function PenMark({ id, shape }: PenMarkProps) {
       aria-hidden="true"
     >
       {strokes.map((stroke, index) => (
-        <g
-          key={stroke.guide}
-          style={
-            { "--from": stroke.from, "--share": stroke.share } as CSSProperties
-          }
-        >
+        <g style={cssVars({ "--from": stroke.from, "--share": stroke.share })}>
           <mask
             id={`${id}-${index}`}
             maskUnits="userSpaceOnUse"

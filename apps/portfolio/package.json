@@ -2,38 +2,31 @@
   "name": "portfolio",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev --turbopack --port 3001",
-    "build": "next build --turbopack",
-    "start": "next start",
-    "clean:pnpm": "rm -rf .next node_modules .next out package-lock.json && pnpm install",
-    "dev:clean": "rm -rf .next .vercel dist out && pnpm dev",
+    "dev": "wrangler dev --port 3001",
+    "build": "tsx --env-file-if-exists=.env src/build.ts",
+    "deploy": "wrangler deploy",
     "tc": "tsc --noEmit",
     "ds:check": "node scripts/ds-check.mjs"
   },
   "dependencies": {
-    "@open-notion/assets": "^1.4.3",
-    "@open-notion/serializers": "^1.6.3",
-    "@phosphor-icons/react": "catalog:",
     "@tabsircg/analytics": "workspace:*",
-    "@tabsircg/schemas": "workspace:*",
-    "clsx": "catalog:",
-    "lucide-react": "^0.544.0",
-    "next": "catalog:",
-    "react": "catalog:",
-    "react-dom": "catalog:",
-    "tailwind-merge": "catalog:",
-    "three": "0.184.0"
+    "hono": "^4.13.28",
+    "shiki": "^4.8.2"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "catalog:",
-    "@tailwindcss/postcss": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@open-notion/serializers": "^1.6.3",
+    "@tabsircg/schemas": "workspace:*",
     "@types/node": "catalog:",
-    "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "@types/three": "^0.185.4",
-    "tailwindcss": "catalog:",
-    "tw-animate-css": "catalog:",
-    "typescript": "catalog:"
+    "esbuild": "^0.28.1",
+    "tsx": "^4.23.16",
+    "typescript": "catalog:",
+    "wrangler": "^4.111.0"
   }
 }

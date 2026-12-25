@@ -1,3 +1,59 @@
+@layer base {
+  *,
+  *::before,
+  *::after {
+    padding: 0;
+    border: 0 solid;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  strong {
+    font-weight: bolder;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  ol,
+  ul {
+    list-style: none;
+  }
+
+  img,
+  video {
+    height: auto;
+  }
+
+  button,
+  input {
+    border-radius: 0;
+    background: transparent;
+    letter-spacing: inherit;
+  }
+
+  ::placeholder {
+    color: color-mix(in oklab, currentcolor 50%, transparent);
+    opacity: 1;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
 *,
 *::before,
 *::after {

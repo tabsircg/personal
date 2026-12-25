@@ -1,0 +1,7 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/engineering/phase/Phase.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="Phase.apk"
+  Cache-Control: public, max-age=0, must-revalidate

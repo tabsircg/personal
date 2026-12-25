@@ -1,10 +1,10 @@
-import type { CSSProperties } from "react";
 import type { NoteBlock as Block, Picture } from "@/content/case-studies/types";
 import { CodeNote } from "./code-note";
 import { DrawOnView } from "./draw-on-view";
 import { Marked } from "./marked";
 import { PenMark } from "./pen-mark";
 import { ProjectClip } from "./project-clip";
+import { cssVars } from "@/lib/css-vars";
 
 interface NoteBlockProps {
   id: string;
@@ -12,7 +12,7 @@ interface NoteBlockProps {
 }
 
 const ratioOf = ({ width, height }: Picture) =>
-  ({ "--ratio": height / width }) as CSSProperties;
+  cssVars({ "--ratio": height / width });
 
 export function NoteBlock({ id, block }: NoteBlockProps) {
   switch (block.kind) {
@@ -27,7 +27,7 @@ export function NoteBlock({ id, block }: NoteBlockProps) {
       return (
         <ul className="note__points">
           {block.points.map((point) => (
-            <li key={point.lead}>
+            <li>
               <strong>{point.lead}</strong> {point.text}
             </li>
           ))}
@@ -38,7 +38,7 @@ export function NoteBlock({ id, block }: NoteBlockProps) {
       return (
         <ol className="note__steps">
           {block.steps.map((step, index) => (
-            <li key={step.name}>
+            <li>
               <PenMark id={`${id}-step-${index}`} shape="ring" />
               <strong>{step.name}</strong> <span>{step.note}</span>
             </li>
@@ -52,18 +52,16 @@ export function NoteBlock({ id, block }: NoteBlockProps) {
           <thead>
             <tr>
               {block.head.map((cell) => (
-                <th key={cell} scope="col">
-                  {cell}
-                </th>
+                <th scope="col">{cell}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {block.rows.map(([need, ...cells]) => (
-              <tr key={need}>
+              <tr>
                 <th scope="row">{need}</th>
                 {cells.map((cell, index) => (
-                  <td key={block.head[index + 1]}>{cell}</td>
+                  <td>{cell}</td>
                 ))}
               </tr>
             ))}
@@ -96,7 +94,6 @@ export function NoteBlock({ id, block }: NoteBlockProps) {
           <div className="note__phones" style={ratioOf(block.pictures[0])}>
             {block.pictures.map((picture) => (
               <img
-                key={picture.src}
                 src={picture.src}
                 alt={picture.alt}
                 width={picture.width}
