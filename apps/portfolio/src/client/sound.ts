@@ -1,6 +1,16 @@
+import pen from "../../public/sounds/pen.mp3";
+import tap from "../../public/sounds/tap.mp3";
+import turnBackward from "../../public/sounds/turn-backward.mp3";
+import turnForward from "../../public/sounds/turn-forward.mp3";
+
 export type SoundName = "turn-forward" | "turn-backward" | "pen" | "tap";
 
-const SOUND_PATH = "/sounds/";
+const FILES: Record<SoundName, string> = {
+  "turn-forward": turnForward,
+  "turn-backward": turnBackward,
+  pen,
+  tap,
+};
 const STORAGE_KEY = "notebook-sound";
 const DECODE_RATE = 44100;
 const FADE_IN = 0.012;
@@ -33,7 +43,7 @@ const readChoice = () => {
 export const isSoundOn = () => (isOn ??= readChoice());
 
 const loadClip = async (name: SoundName, decoder: BaseAudioContext) => {
-  const response = await fetch(`${SOUND_PATH}${name}.mp3`);
+  const response = await fetch(FILES[name]);
   if (!response.ok) return;
   clips.set(name, await decoder.decodeAudioData(await response.arrayBuffer()));
 };

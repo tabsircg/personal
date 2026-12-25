@@ -1,5 +1,6 @@
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
-import { dirname, join, relative } from "node:path";
+import { createHash } from "node:crypto";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join, parse, relative } from "node:path";
 import { build, type Metafile } from "esbuild";
 import {
   fileOf,
@@ -13,7 +14,10 @@ import { blogPages } from "@/pages/blog-pages";
 import { sitemapOf } from "@/pages/sitemap";
 
 const ROOT = join(import.meta.dirname, "..");
+const PUBLIC = join(ROOT, "public");
 const SITE = join(ROOT, "dist/site");
+const MEDIA_FILE = /\.(webp|png|jpg|mp4|vtt)$/;
+const MEDIA_ATTRIBUTE = /(?<=\b(?:src|poster)=")\/[^"]+/g;
 const BROWSERS = ["chrome111", "edge111", "firefox114", "safari16.4"];
 
 const bundleAssets = async () => {
@@ -29,7 +33,7 @@ const bundleAssets = async () => {
     assetNames: "[name]-[hash]",
     outdir: join(SITE, "assets"),
     publicPath: "/assets",
-    loader: { ".woff2": "file", ".woff": "empty" },
+    loader: { ".woff2": "file", ".woff": "empty", ".mp3": "file" },
     bundle: true,
     minify: true,
     metafile: true,
@@ -64,26 +68,46 @@ const describeAssets = ({ outputs }: Metafile): SiteAssets => {
   };
 };
 
-const writeSiteFile = async (path: string, content: string) => {
+const publishHashedMedia = async () => {
+  const files = await readdir(PUBLIC, { recursive: true });
+  const published = files
+    .filter((file) => MEDIA_FILE.test(file))
+    .map(async (file) => {
+      const content = await readFile(join(PUBLIC, file));
+      const hash = createHash("sha256").update(content).digest("hex");
+      const { name, ext } = parse(file);
+      const url = `/assets/${name}-${hash.slice(0, 10)}${ext}`;
+      await writeSiteFile(url, content);
+      return [`/${file}`, url] as const;
+    });
+  return new Map<string, string>(await Promise.all(published));
+};
+
+const writeSiteFile = async (path: string, content: string | Buffer) => {
   const file = join(SITE, path);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, content);
 };
 
 await rm(SITE, { recursive: true, force: true });
-await cp(join(ROOT, "public"), SITE, { recursive: true });
+await cp(PUBLIC, SITE, { recursive: true });
 
-const [assets, posts] = await Promise.all([
+const [assets, media, posts] = await Promise.all([
   bundleAssets().then(describeAssets),
+  publishHashedMedia(),
   readPosts(),
 ]);
 const pages = [...STATIC_PAGES, ...blogPages(posts)];
 
 await Promise.all([
   writeSiteFile("/sitemap.xml", sitemapOf(posts)),
-  ...pages.map(async (page) =>
-    writeSiteFile(fileOf(page.path), await renderPage(page, assets)),
-  ),
+  ...pages.map(async (page) => {
+    const html = await renderPage(page, assets);
+    await writeSiteFile(
+      fileOf(page.path),
+      html.replace(MEDIA_ATTRIBUTE, (path) => media.get(path) ?? path),
+    );
+  }),
 ]);
 
 console.info(`${pages.length} pages in ${SITE}`);
