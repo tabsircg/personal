@@ -8,4 +8,3 @@ firestore.indexes.json
 src/scripts
 vitest
 vitest.config.ts
-dist
