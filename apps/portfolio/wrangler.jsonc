@@ -2,6 +2,10 @@
   "name": "portfolio",
   "main": "src/worker.ts",
   "compatibility_date": "2026-07-01",
+  "routes": [
+    { "pattern": "tabsircg.com", "custom_domain": true },
+    { "pattern": "www.tabsircg.com", "custom_domain": true },
+  ],
   "build": {
     "command": "pnpm build",
     "watch_dir": ["src", "public"],

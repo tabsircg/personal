@@ -30,7 +30,13 @@ const countHearts = async (request: Request, env: Env, slug: string) => {
 
 export default {
   fetch(request: Request, env: Env, context: Context) {
-    const slug = HEARTS_PATH.exec(new URL(request.url).pathname)?.[1];
+    const url = new URL(request.url);
+    if (url.hostname === `www.${SITE_DOMAIN}`) {
+      url.hostname = SITE_DOMAIN;
+      return Response.redirect(url.href, 301);
+    }
+
+    const slug = HEARTS_PATH.exec(url.pathname)?.[1];
     if (slug) return countHearts(request, env, slug);
 
     trackCrawler(request, context, {
