@@ -1,14 +1,14 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
-import { Dialog } from "premium-ds/dialog";
-import { TextField } from "premium-ds/text-field";
-import { Button } from "premium-ds/button";
-import { Select, type SelectOption } from "premium-ds/select";
-import { toast } from "premium-ds/toast";
+import { useMemo, useState } from "react";
+import { Plus, Trash } from "@phosphor-icons/react";
+import { Dialog } from "@zyncat/ui/dialog";
+import { TextField } from "@zyncat/ui/text-field";
+import { Button } from "@zyncat/ui/button";
+import { Select, type SelectOption } from "@zyncat/ui/select";
+import { toast } from "@zyncat/ui/toast-store";
 import { createFunnel, updateFunnel } from "@/actions/funnelActions";
+import { cn } from "@/lib/utils";
 import { useGoalList } from "../useGoalList";
 import type {
   FunnelDefinition,
@@ -27,7 +27,7 @@ const TYPE_OPTIONS = [
   { value: "goal", label: "Goal", description: "Visitor fired a custom event" },
 ];
 
-const MATCH_OPTIONS = [
+const MATCH_OPTIONS: { value: FunnelStepMatch; label: string }[] = [
   { value: "equals", label: "Equals" },
   { value: "contains", label: "Contains" },
   { value: "startsWith", label: "Starts with" },
@@ -103,8 +103,10 @@ export function FunnelDialog({
   editing,
   onSuccess,
 }: FunnelDialogProps) {
-  const [name, setName] = useState("");
-  const [steps, setSteps] = useState<DraftStep[]>([]);
+  const [name, setName] = useState(editing?.name ?? "");
+  const [steps, setSteps] = useState<DraftStep[]>(
+    () => editing?.steps.map(toDraft) ?? [emptyStep(), emptyStep()],
+  );
   const [saving, setSaving] = useState(false);
   const goalList = useGoalList();
 
@@ -117,17 +119,6 @@ export function FunnelDialog({
     !goalName || goalOptions.some((o) => o.value === goalName)
       ? goalOptions
       : [...goalOptions, { value: goalName, label: goalName }];
-
-  useEffect(() => {
-    if (!open) return;
-    if (editing) {
-      setName(editing.name);
-      setSteps(editing.steps.map(toDraft));
-    } else {
-      setName("");
-      setSteps([emptyStep(), emptyStep()]);
-    }
-  }, [open, editing]);
 
   const patchStep = (id: string, patch: Partial<DraftStep>) =>
     setSteps((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
@@ -171,99 +162,64 @@ export function FunnelDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={editing ? "Edit funnel" : "New funnel"}
-      description="Chain pageviews and goals into an ordered conversion flow."
+      description="The steps you expect a visitor to take, in order."
       size="lg"
       footer={(close) => (
-        <div className="flex w-full items-center justify-between gap-2">
-          <Button
-            variant="secondary"
-            onClick={addStep}
-            disabled={steps.length >= MAX_STEPS}
-            iconLeft={<PlusIcon size={15} weight="bold" />}
-          >
-            Add step
+        <>
+          <Button variant="secondary" onClick={close}>
+            Cancel
           </Button>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={close}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              loading={saving}
-              disabled={!canSubmit}
-            >
-              {editing ? "Save" : "Create funnel"}
-            </Button>
-          </div>
-        </div>
+          <Button onClick={handleSubmit} loading={saving} disabled={!canSubmit}>
+            {editing ? "Save" : "Create funnel"}
+          </Button>
+        </>
       )}
     >
-      <div className="space-y-5">
-        <TextField
-          id="funnel-name"
-          label="Funnel name"
-          placeholder="Signup flow"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+      <TextField
+        id="funnel-name"
+        label="Name"
+        placeholder="Signup flow"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
 
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Steps</span>
-            <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">
-              {steps.length}/{MAX_STEPS}
-            </span>
-          </div>
-
-          {steps.map((step, i) => (
-            <div
-              key={step.id}
-              className="space-y-3 rounded-lg border border-foreground/8 p-3"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  Step {i + 1}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  htmlProps={{ "aria-label": `Remove step ${i + 1}` }}
-                  disabled={steps.length <= 1}
-                  onClick={() => removeStep(step.id)}
-                  className="hover:text-destructive!"
-                >
-                  <TrashIcon size={14} />
-                </Button>
-              </div>
-
-              <div className="flex gap-2">
-                <TextField
-                  label="Label"
-                  placeholder="Visit pricing"
-                  value={step.name}
-                  onChange={(e) => patchStep(step.id, { name: e.target.value })}
-                  className="flex-1"
+      <ol className="mt-4">
+        {steps.map((step, i) => (
+          <li key={step.id} className="border-t border-subtle py-5">
+            <div className="flex items-center justify-between pb-2">
+              <span className="head text-heading">Step {i + 1}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                aria-label={`Remove step ${i + 1}`}
+                disabled={steps.length <= 1}
+                onClick={() => removeStep(step.id)}
+              >
+                <Trash />
+              </Button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField
+                label="Label"
+                placeholder="Visits pricing"
+                value={step.name}
+                onChange={(e) => patchStep(step.id, { name: e.target.value })}
+              />
+              <Field label="Type">
+                <Select
+                  ariaLabel={`Step ${i + 1} type`}
+                  options={TYPE_OPTIONS}
+                  value={step.type}
+                  onChange={(value) =>
+                    patchStep(step.id, {
+                      type: value === "goal" ? "goal" : "pageview",
+                    })
+                  }
                 />
-                <div className="w-40 shrink-0">
-                  <span className="field-label">Type</span>
-                  <Select
-                    ariaLabel={`Step ${i + 1} type`}
-                    triggerProps={{
-                      variant: "secondary",
-                      fullWidth: true,
-                      className: "justify-between! px-3! text-left!",
-                    }}
-                    options={TYPE_OPTIONS}
-                    value={step.type}
-                    onChange={(v) =>
-                      patchStep(step.id, { type: v as DraftStep["type"] })
-                    }
-                  />
-                </div>
-              </div>
-
+              </Field>
               {step.type === "pageview" ? (
-                <div className="flex gap-2">
+                <>
                   <TextField
                     label="URL"
                     placeholder="/pricing"
@@ -271,50 +227,66 @@ export function FunnelDialog({
                     onChange={(e) =>
                       patchStep(step.id, { url: e.target.value })
                     }
-                    className="flex-1"
                   />
-                  <div className="w-40 shrink-0">
-                    <span className="field-label">Match</span>
+                  <Field label="Match">
                     <Select
                       ariaLabel={`Step ${i + 1} URL match`}
-                      triggerProps={{
-                        variant: "secondary",
-                        fullWidth: true,
-                        className: "justify-between! px-3! text-left!",
-                      }}
                       options={MATCH_OPTIONS}
                       value={step.urlMatchType}
-                      onChange={(v) =>
-                        patchStep(step.id, {
-                          urlMatchType: v as FunnelStepMatch,
-                        })
-                      }
+                      onChange={(value) => {
+                        const match = MATCH_OPTIONS.find(
+                          (option) => option.value === value,
+                        );
+                        if (match)
+                          patchStep(step.id, { urlMatchType: match.value });
+                      }}
                     />
-                  </div>
-                </div>
+                  </Field>
+                </>
               ) : (
-                <div>
-                  <span className="field-label">Event name</span>
+                <Field label="Goal" className="sm:col-span-2">
                   <Select
-                    ariaLabel={`Step ${i + 1} event name`}
+                    ariaLabel={`Step ${i + 1} goal`}
                     searchable
-                    searchPlaceholder="Filter goals"
-                    placeholder="Select a goal"
-                    triggerProps={{
-                      variant: "secondary",
-                      fullWidth: true,
-                      className: "justify-between! px-3! text-left!",
-                    }}
+                    searchPlaceholder="Search goals"
+                    placeholder="Choose a goal"
                     options={optionsFor(step.goalName)}
                     value={step.goalName || null}
-                    onChange={(v) => patchStep(step.id, { goalName: v })}
+                    onChange={(goalName) => patchStep(step.id, { goalName })}
                   />
-                </div>
+                </Field>
               )}
             </div>
-          ))}
-        </div>
-      </div>
+          </li>
+        ))}
+      </ol>
+      <Button
+        variant="secondary"
+        onClick={addStep}
+        disabled={steps.length >= MAX_STEPS}
+      >
+        <Plus />
+        {steps.length >= MAX_STEPS
+          ? `${MAX_STEPS} steps is the most`
+          : "Add step"}
+      </Button>
     </Dialog>
+  );
+}
+
+function Field({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <span className="text-label">{label}</span>
+      {children}
+    </div>
   );
 }

@@ -1,17 +1,11 @@
 import { create } from "zustand";
-import { type ButtonProps } from "premium-ds/button";
-
-type ButtonVariant = ButtonProps["variant"];
 
 interface ConfirmationConfig {
+  title: string;
   message: string;
-  headerText?: string;
+  confirmText: string;
+  danger?: boolean;
   onConfirm: () => void;
-  onCancel?: () => void;
-  confirmButtonText?: string;
-  cancelButtonText?: string;
-  confirmButtonVariant?: ButtonVariant;
-  cancelButtonVariant?: ButtonVariant;
 }
 
 interface ModalStates {

@@ -219,7 +219,7 @@ export function registerBlogTools(server: McpServer) {
     {
       title: "Publish a blog draft",
       description:
-        "Publish a draft to the live site and revalidate the portfolio's cached pages. This makes the content publicly visible.",
+        "Publish a draft to the live site and rebuild the public site, which takes about a minute. This makes the content publicly visible.",
       inputSchema: z.object({ draftId: z.string().min(1) }),
       annotations: {
         readOnlyHint: false,
@@ -230,7 +230,7 @@ export function registerBlogTools(server: McpServer) {
     async ({ draftId }) =>
       guarded(async () => {
         unwrap(await publishBlog(draftId));
-        return `Published ${draftId}. Portfolio pages revalidated.`;
+        return `Published ${draftId}. The site is rebuilding.`;
       }),
   );
 
@@ -239,7 +239,7 @@ export function registerBlogTools(server: McpServer) {
     {
       title: "Toggle published/unpublished",
       description:
-        "Flip a post between published and unpublished and revalidate the portfolio. Unpublishing removes it from the public site.",
+        "Flip a post between published and unpublished and rebuild the public site. Unpublishing removes it from the public site.",
       inputSchema: z.object({ blogId: z.string().min(1) }),
       annotations: {
         readOnlyHint: false,
@@ -285,7 +285,7 @@ export function registerBlogTools(server: McpServer) {
     {
       title: "Delete a blog post",
       description:
-        "Permanently delete a post or draft from Firestore and revalidate the portfolio. There is no undo. Confirm the id with blog_get first.",
+        "Permanently delete a post or draft from Firestore and rebuild the public site. There is no undo. Confirm the id with blog_get first.",
       inputSchema: z.object({ blogId: z.string().min(1) }),
       annotations: {
         readOnlyHint: false,

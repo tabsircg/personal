@@ -1,157 +1,129 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { useAnalyticsStore } from "../../../../stores/analyticsStore";
-import { formatCount } from "../shared/chartFormat";
-import { cn } from "@/lib/utils";
 import type { GoalMetric } from "@/lib/analyticsTypes";
-import { goalColor } from "./goalColors";
+import { cn } from "@/lib/utils";
+import { NotLoaded } from "../shared/Ledger";
+import { useAnalyticsStore } from "@/stores/analyticsStore";
 import { GoalsChart } from "./GoalsChart";
+import { goalInk } from "./goalColors";
 
-interface GoalsTabProps {
-  query: string;
-  entryKey: number;
-  className?: string;
-}
-
-export function GoalsTab({ query, entryKey, className }: GoalsTabProps) {
+export function GoalsTab({ query }: { query: string }) {
   const { goals, granularity } = useAnalyticsStore(
-    useShallow((s) => ({
-      goals: s.goals,
-      granularity: s.granularity,
-    })),
+    useShallow((s) => ({ goals: s.goals, granularity: s.granularity })),
   );
-  const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const active = hovered ?? selected;
+  const chartRef = useRef<HTMLDivElement>(null);
 
-  const colors = useMemo<Record<string, string>>(
+  const yMax = useMemo(
     () =>
-      goals
-        ? Object.fromEntries(goals.goals.map((g, i) => [g.name, goalColor(i)]))
-        : {},
+      Math.max(
+        0,
+        ...(goals?.series ?? []).flatMap((point) =>
+          goals.goals.map((goal) => point[goal.name] ?? 0),
+        ),
+      ),
     [goals],
   );
 
-  const yMax = useMemo(() => {
-    if (!goals) return 0;
-    let m = 0;
-    for (const p of goals.series)
-      for (const g of goals.goals) if (p[g.name] > m) m = p[g.name];
-    return m;
-  }, [goals]);
+  if (!goals) return <NotLoaded />;
 
-  if (!goals) {
+  if (goals.goals.length === 0) {
     return (
-      <div className="flex h-96 items-center justify-center text-sm text-muted-foreground/50">
-        No goal data
-      </div>
+      <p className="max-w-prose py-10 text-secondary">
+        No goals in this period. They appear here once your site sends an event.
+      </p>
     );
   }
 
   const ranked = goals.goals;
-  const max = ranked.length ? ranked[0].uv : 0;
-  const activeIndex = active ? ranked.findIndex((g) => g.name === active) : -1;
-  const filtered = query
-    ? ranked.filter((g) => g.name.toLowerCase().includes(query.toLowerCase()))
-    : ranked;
+  const filtered = ranked.filter((goal) =>
+    goal.name.toLowerCase().includes(query.toLowerCase()),
+  );
+
+  const focusLine = (name: string | null) => {
+    const focused = ranked.findIndex((goal) => goal.name === name);
+    chartRef.current
+      ?.querySelectorAll<SVGElement>(".recharts-line")
+      .forEach((line, index) => {
+        line.style.transition = "opacity 200ms";
+        line.style.opacity = focused < 0 || index === focused ? "1" : "0.12";
+      });
+  };
+
+  const toggle = (name: string) => {
+    const next = selected === name ? null : name;
+    setSelected(next);
+    focusLine(next);
+  };
 
   return (
-    <div className={cn("flex h-110 flex-col lg:flex-row", className)}>
-      <div className="relative min-w-0 flex-1 overflow-hidden p-1">
-        <div data-dim={active ? "" : undefined} className="relative h-full">
-          <GoalsChart
-            series={goals.series}
-            goals={ranked}
-            colors={colors}
-            granularity={granularity}
-            yMax={yMax}
-          />
-          <div
-            key={entryKey}
-            aria-hidden
-            className="pointer-events-none absolute top-2 right-3 bottom-7.5 left-9 z-10 animate-goal-wipe bg-card"
-          />
-        </div>
-        {active && activeIndex >= 0 && (
-          <style>{`[data-dim] .recharts-line{opacity:.13}[data-dim] .gl-${activeIndex}{opacity:1}`}</style>
-        )}
+    <div className="grid gap-8 pt-6 lg:grid-cols-3">
+      <div ref={chartRef} className="h-72 min-w-0 md:h-96 lg:col-span-2">
+        <GoalsChart
+          series={goals.series}
+          goals={ranked}
+          granularity={granularity}
+          yMax={yMax}
+        />
       </div>
-
-      <aside className="min-h-0 w-full overflow-y-auto border-t border-foreground/6 p-1.5 lg:w-80 lg:flex-none lg:border-t-0 lg:border-l">
-        {filtered.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-sm text-muted-foreground/50">
-            No goals
-          </div>
-        ) : (
-          filtered.map((g) => (
-            <GoalRow
-              key={g.name}
-              goal={g}
-              color={colors[g.name]}
-              max={max}
-              dimmed={hovered !== null && hovered !== g.name}
-              selected={selected === g.name}
-              onEnter={() => setHovered(g.name)}
-              onLeave={() => setHovered(null)}
-              onClick={() => setSelected((s) => (s === g.name ? null : g.name))}
-            />
-          ))
+      <div
+        className="max-h-96 overflow-y-auto"
+        onPointerLeave={() => focusLine(selected)}
+      >
+        {filtered.length === 0 && (
+          <p className="py-6 text-secondary">No goal matches “{query}”.</p>
         )}
-      </aside>
+        {filtered.map((goal) => (
+          <GoalRow
+            key={goal.name}
+            goal={goal}
+            ink={goalInk(ranked.indexOf(goal)).color}
+            isSelected={selected === goal.name}
+            onEnter={() => focusLine(goal.name)}
+            onClick={() => toggle(goal.name)}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
 function GoalRow({
   goal,
-  color,
-  max,
-  dimmed,
-  selected,
+  ink,
+  isSelected,
   onEnter,
-  onLeave,
   onClick,
 }: {
   goal: GoalMetric;
-  color: string;
-  max: number;
-  dimmed: boolean;
-  selected: boolean;
+  ink: string;
+  isSelected: boolean;
   onEnter: () => void;
-  onLeave: () => void;
   onClick: () => void;
 }) {
-  const pct = max > 0 ? Math.max(6, (goal.uv / max) * 100) : 0;
   return (
     <button
       type="button"
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
+      aria-pressed={isSelected}
+      onPointerEnter={onEnter}
       onClick={onClick}
       className={cn(
-        "group relative flex w-full cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-md px-2.5 py-2 text-left transition-opacity",
-        dimmed && "opacity-40",
+        "ledger-row w-full cursor-pointer text-left",
+        isSelected && "on-ink rounded-md",
       )}
     >
       <span
-        className={cn(
-          "absolute inset-y-0.5 left-0.5 rounded-sm transition-opacity",
-          selected ? "opacity-40" : "opacity-20 group-hover:opacity-30",
-        )}
-        style={{ width: `calc(${pct}% - 4px)`, background: color }}
+        className="size-2.5 shrink-0 rounded-full"
+        style={{ background: ink }}
       />
-      <span
-        className={cn(
-          "relative z-10 min-w-0 truncate text-sm",
-          selected ? "font-medium text-foreground" : "text-foreground/90",
-        )}
-      >
-        {goal.name}
+      <span className="min-w-0 flex-1 truncate">{goal.name}</span>
+      <span className="ledger-figure text-muted tnum">
+        {(goal.conversionRate * 100).toFixed(1)}%
       </span>
-      <span className="relative z-10 shrink-0 font-mono text-sm text-foreground/70 tabular-nums">
-        {formatCount(goal.uv)}
+      <span className="ledger-figure font-medium text-strong tnum">
+        {goal.uv.toLocaleString()}
       </span>
     </button>
   );

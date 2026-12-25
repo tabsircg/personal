@@ -1,28 +1,23 @@
 "use client";
 
 import { useShallow } from "zustand/react/shallow";
-import { useAnalyticsStore } from "../../../stores/analyticsStore";
-import { DataPanel, PANEL_HEIGHT, rankedMetrics } from "./shared/DataPanel";
+import { useAnalyticsStore } from "@/stores/analyticsStore";
+import { Ledger, rankedMetrics } from "./shared/Ledger";
 import { SystemIcon } from "./shared/SystemIcon";
 
 export function SystemPanel() {
-  const { system, loading } = useAnalyticsStore(
+  const { system, isLoading } = useAnalyticsStore(
     useShallow((s) => ({
       system: s.system,
-      loading: s.systemLoading,
+      isLoading: s.systemLoading,
     })),
   );
 
-  if (loading) {
-    return (
-      <div
-        className={`${PANEL_HEIGHT} animate-pulse rounded-lg bg-foreground/3`}
-      />
-    );
-  }
-
   return (
-    <DataPanel
+    <Ledger
+      title="What they use"
+      isEmpty={!system}
+      isLoading={isLoading}
       tabs={[
         {
           value: "browser",

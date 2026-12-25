@@ -14,7 +14,7 @@ import type {
   GoalSeriesPoint,
   Granularity,
 } from "@/lib/analyticsTypes";
-import { CHART } from "../shared/chartTheme";
+import { AXIS, CHART } from "../shared/chartTheme";
 import {
   AnalyticsTooltip,
   type Point,
@@ -25,17 +25,16 @@ import {
   formatTimestamp,
   headroomTop,
 } from "../shared/chartFormat";
+import { goalInk } from "./goalColors";
 
 export const GoalsChart = memo(function GoalsChart({
   series,
   goals,
-  colors,
   granularity,
   yMax,
 }: {
   series: GoalSeriesPoint[];
   goals: GoalMetric[];
-  colors: Record<string, string>;
   granularity: Granularity;
   yMax: number;
 }) {
@@ -50,7 +49,7 @@ export const GoalsChart = memo(function GoalsChart({
               <span className="flex items-center gap-1.5">
                 <span
                   className="size-2 shrink-0 rounded-full"
-                  style={{ background: colors[g.name] || CHART.series }}
+                  style={{ background: goalInk(goals.indexOf(g)).color }}
                 />
                 <span>{g.name}</span>
               </span>
@@ -70,7 +69,7 @@ export const GoalsChart = memo(function GoalsChart({
 
         return rows;
       },
-    [goals, colors],
+    [goals],
   );
 
   return (
@@ -79,42 +78,32 @@ export const GoalsChart = memo(function GoalsChart({
         data={series}
         margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
       >
-        <CartesianGrid
-          vertical={false}
-          strokeDasharray="3 3"
-          stroke={CHART.grid}
-          strokeOpacity={0.5}
-        />
+        <CartesianGrid vertical={false} stroke={CHART.grid} />
         <XAxis
           dataKey="timestamp"
           type="number"
           domain={["dataMin", "dataMax"]}
           ticks={series.map((p) => p.timestamp)}
           tickFormatter={(t) => formatTimestamp(t, granularity)}
-          tick={{ fontSize: 11, fill: CHART.muted }}
-          tickLine={false}
-          axisLine={false}
+          {...AXIS}
           interval="preserveStartEnd"
           minTickGap={50}
         />
         <YAxis
           domain={[0, headroomTop(yMax)]}
-          tick={{ fontSize: 11, fill: CHART.muted }}
-          tickLine={false}
-          axisLine={false}
-          width={36}
+          {...AXIS}
+          width={40}
           tickFormatter={formatCount}
         />
         <AnalyticsTooltip sections={sections} />
         {goals.map((g, i) => (
           <Line
             key={g.name}
-            className={`gl-${i}`}
             dataKey={g.name}
             type="monotone"
-            stroke={colors[g.name]}
-            strokeWidth={1.5}
-            strokeOpacity={0.9}
+            stroke={goalInk(i).color}
+            strokeDasharray={goalInk(i).dash}
+            strokeWidth={2}
             dot={false}
           />
         ))}

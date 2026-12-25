@@ -1,130 +1,106 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Link, TwitterLogo, FacebookLogo, LinkedinLogo, RedditLogo } from "@phosphor-icons/react";
-
-import { Dialog } from "premium-ds/dialog";
-import { Button } from "premium-ds/button";
-import { Kbd } from "@/components/ui/Kbd";
-import useUIStore from "@/stores/UIStore";
+import {
+  FacebookLogo,
+  LinkedinLogo,
+  RedditLogo,
+  TwitterLogo,
+} from "@phosphor-icons/react";
 import { useShallow } from "zustand/shallow";
-import { callWithToast } from "@/lib/utils";
+import { buttonClass } from "@zyncat/ui/button";
+import { Dialog } from "@zyncat/ui/dialog";
+import { TextField } from "@zyncat/ui/text-field";
+import { CopyButton } from "@/components/ui/copy-button";
+import useUIStore from "@/stores/UIStore";
 
-const BlogShareModal = () => {
+const PLATFORMS = [
+  {
+    name: "Twitter",
+    source: "twitter",
+    Icon: TwitterLogo,
+    endpoint: "https://twitter.com/intent/tweet",
+    urlParam: "url",
+    titleParam: "text",
+  },
+  {
+    name: "Facebook",
+    source: "facebook",
+    Icon: FacebookLogo,
+    endpoint: "https://www.facebook.com/sharer/sharer.php",
+    urlParam: "u",
+  },
+  {
+    name: "LinkedIn",
+    source: "linkedin",
+    Icon: LinkedinLogo,
+    endpoint: "https://www.linkedin.com/sharing/share-offsite/",
+    urlParam: "url",
+  },
+  {
+    name: "Reddit",
+    source: "reddit",
+    Icon: RedditLogo,
+    endpoint: "https://reddit.com/submit",
+    urlParam: "url",
+    titleParam: "title",
+  },
+];
+
+function shareLink(
+  { endpoint, source, urlParam, titleParam }: (typeof PLATFORMS)[number],
+  url: string,
+  title: string,
+) {
+  const params = new URLSearchParams({
+    [urlParam]: `${url}?utm_source=${source}`,
+  });
+  if (titleParam && title) params.set(titleParam, title);
+  return `${endpoint}?${params}`;
+}
+
+export default function BlogShareModal() {
   const { isOpen, data } = useUIStore(
     useShallow((state) => state.modals.blogShare),
   );
-  const closeModal = useUIStore().closeAllModals;
-
-  const [copySuccess, setCopySuccess] = useState(false);
-
-  const url = data?.url;
-  const title = data?.title;
-
-  const platforms = [
-    {
-      name: "Twitter",
-      Icon: TwitterLogo,
-      link: `https://twitter.com/intent/tweet?url=${encodeURIComponent(
-        `${url}?utm_source=twitter`,
-      )}${title ? `&text=${encodeURIComponent(title)}` : ""}`,
-    },
-    {
-      name: "Facebook",
-      Icon: FacebookLogo,
-      link: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-        `${url}?utm_source=facebook`,
-      )}`,
-    },
-    {
-      name: "LinkedIn",
-      Icon: LinkedinLogo,
-      link: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-        `${url}?utm_source=linkedin`,
-      )}`,
-    },
-    {
-      name: "Reddit",
-      Icon: RedditLogo,
-      link: `https://reddit.com/submit?url=${encodeURIComponent(
-        `${url}?utm_source=reddit`,
-      )}${title ? `&title=${encodeURIComponent(title)}` : ""}`,
-    },
-  ];
-
-  const copyToClipboard = async () => {
-    if (!url) return;
-    const result = await callWithToast(
-      () => navigator.clipboard.writeText(url),
-      {
-        loading: "Copying...",
-        success: "Link copied to clipboard!",
-        err: "Failed to copy link",
-      },
-    );
-    if (result !== undefined) {
-      setCopySuccess(true);
-      setTimeout(() => setCopySuccess(false), 2000);
-    }
-  };
-
-  const handlePlatformClick = (link: string) => {
-    window.open(link, "_blank", "noopener,noreferrer");
-  };
+  const closeModal = useUIStore((state) => state.closeAllModals);
+  const url = data?.url ?? "";
+  const title = data?.title ?? "";
 
   return (
     <Dialog
       open={isOpen}
       onOpenChange={closeModal}
-      title={title ? `Share "${title}"` : "Share post"}
+      title="Share this post"
+      description={title}
     >
-      <div className="space-y-6 pt-2">
-        <div className="space-y-2.5">
-          <div className="grid grid-cols-2 gap-2">
-            {platforms.map(({ name, Icon, link }) => (
-              <Button
-                key={name}
-                onClick={() => handlePlatformClick(link)}
-                variant="secondary"
-                size="lg"
-                className="h-11 justify-start gap-3 text-sm font-medium"
-                iconLeft={<Icon size={16} aria-hidden="true" />}
-              >
-                <span>{name}</span>
-              </Button>
-            ))}
-          </div>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <TextField
+            className="flex-1"
+            value={url}
+            readOnly
+            htmlProps={{
+              "aria-label": "Link",
+              onFocus: (e) => e.target.select(),
+            }}
+          />
+          <CopyButton text={url} label="Copy" />
         </div>
-
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-2">
-            <input
-              value={url}
-              readOnly
-              className="h-9 w-full flex-1 rounded-md border border-border bg-muted/40 px-3 font-mono text-xs outline-none focus:border-primary"
-            />
-            <Button
-              onClick={copyToClipboard}
-              variant={copySuccess ? "primary" : "secondary"}
-              className="min-h-9 shrink-0 gap-1.5"
-              iconLeft={copySuccess ? <Check size={14} /> : <Link size={14} />}
+        <div className="grid grid-cols-2 gap-2">
+          {PLATFORMS.map((platform) => (
+            <a
+              key={platform.name}
+              href={shareLink(platform, url, title)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClass({ variant: "secondary", size: "lg" })}
             >
-              {copySuccess ? (
-                "Copied"
-              ) : (
-                <>
-                  Copy
-                  <Kbd size="sm" className="ml-1">
-                    ⌘C
-                  </Kbd>
-                </>
-              )}
-            </Button>
-          </div>
+              <platform.Icon />
+              {platform.name}
+            </a>
+          ))}
         </div>
       </div>
     </Dialog>
   );
-};
-
-export default BlogShareModal;
+}

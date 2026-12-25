@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import { BlogFormData } from "@tabsircg/schemas/blog";
 import { saveDraft } from "@/actions/blogActions";
-import { callWithToast } from "@/lib/utils";
 import type { DocContent } from "@open-notion/editor";
 
 interface BlogEditorState {
@@ -10,22 +9,17 @@ interface BlogEditorState {
 
   isCreateDialogOpen: boolean;
   isAiDraftDialogOpen: boolean;
-  isSaving: boolean;
-  lastSaved: number | undefined;
-  isPublishedBlog: () => boolean;
+  saveStatus: "idle" | "saving" | "saved" | "failed";
 
   setBlogFormData: (data: Partial<BlogFormData>) => void;
   addTag: (tag: string) => void;
   removeTag: (tagToRemove: string) => void;
-  resetBlogFormData: () => void;
   openCreateDialog: () => void;
   closeCreateDialog: () => void;
   openAiDraftDialog: () => void;
   closeAiDraftDialog: () => void;
-  setSaving: (saving: boolean) => void;
-  updateLastSaved: () => void;
 
-  saveDraft: (latestContent: DocContent, showToast?: boolean) => Promise<void>;
+  saveDraft: (latestContent: DocContent) => Promise<boolean>;
 }
 
 const defaultBlogFormData: BlogFormData = {
@@ -57,8 +51,7 @@ export const useBlogEditorStore = create<BlogEditorState>()(
       blogFormData: defaultBlogFormData,
       isCreateDialogOpen: false,
       isAiDraftDialogOpen: false,
-      isSaving: false,
-      lastSaved: undefined,
+      saveStatus: "idle",
 
       setBlogFormData: (data) =>
         set(
@@ -87,13 +80,6 @@ export const useBlogEditorStore = create<BlogEditorState>()(
         }
       },
 
-      isPublishedBlog: () => {
-        const { blogFormData } = get();
-        return Boolean(
-          blogFormData.parentBlogId || blogFormData.publishedVersion,
-        );
-      },
-
       removeTag: (tagToRemove) =>
         set(
           (state) => ({
@@ -108,10 +94,6 @@ export const useBlogEditorStore = create<BlogEditorState>()(
           "removeTag",
         ),
 
-      resetBlogFormData: () => {
-        set({ blogFormData: defaultBlogFormData }, false, "resetBlogFormData");
-      },
-
       openCreateDialog: () =>
         set({ isCreateDialogOpen: true }, false, "openCreateDialog"),
 
@@ -123,31 +105,20 @@ export const useBlogEditorStore = create<BlogEditorState>()(
       closeAiDraftDialog: () =>
         set({ isAiDraftDialogOpen: false }, false, "closeAiDraftDialog"),
 
-      setSaving: (saving) => set({ isSaving: saving }, false, "setSaving"),
-
-      updateLastSaved: () =>
-        set({ lastSaved: Date.now() }, false, "updateLastSaved"),
-
-      async saveDraft(latestContent, showToast = true) {
-        if (!get().blogFormData.blogId) return;
+      async saveDraft(latestContent) {
+        if (!get().blogFormData.blogId) return false;
         set((state) => ({
-          ...state,
           blogFormData: { ...state.blogFormData, content: latestContent },
+          saveStatus: "saving",
         }));
 
-        // Important to stringify the blogFormData as NextJS server actions corrupt the serialization of complex objects.
-        const payload = JSON.stringify(get().blogFormData);
-
-        if (showToast) {
-          await callWithToast(() => saveDraft(payload), {
-            loading: "Drafting blog...",
-            success: "Blog drafted",
-            err: "Failed to draft blog",
-          });
-        } else {
-          const result = await saveDraft(payload);
-          if (result.status === "error") console.error(result.message);
-        }
+        const serialized = JSON.stringify(get().blogFormData);
+        const saved = await saveDraft(serialized).then(
+          (result) => result.status === "success",
+          () => false,
+        );
+        set({ saveStatus: saved ? "saved" : "failed" });
+        return saved;
       },
     }),
 

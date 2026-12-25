@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { withPremiumDS } from "premium-ds/next";
+import { withZyncatUI } from "@zyncat/ui/next";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, relative } from "node:path";
 
@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-const config = withPremiumDS(nextConfig);
+const config = withZyncatUI(nextConfig);
 
 if (config.turbopack) {
   const projectDir = dirname(fileURLToPath(import.meta.url));

@@ -17,7 +17,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noImplicitOverride": true,
     "strictBindCallApply": true,
     "customConditions": ["source"],
     "plugins": [

@@ -2,134 +2,123 @@
 
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { useAnalyticsStore } from "@/stores/analyticsStore";
-import { DataPanel, PANEL_HEIGHT, rankedMetrics } from "../shared/DataPanel";
-import { ChannelDonut } from "./ChannelDonut";
-import { formatCount } from "../shared/chartFormat";
+import { CaretDown } from "@phosphor-icons/react";
+import { Button } from "@zyncat/ui/button";
+import { Select } from "@zyncat/ui/select";
 import { Favicon } from "@/components/ui/favicon";
-import { Select } from "premium-ds/select";
 import {
   CAMPAIGN_DIMENSIONS,
   type CampaignDimension,
+  type ChannelMetric,
+  type SourceMetric,
 } from "@/lib/analyticsTypes";
+import { useAnalyticsStore } from "@/stores/analyticsStore";
+import { formatCount } from "../shared/chartFormat";
+import { Ledger, rankedMetrics, type RankedItem } from "../shared/Ledger";
+import { NO_REVENUE } from "../shared/revenue";
 
-type CampaignSelection = CampaignDimension | "all";
+function sourceItem(metric: ChannelMetric | SourceMetric): RankedItem {
+  const { newVisitors, returningVisitors } = metric;
+  return {
+    name: metric.name,
+    ...rankedMetrics(newVisitors + returningVisitors, metric.revenue),
+    raw: { newVisitors, returningVisitors },
+  };
+}
 
-const dimLabel = (text: string, count: number) => (
-  <span className="flex w-full items-center justify-between gap-3 py-0.5 text-xs">
-    <span className="truncate font-semibold">{text}</span>
-    <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-      ({formatCount(count)})
-    </span>
-  </span>
-);
+const referrerItem = (metric: SourceMetric): RankedItem => ({
+  ...sourceItem(metric),
+  name: metric.name || metric.channel,
+  icon: <Favicon source={metric.name} />,
+});
+
+function channelItem(
+  channel: ChannelMetric,
+  referrers: SourceMetric[],
+): RankedItem {
+  const named = referrers.filter((r) => r.channel === channel.name && r.name);
+  return {
+    ...sourceItem(channel),
+    parts:
+      named.length > 1
+        ? named.map(referrerItem)
+        : [
+            {
+              name: "New visitors",
+              ...rankedMetrics(channel.newVisitors, NO_REVENUE),
+            },
+            {
+              name: "Returning visitors",
+              ...rankedMetrics(channel.returningVisitors, NO_REVENUE),
+            },
+          ],
+  };
+}
+
+const isDimension = (value: string): value is CampaignDimension =>
+  CAMPAIGN_DIMENSIONS.some((dimension) => dimension === value);
 
 export function SourcesPanel() {
-  const { sources, loading } = useAnalyticsStore(
-    useShallow((s) => ({
-      sources: s.sources,
-      loading: s.sourcesLoading,
-    })),
+  const { sources, isLoading } = useAnalyticsStore(
+    useShallow((s) => ({ sources: s.sources, isLoading: s.sourcesLoading })),
   );
-  const [dim, setDim] = useState<CampaignSelection>("all");
-  const [channel, setChannel] = useState("all");
+  const [dimension, setDimension] = useState<CampaignDimension | null>(null);
 
-  if (loading) {
-    return (
-      <div
-        className={`${PANEL_HEIGHT} animate-pulse rounded-lg bg-foreground/3`}
-      />
-    );
-  }
-
-  const channels = sources?.channels ?? [];
-  const uvOf = (c: { newVisitors: number; returningVisitors: number }) =>
-    c.newVisitors + c.returningVisitors;
-  const picked = channels.some((c) => c.name === channel) ? channel : "all";
-
-  const channelOptions = [
-    {
-      value: "all",
-      label: dimLabel(
-        "All",
-        channels.reduce((s, c) => s + uvOf(c), 0),
-      ),
-    },
-    ...channels.map((c) => ({
-      value: c.name,
-      label: dimLabel(c.name, uvOf(c)),
-    })),
-  ];
-
-  const camp = sources?.campaigns;
-  const campaignItems = (
-    dim === "all" ? (camp?.all ?? []) : (camp?.dims[dim] ?? [])
-  ).map((c) => ({
-    name: c.name,
-    ...rankedMetrics(c.uv, c.revenue),
-  }));
-
-  const dimOptions = [
-    { value: "all", label: dimLabel("All", camp?.allTotal ?? 0) },
-    ...CAMPAIGN_DIMENSIONS.map((d) => ({
-      value: d,
-      label: dimLabel(`?${d}`, camp?.totals[d] ?? 0),
-    })),
-  ];
+  const referrers = sources?.referrers ?? [];
+  const campaigns = sources?.campaigns;
+  const tagged =
+    (dimension ? campaigns?.dims[dimension] : campaigns?.all) ?? [];
 
   return (
-    <DataPanel
+    <Ledger
+      title="Where they come from"
+      isEmpty={!sources}
+      isLoading={isLoading}
       tabs={[
         {
           value: "channel",
           label: "Channel",
-          sortable: true,
-          headerControl: (
-            <Select
-              ariaLabel="Channel breakdown"
-              value={picked}
-              onChange={setChannel}
-              options={channelOptions}
-              triggerProps={{ size: "sm" }}
-              showCheck={false}
-            />
-          ),
-          content: (revealed, metric) => (
-            <ChannelDonut
-              channels={channels}
-              referrers={sources?.referrers ?? []}
-              channel={picked}
-              metric={metric}
-              revealed={revealed}
-              onSelectChannel={setChannel}
-            />
+          items: (sources?.channels ?? []).map((c) =>
+            channelItem(c, referrers),
           ),
         },
         {
           value: "referrer",
           label: "Referrer",
-          items: (sources?.referrers ?? []).map((r) => ({
-            name: r.name || r.channel,
-            icon: <Favicon source={r.name} />,
-            ...rankedMetrics(r.newVisitors + r.returningVisitors, r.revenue),
-            raw: {
-              newVisitors: r.newVisitors,
-              returningVisitors: r.returningVisitors,
-            },
-          })),
+          items: referrers.map(referrerItem),
         },
         {
           value: "campaign",
           label: "Campaign",
-          items: campaignItems,
-          headerControl: (
+          items: tagged.map((c) => ({
+            name: c.name,
+            ...rankedMetrics(c.uv, c.revenue),
+          })),
+          control: (
             <Select
               ariaLabel="Campaign parameter"
-              value={dim}
-              onChange={(v) => setDim(v as CampaignSelection)}
-              options={dimOptions}
-              triggerProps={{ size: "sm" }}
-              showCheck={false}
+              value={dimension ?? "all"}
+              onChange={(value) =>
+                setDimension(isDimension(value) ? value : null)
+              }
+              options={[
+                {
+                  value: "all",
+                  label: "All parameters",
+                  description: `${formatCount(campaigns?.allTotal ?? 0)} visitors`,
+                },
+                ...CAMPAIGN_DIMENSIONS.map((d) => ({
+                  value: d,
+                  label: d,
+                  description: `${formatCount(campaigns?.totals[d] ?? 0)} visitors`,
+                })),
+              ]}
+              trigger={({ selected }) => (
+                <Button variant="ghost" size="sm">
+                  {selected?.label}
+                  <CaretDown size={14} />
+                </Button>
+              )}
             />
           ),
         },
@@ -137,14 +126,10 @@ export function SourcesPanel() {
           value: "keyword",
           label: "Keyword",
           content: (
-            <div className="flex h-full min-h-50 flex-col items-center justify-center gap-1 px-6 text-center">
-              <span className="text-sm text-foreground/70">
-                Search keywords
-              </span>
-              <span className="text-xs text-muted-foreground/50">
-                Requires a Google Search Console connection — coming soon.
-              </span>
-            </div>
+            <p className="max-w-prose py-10 text-secondary">
+              Search keywords need a Google Search Console connection. It’s
+              coming soon.
+            </p>
           ),
         },
       ]}

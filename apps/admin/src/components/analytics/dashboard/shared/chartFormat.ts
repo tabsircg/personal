@@ -93,3 +93,11 @@ export function formatTimestamp(ts: number, granularity: Granularity): string {
   }
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
+
+export const PREVIOUS_PERIOD_LABEL: Record<Period, string> = {
+  today: "yesterday",
+  yesterday: "the day before",
+  last7d: "the previous 7 days",
+  last30d: "the previous 30 days",
+  last90d: "the previous 90 days",
+};

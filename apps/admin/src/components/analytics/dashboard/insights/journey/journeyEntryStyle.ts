@@ -4,10 +4,10 @@ import { CHART, REVERSAL } from "../../shared/chartTheme";
 import { REVERSAL_KINDS, type ReversalKind } from "../../shared/revenue";
 
 export const DOT_TINT: Record<JourneyEventType, string> = {
-  referral: "var(--color-muted-foreground)",
-  pageview: "color-mix(in oklab, var(--color-primary) 45%, transparent)",
-  custom: "var(--color-primary)",
-  payment: "var(--color-destructive)",
+  referral: "var(--text-subtle)",
+  pageview: "color-mix(in oklab, var(--accent) 45%, transparent)",
+  custom: "var(--accent)",
+  payment: "var(--chart-money)",
 };
 
 export function reversalKindOf(entry: JourneyEntry): ReversalKind | null {

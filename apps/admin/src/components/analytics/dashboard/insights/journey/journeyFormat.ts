@@ -103,13 +103,3 @@ export function sourceLabel(visitor: JourneyVisitor): string {
     return referrer;
   }
 }
-
-export function sourceDomain(visitor: JourneyVisitor): string | null {
-  const { referrer } = visitor.sourceAttribution;
-  if (!referrer) return null;
-  try {
-    return new URL(referrer).hostname;
-  } catch {
-    return null;
-  }
-}

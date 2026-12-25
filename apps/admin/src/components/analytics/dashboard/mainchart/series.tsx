@@ -2,9 +2,8 @@ import type { ReactElement } from "react";
 import { Area, Bar } from "recharts";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import type { TimeseriesPoint } from "@/lib/analyticsTypes";
-import type { ChartMetric } from "./MetricsBar";
+import type { ChartMetric } from "./metrics";
 import { CHART, REVERSAL } from "../shared/chartTheme";
-import { formatMetric } from "../shared/chartFormat";
 import {
   NO_REVENUE,
   REVERSAL_KINDS,
@@ -12,8 +11,6 @@ import {
   revenueParts,
   type ReversalKind,
 } from "../shared/revenue";
-
-export type Selection = ChartMetric | null;
 
 export interface MainChartRow extends TimeseriesPoint {
   revenueExtent: number;
@@ -26,7 +23,7 @@ export function toChartRow(point: TimeseriesPoint): MainChartRow {
 const REVEAL_DOT = { r: 4, stroke: CHART.surface, strokeWidth: 2 };
 const ANIM = { animationDuration: 1000, animationEasing: "ease-out" } as const;
 
-function singleArea(key: string): ReactElement[] {
+export function singleArea(key: string, id: string): ReactElement[] {
   return [
     <Area
       key={`${key}-muted`}
@@ -36,7 +33,7 @@ function singleArea(key: string): ReactElement[] {
       stroke={CHART.muted}
       strokeWidth={2}
       strokeOpacity={0.18}
-      fill="url(#muted-vertical-fill)"
+      fill={`url(#${id}-muted)`}
       tooltipType="none"
       activeDot={false}
       isAnimationActive={false}
@@ -47,18 +44,18 @@ function singleArea(key: string): ReactElement[] {
       type="monotone"
       dataKey={key}
       stroke={CHART.series}
-      strokeWidth={2.5}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      fill="url(#active-vertical-fill)"
-      mask="url(#hover-mask)"
+      fill={`url(#${id}-active)`}
+      mask={`url(#${id}-mask)`}
       activeDot={{ ...REVEAL_DOT, fill: CHART.series }}
       {...ANIM}
     />,
   ];
 }
 
-function stackedVisitors(): ReactElement[] {
+function stackedVisitors(id: string): ReactElement[] {
   return [
     <Area
       key="new-muted"
@@ -97,12 +94,12 @@ function stackedVisitors(): ReactElement[] {
       type="monotone"
       dataKey="newVisitors"
       stroke={CHART.newVisitors}
-      strokeWidth={2.5}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
       fill={CHART.newVisitors}
       fillOpacity={0.1}
-      mask="url(#hover-mask)"
+      mask={`url(#${id}-mask)`}
       activeDot={{ ...REVEAL_DOT, fill: CHART.newVisitors }}
       {...ANIM}
     />,
@@ -118,7 +115,7 @@ function stackedVisitors(): ReactElement[] {
       strokeLinejoin="round"
       fill={CHART.returningVisitors}
       fillOpacity={0.16}
-      mask="url(#hover-mask)"
+      mask={`url(#${id}-mask)`}
       activeDot={{ ...REVEAL_DOT, fill: CHART.returningVisitors }}
       {...ANIM}
     />,
@@ -298,28 +295,12 @@ function revenueBars(front: MotionValue<number>): ReactElement[] {
 }
 
 export function renderSeries(
-  selection: Selection,
+  metric: ChartMetric,
   front: MotionValue<number>,
+  id: string,
 ): ReactElement[] {
-  switch (selection) {
-    case "visitors":
-      return stackedVisitors();
-    case "conversionRate":
-      return singleArea("conversionRate");
-    case "pageviews":
-      return singleArea("pageviews");
-    case "sessions":
-      return singleArea("sessions");
-    case "bounceRate":
-      return singleArea("bounceRate");
-    case "sessionDuration":
-      return singleArea("sessionDuration");
-    case null:
-      return [...revenueBars(front), ...singleArea("visitors")];
-  }
-}
-
-export function leftAxisFormat(selection: Selection): (v: number) => string {
-  const metric = selection ?? "visitors";
-  return (v) => formatMetric(metric, v);
+  if (metric === "visitors") return stackedVisitors(id);
+  if (metric === "revenue")
+    return [...revenueBars(front), ...singleArea("visitors", id)];
+  return singleArea(metric, id);
 }

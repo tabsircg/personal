@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowElbowDownRightIcon } from "@phosphor-icons/react";
-import type { RiverStep } from "./FunnelRiver";
+import type { RiverStep } from "./index";
 import { formatCount, formatMoney } from "../../shared/chartFormat";
 import { AnalyticsTooltipCard } from "../../shared/AnalyticsTooltip";
 import {
@@ -15,15 +14,11 @@ import { formatCountryName, CountryFlag } from "@/lib/countryUtils";
 
 function StepRow({ step }: { step: RiverStep }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-0.5 text-sm">
-      <span className="flex min-w-0 items-center gap-1 text-background/80">
-        <ArrowElbowDownRightIcon
-          size={13}
-          className="shrink-0 text-background/35"
-        />
+    <div className="flex items-center justify-between gap-3 py-0.5 text-caption">
+      <span className="flex min-w-0 items-center gap-1 text-secondary">
         <span className="truncate">{step.name}</span>
       </span>
-      <span className="shrink-0 font-semibold text-background tabular-nums">
+      <span className="shrink-0 font-medium text-strong tnum">
         {formatCount(step.value)}
       </span>
     </div>
@@ -39,19 +34,15 @@ interface SourceRow {
 function SourceList({ title, rows }: { title: string; rows: SourceRow[] }) {
   return (
     <div className="min-w-0">
-      <div className="mb-1.5 text-xs font-medium tracking-wide text-background/40 uppercase">
-        {title}
-      </div>
+      <div className="mb-1.5 text-micro text-secondary">{title}</div>
       <div className="flex flex-col gap-1.5">
         {rows.map((r, i) => (
-          <div key={i} className="flex items-center gap-1.5 text-xs">
+          <div key={i} className="flex items-center gap-1.5 text-micro">
             {r.icon}
-            <span className="min-w-0 flex-1 truncate text-background/70">
+            <span className="min-w-0 flex-1 truncate text-secondary">
               {r.name}
             </span>
-            <span className="shrink-0 text-background/50 tabular-nums">
-              {r.pct}%
-            </span>
+            <span className="shrink-0 text-secondary tnum">{r.pct}%</span>
           </div>
         ))}
       </div>
@@ -80,9 +71,9 @@ export function FunnelStepCard({
     <div key="step-flow" className="px-3.5 pt-3 pb-2.5">
       {prev && <StepRow step={prev} />}
       {prev && (
-        <div className="flex items-center justify-between py-0.5 text-sm">
-          <span className="text-background/50">Dropoff</span>
-          <span className="font-medium text-destructive tabular-nums">
+        <div className="flex items-center justify-between py-0.5 text-caption">
+          <span className="text-secondary">Left here</span>
+          <span className="font-medium text-danger tnum">
             -{formatCount(prev.value - step.value)}
           </span>
         </div>
@@ -95,15 +86,15 @@ export function FunnelStepCard({
         key="conversion"
         className="flex items-start justify-between px-3.5 py-2.5"
       >
-        <div className="text-sm leading-tight">
-          <div className="text-background/70">Conversion</div>
-          <div className="text-xs text-background/40">from start</div>
+        <div className="text-caption leading-tight">
+          <div className="text-secondary">Conversion</div>
+          <div className="text-micro text-secondary">from start</div>
         </div>
-        <div className="text-right text-sm leading-tight tabular-nums">
-          <div className="font-semibold text-primary">
+        <div className="text-right text-caption leading-tight tnum">
+          <div className="font-medium text-strong">
             {convFromPrev.toFixed(1)}%
           </div>
-          <div className="text-xs text-primary/60">
+          <div className="text-micro text-secondary">
             {step.conversionRate.toFixed(1)}%
           </div>
         </div>
@@ -113,11 +104,11 @@ export function FunnelStepCard({
     {
       label: "Step value",
       value: (
-        <span className="tabular-nums">
-          <span className="font-semibold text-background">
+        <span className="tnum">
+          <span className="font-medium text-strong">
             {formatMoney(revPerVisitor)}
           </span>
-          <span className="text-background/45"> /visitor</span>
+          <span className="text-secondary"> /visitor</span>
         </span>
       ),
     },

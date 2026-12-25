@@ -1,189 +1,215 @@
 "use client";
 
 import { useState } from "react";
-import { PlusIcon } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react";
 import { useShallow } from "zustand/react/shallow";
-import { Button } from "premium-ds/button";
-import { Dialog } from "premium-ds/dialog";
-import { toast } from "premium-ds/toast";
-import { useAnalyticsStore } from "@/stores/analyticsStore";
-import { PERIOD_LABEL } from "@/components/analytics/dashboard/shared/chartFormat";
-import { cn } from "@/lib/utils";
+import { Button } from "@zyncat/ui/button";
+import { Dropdown } from "@zyncat/ui/dropdown";
+import { toast } from "@zyncat/ui/toast-store";
 import { deleteFunnel } from "@/actions/funnelActions";
-import { FunnelRiver, type RiverStep } from "./FunnelRiver";
-import { FunnelMenu } from "./FunnelMenu";
+import { Blank, Blanks } from "@/components/blank";
+import { PenMark, PenNote } from "@/components/pen/pen-mark";
+import type {
+  FunnelDefinition,
+  FunnelStep,
+  FunnelStepData,
+} from "@/lib/analyticsTypes";
+import { cn } from "@/lib/utils";
+import { useAnalyticsStore } from "@/stores/analyticsStore";
+import useUIStore from "@/stores/UIStore";
 import { FunnelDialog } from "./FunnelDialog";
+import { FunnelRiver } from "./FunnelRiver";
+
+export interface RiverStep extends FunnelStepData {
+  name: string;
+  kind: FunnelStep["type"];
+}
 
 export function FunnelTab() {
-  const {
-    funnels,
-    funnelsLoading,
-    activeFunnelId,
-    funnel,
-    funnelLoading,
-    period,
-    websiteId,
-    setActiveFunnel,
-    reloadFunnels,
-  } = useAnalyticsStore(
-    useShallow((s) => ({
-      funnels: s.funnels,
-      funnelsLoading: s.funnelsLoading,
-      activeFunnelId: s.activeFunnelId,
-      funnel: s.funnel,
-      funnelLoading: s.funnelLoading,
-      period: s.period,
-      websiteId: s.websiteId,
-      setActiveFunnel: s.setActiveFunnel,
-      reloadFunnels: s.reloadFunnels,
-    })),
-  );
+  const { funnels, funnelsLoading, activeFunnelId, funnel, funnelLoading } =
+    useAnalyticsStore(
+      useShallow((s) => ({
+        funnels: s.funnels,
+        funnelsLoading: s.funnelsLoading,
+        activeFunnelId: s.activeFunnelId,
+        funnel: s.funnel,
+        funnelLoading: s.funnelLoading,
+      })),
+    );
+  const websiteId = useAnalyticsStore((s) => s.websiteId);
+  const { setActiveFunnel, reloadFunnels } = useAnalyticsStore.getState();
 
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [dialog, setDialog] = useState<{
+    session: number;
+    open: boolean;
+    editing: FunnelDefinition | null;
+  }>({ session: 0, open: false, editing: null });
 
-  const editing = funnels?.find((f) => f.id === editingId) ?? null;
-  const pendingDelete = funnels?.find((f) => f.id === deletingId) ?? null;
+  const openDialog = (editing: FunnelDefinition | null) =>
+    setDialog(({ session }) => ({ session: session + 1, open: true, editing }));
 
-  const openCreate = () => {
-    setEditingId(null);
-    setDialogOpen(true);
-  };
+  const confirmDelete = ({ id, name }: FunnelDefinition) =>
+    useUIStore.getState().openModal("confirmation", {
+      data: {
+        title: `Delete ${name}?`,
+        message:
+          "Its steps are removed for good. The events you collected stay.",
+        confirmText: "Delete funnel",
+        danger: true,
+        onConfirm: async () => {
+          const res = await deleteFunnel(id);
+          if (res.status === "error") {
+            toast.error(res.message);
+            return;
+          }
+          toast.success(`${name} deleted`);
+          reloadFunnels();
+        },
+      },
+    });
 
-  const openEdit = (id: string) => {
-    setEditingId(id);
-    setDialogOpen(true);
-  };
-
-  const confirmDelete = async () => {
-    if (!pendingDelete) return;
-    setDeleting(true);
-    const res = await deleteFunnel(pendingDelete.id);
-    setDeleting(false);
-
-    if (res.status === "error") {
-      toast.error(res.message);
-      return;
-    }
-
-    toast.success(`"${pendingDelete.name}" deleted`);
-    setDeletingId(null);
-    reloadFunnels();
-  };
-
-  const funnelDialog = websiteId ? (
+  const funnelDialog = websiteId && (
     <FunnelDialog
-      open={dialogOpen}
-      onOpenChange={setDialogOpen}
+      key={dialog.session}
+      open={dialog.open}
+      onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}
       websiteId={websiteId}
-      editing={editing}
-      onSuccess={(id) => reloadFunnels(id)}
-    />
-  ) : null;
-
-  const deleteDialog = (
-    <Dialog
-      open={pendingDelete !== null}
-      onOpenChange={(o) => !o && setDeletingId(null)}
-      tone="danger"
-      title="Delete funnel?"
-      description={
-        pendingDelete
-          ? `"${pendingDelete.name}" and its step configuration will be permanently removed. Collected analytics events are not affected.`
-          : ""
-      }
-      footer={(close) => (
-        <div className="flex gap-2">
-          <Button variant="ghost" onClick={close}>
-            Cancel
-          </Button>
-          <Button variant="danger" onClick={confirmDelete} loading={deleting}>
-            Delete
-          </Button>
-        </div>
-      )}
+      editing={dialog.editing}
+      onSuccess={reloadFunnels}
     />
   );
 
   if (funnels === null || (funnelsLoading && funnels.length === 0)) {
     return (
-      <div className="h-110 p-3">
-        <div className="h-full animate-pulse rounded-lg bg-foreground/3" />
-      </div>
+      <Blanks label="Loading funnels" className="h-96 pt-6">
+        <Blank box h="100%" />
+      </Blanks>
     );
   }
 
   if (funnels.length === 0) {
     return (
-      <div className="flex h-110 flex-col items-center justify-center gap-3 text-center">
-        <div>
-          <p className="text-sm font-medium text-foreground/80">
-            No funnels yet
-          </p>
-          <p className="mt-1 max-w-xs text-xs text-muted-foreground/60">
-            Chain goals and pageviews into a conversion flow to see where
-            visitors drop off.
-          </p>
+      <div className="flex flex-col items-start gap-5 py-12">
+        <p className="head text-title-lg">See where people stop</p>
+        <p className="max-w-prose text-secondary">
+          Line up the pages and goals you expect a visitor to pass, in order.
+        </p>
+        <div className="flex items-center gap-3">
+          <Button onClick={() => openDialog(null)}>Create a funnel</Button>
+          <PenMark shape="hook" width={44} delay={0.3} />
+          <PenNote delay={0.6}>two steps is enough</PenNote>
         </div>
-        <Button
-          onClick={openCreate}
-          iconLeft={<PlusIcon size={15} weight="bold" />}
-        >
-          Create funnel
-        </Button>
         {funnelDialog}
       </div>
     );
   }
 
-  const steps: RiverStep[] = funnel
-    ? funnel.data.map((d, i) => ({
-        ...d,
-        name: funnel.funnel.steps[i]?.name ?? d.label,
-        kind: funnel.funnel.steps[i]?.type ?? "goal",
-      }))
-    : [];
-
-  const conv = funnel?.metrics.overallConversionRate ?? 0;
+  const active = funnels.find((f) => f.id === activeFunnelId) ?? funnels[0];
+  const steps: RiverStep[] = (funnel?.data ?? []).map((step, i) => ({
+    ...step,
+    name: funnel.funnel.steps[i]?.name ?? step.label,
+    kind: funnel.funnel.steps[i]?.type ?? "goal",
+  }));
 
   return (
-    <div className="relative h-110 overflow-hidden">
-      {funnelLoading && !funnel ? (
-        <div className="absolute inset-3 animate-pulse rounded-lg bg-foreground/3" />
-      ) : steps.length ? (
-        <div className={cn("h-full", funnelLoading && "opacity-60")}>
-          <FunnelRiver steps={steps} />
-        </div>
-      ) : (
-        <div className="flex h-full items-center justify-center text-sm text-muted-foreground/50">
-          No data for this period
-        </div>
-      )}
-
-      <div className="pointer-events-none absolute top-13 right-4 text-right">
-        <div className="text-sm font-semibold text-foreground">
-          {conv >= 99.95 ? "100" : conv.toFixed(1)}% conversion rate
-        </div>
-        <div className="text-xs text-muted-foreground/70">
-          {PERIOD_LABEL[period] ?? period}
-        </div>
-      </div>
-
-      <div className="absolute top-3 right-3 z-30">
-        <FunnelMenu
-          funnels={funnels}
-          activeId={activeFunnelId}
-          onSelect={setActiveFunnel}
-          onCreate={openCreate}
-          onEdit={openEdit}
-          onDelete={setDeletingId}
+    <div className="pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+        <p className="head text-heading">
+          {(funnel?.metrics.overallConversionRate ?? 0).toFixed(1)}% finish{" "}
+          {active.name}
+        </p>
+        <Dropdown
+          align="end"
+          ariaLabel="Funnels"
+          trigger={
+            <Button variant="secondary" size="sm">
+              {active.name}
+              <CaretDown size={14} />
+            </Button>
+          }
+          items={[
+            {
+              label: "Funnels",
+              items: funnels.map((f) => ({
+                id: f.id,
+                label: f.name,
+                selected: f.id === active.id,
+                onSelect: () => setActiveFunnel(f.id),
+              })),
+            },
+            {
+              label: active.name,
+              items: [
+                {
+                  id: "edit",
+                  label: "Edit",
+                  onSelect: () => openDialog(active),
+                },
+                {
+                  id: "delete",
+                  label: "Delete",
+                  danger: true,
+                  onSelect: () => confirmDelete(active),
+                },
+              ],
+            },
+            {
+              items: [
+                {
+                  id: "create",
+                  label: "New funnel",
+                  onSelect: () => openDialog(null),
+                },
+              ],
+            },
+          ]}
         />
       </div>
 
+      {steps.length > 0 ? (
+        <div className={cn(funnelLoading && "is-stale")}>
+          <div className="hidden h-96 md:block">
+            <FunnelRiver steps={steps} />
+          </div>
+          <FunnelLadder steps={steps} />
+        </div>
+      ) : funnelLoading ? (
+        <Blanks label="Loading the funnel" className="h-96">
+          <Blank box h="100%" />
+        </Blanks>
+      ) : (
+        <p className="py-10 text-secondary">Nothing here in this period.</p>
+      )}
       {funnelDialog}
-      {deleteDialog}
     </div>
+  );
+}
+
+function FunnelLadder({ steps }: { steps: RiverStep[] }) {
+  const max = Math.max(1, ...steps.map((step) => step.value));
+  return (
+    <ol className="md:hidden">
+      {steps.map((step, i) => (
+        <li key={step.id} className="ledger-row">
+          <span className="min-w-0 flex-1 truncate">{step.name}</span>
+          {i > 0 && (
+            <span className="text-caption text-muted tnum">
+              {step.dropoffFromPrevious < 0 ? "+" : "−"}
+              {Math.abs(step.dropoffFromPrevious).toFixed(1)}%
+            </span>
+          )}
+          <span className="ledger-figure font-medium text-strong tnum">
+            {step.value.toLocaleString()}
+          </span>
+          <span
+            aria-hidden
+            className="row-meter"
+            style={{ transform: `scaleX(${step.value / max})` }}
+          >
+            <span className="flex-1 bg-accent" />
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }

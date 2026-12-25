@@ -1,81 +1,80 @@
 "use client";
-import { Eye, Gear, PaperPlaneTilt } from "@phosphor-icons/react";
 
+import { useEffect } from "react";
+import { Button } from "@zyncat/ui/button";
+import { Tooltip } from "@zyncat/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { Button } from "premium-ds/button";
-import { Kbd } from "@/components/ui/Kbd";
-import { Badge } from "premium-ds/badge";
-export default function EditorHeader({
-  saveStatus,
-  onPreview,
-  onSettings,
-  onPublish,
-}: {
-  saveStatus: "saved" | "saving" | "idle";
-  onPreview: () => void;
-  onSettings: () => void;
-  onPublish: () => void;
-}) {
-  return (
-    <div className="sticky -top-6 z-10 flex h-14 w-full items-center justify-between border-b border-foreground/6 bg-background/85 px-6 backdrop-blur-md">
-      <div className="relative h-5 w-28" aria-live="polite">
-        <div
-          className={cn(
-            "absolute inset-0 flex items-center gap-1.5 transition-opacity duration-200",
-            saveStatus === "saving" ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <Badge dot live tone="warning" />
-          <span className="text-sm text-muted-foreground">Saving…</span>
-        </div>
-        <div
-          className={cn(
-            "absolute inset-0 flex items-center gap-1.5 transition-opacity duration-200",
-            saveStatus === "saved" ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <Badge dot tone="success" />
-          <span className="text-sm text-muted-foreground">Saved</span>
-        </div>
-      </div>
+import { useBlogEditorStore } from "@/stores/BlogEditorStore";
 
-      <div className="flex items-center gap-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onPreview}
-          iconLeft={<Eye size={14} />}
-        >
-          Preview
-          <Kbd size="sm" className="ml-1">
-            ⌘P
-          </Kbd>
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onSettings}
-          iconLeft={<Gear size={14} />}
-        >
-          Settings
-          <Kbd size="sm" className="ml-1">
-            ⌘,
-          </Kbd>
-        </Button>
-        <Button 
-          variant="primary" 
-          size="sm" 
-          onClick={onPublish} 
-          className="ml-1"
-          iconLeft={<PaperPlaneTilt size={14} />}
-        >
-          Publish
-          <Kbd size="sm" className="ml-1 border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground">
-            ⌘⏎
-          </Kbd>
-        </Button>
+export type EditorPanel = "preview" | "settings" | "publish";
+
+const PANEL_KEYS: Record<string, EditorPanel> = {
+  p: "preview",
+  ",": "settings",
+  Enter: "publish",
+};
+
+const SAVE_NOTE = {
+  idle: "Saves as you write",
+  saving: "Saving",
+  saved: "Saved",
+  failed: "Not saved. Keep this tab open, the next change tries again.",
+};
+
+export default function EditorHeader({
+  isBusy,
+  onOpen,
+}: {
+  isBusy: boolean;
+  onOpen: (panel: EditorPanel) => void;
+}) {
+  useEffect(() => {
+    if (isBusy) return;
+    const onKey = (e: KeyboardEvent) => {
+      const panel = PANEL_KEYS[e.key];
+      if (!panel || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onOpen(panel);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [isBusy, onOpen]);
+
+  return (
+    <header className="editor-bar">
+      <SaveNote />
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+        <Tooltip content="Preview" shortcut="⌘P">
+          <Button variant="ghost" onClick={() => onOpen("preview")}>
+            Preview
+          </Button>
+        </Tooltip>
+        <Tooltip content="Settings" shortcut="⌘,">
+          <Button variant="ghost" onClick={() => onOpen("settings")}>
+            Settings
+          </Button>
+        </Tooltip>
+        <Tooltip content="Publish" shortcut="⌘⏎">
+          <Button onClick={() => onOpen("publish")}>Publish</Button>
+        </Tooltip>
       </div>
-    </div>
+    </header>
   );
 }
 
+function SaveNote() {
+  const status = useBlogEditorStore((s) => s.saveStatus);
+  return (
+    <p
+      aria-live="polite"
+      className={cn(
+        "min-w-0 text-caption",
+        status === "failed" ? "text-danger" : "text-muted",
+        status === "idle" && "max-sm:sr-only",
+      )}
+    >
+      {SAVE_NOTE[status]}
+    </p>
+  );
+}

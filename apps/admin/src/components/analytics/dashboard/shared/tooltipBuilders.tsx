@@ -6,7 +6,6 @@ import type { TooltipSection } from "./AnalyticsTooltip";
 import { formatCount, formatMoney } from "./chartFormat";
 import {
   activeReversals,
-  netRevenue,
   reversalAmount,
   revenueParts,
   REVERSAL_TITLE,
@@ -76,7 +75,7 @@ export function buildRankedItemTooltip(
     item.icon ? (
       <div
         key="hdr"
-        className="flex items-center gap-2 px-3.5 pt-3 pb-2 text-sm font-semibold text-background"
+        className="flex items-center gap-2 px-3.5 pt-3 pb-2 text-label text-strong"
       >
         <span className="shrink-0">{item.icon}</span>
         <span className="truncate">{item.name}</span>
@@ -127,61 +126,6 @@ export function buildRankedItemTooltip(
   }
 
   sections.push(...revenueSections(revenueParts(item.revenue), vis));
-
-  return sections;
-}
-
-export interface ChannelSliceTooltipData {
-  name: string;
-  value: number;
-  newVisitors?: number;
-  returningVisitors?: number;
-  revenue: RevenueSplit;
-}
-
-export function buildChannelSliceTooltip(
-  slice: ChannelSliceTooltipData,
-  totalVisitors: number,
-): TooltipSection[] {
-  const share = Math.round((slice.value / totalVisitors) * 100);
-  const sections: TooltipSection[] = [
-    <div
-      key="hdr"
-      className="px-3.5 pt-3 pb-2 text-sm font-semibold text-background"
-    >
-      {slice.name}
-    </div>,
-    {
-      label: "Visitors",
-      value: `${formatCount(slice.value)} (${share}%)`,
-      color: "series",
-    },
-  ];
-
-  if (
-    typeof slice.newVisitors === "number" &&
-    typeof slice.returningVisitors === "number" &&
-    slice.newVisitors + slice.returningVisitors > 0
-  ) {
-    sections.push({
-      meter: [
-        {
-          value: slice.newVisitors,
-          color: "newVisitors",
-          label: `${formatCount(slice.newVisitors)} new`,
-        },
-        {
-          value: slice.returningVisitors,
-          color: "returningVisitors",
-          label: `${formatCount(slice.returningVisitors)} returning`,
-        },
-      ],
-    });
-  }
-
-  if (netRevenue(slice.revenue) !== 0 || slice.revenue.charge > 0) {
-    sections.push(...revenueSections(revenueParts(slice.revenue), slice.value));
-  }
 
   return sections;
 }

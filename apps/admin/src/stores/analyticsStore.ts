@@ -272,6 +272,20 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
     const same = state.websiteId === websiteId && state.period === period;
 
     set({ websiteId, period });
+    if (state.websiteId !== websiteId)
+      set({
+        main: null,
+        sources: null,
+        pages: null,
+        locations: null,
+        system: null,
+        bots: null,
+        goals: null,
+        funnels: null,
+        activeFunnelId: null,
+        funnel: null,
+        journey: null,
+      });
     if (!same) set({ journeySkip: 0, journeyKey: null });
 
     const granularity = state.granularity;

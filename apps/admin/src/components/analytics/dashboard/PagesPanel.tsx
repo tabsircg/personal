@@ -1,39 +1,25 @@
 "use client";
 
 import { useShallow } from "zustand/react/shallow";
-import { useAnalyticsStore } from "../../../stores/analyticsStore";
-import { DataPanel, PANEL_HEIGHT, rankedMetrics } from "./shared/DataPanel";
+import { useAnalyticsStore } from "@/stores/analyticsStore";
+import { Ledger, rankedMetrics } from "./shared/Ledger";
 
-import { Favicon } from "../../ui/favicon";
+import { Favicon } from "@/components/ui/favicon";
 
 export function PagesPanel() {
-  const { pages, loading } = useAnalyticsStore(
+  const { pages, isLoading } = useAnalyticsStore(
     useShallow((s) => ({
       pages: s.pages,
-      loading: s.pagesLoading,
+      isLoading: s.pagesLoading,
     })),
   );
 
-  if (loading) {
-    return (
-      <div
-        className={`${PANEL_HEIGHT} animate-pulse rounded-lg bg-foreground/3`}
-      />
-    );
-  }
-
   return (
-    <DataPanel
+    <Ledger
+      title="What they read"
+      isEmpty={!pages}
+      isLoading={isLoading}
       tabs={[
-        {
-          value: "hostname",
-          label: "Hostname",
-          items: (pages?.hostnames ?? []).map((h) => ({
-            name: h.name,
-            icon: <Favicon source={h.name} />,
-            ...rankedMetrics(h.uv, h.revenue),
-          })),
-        },
         {
           value: "pages",
           label: "Page",
@@ -59,6 +45,15 @@ export function PagesPanel() {
             icon: <Favicon source={l.name} />,
             ...rankedMetrics(l.uv, l.revenue),
             raw: { exits: l.exits },
+          })),
+        },
+        {
+          value: "hostname",
+          label: "Hostname",
+          items: (pages?.hostnames ?? []).map((h) => ({
+            name: h.name,
+            icon: <Favicon source={h.name} />,
+            ...rankedMetrics(h.uv, h.revenue),
           })),
         },
       ]}

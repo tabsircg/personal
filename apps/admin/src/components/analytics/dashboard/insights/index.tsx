@@ -1,121 +1,129 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Tabs, TabPanel } from "premium-ds/tabs";
-import { TextField } from "premium-ds/text-field";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { MagnifyingGlass } from "@phosphor-icons/react";
+import { TabPanel, Tabs } from "@zyncat/ui/tabs";
+import { TextField } from "@zyncat/ui/text-field";
+import { Blank, BlankRows, Blanks } from "@/components/blank";
 import { cn } from "@/lib/utils";
-import { useAnalyticsStore } from "../../../../stores/analyticsStore";
-import { useReveal } from "../shared/reveal";
-import { GoalsTab } from "./GoalsTab";
+import { useAnalyticsStore } from "@/stores/analyticsStore";
 import { FunnelTab } from "./funnel";
+import { GoalsTab } from "./GoalsTab";
 import { JourneyTab } from "./journey";
 import { GoalPicker } from "./journey/GoalPicker";
 
-const TABS = [
-  { value: "goal", label: "Goal" },
-  { value: "funnel", label: "Funnel" },
-  { value: "journey", label: "Journey" },
-];
+const TITLE = "What they do";
 
-type TabId = "goal" | "funnel" | "journey";
+const TABS = [
+  { value: "goal", label: "Goals" },
+  { value: "funnel", label: "Funnels" },
+  { value: "journey", label: "Journeys" },
+];
 
 const SEARCH_DEBOUNCE_MS = 350;
 
 export function InsightsCard() {
-  const loading = useAnalyticsStore((s) => s.goalsLoading);
-  const setJourneySearch = useAnalyticsStore((s) => s.setJourneySearch);
-
-  const [tab, setTab] = useState<TabId>("goal");
-  const [dir, setDir] = useState<-1 | 0 | 1>(0);
-
-  const [query, setQuery] = useState("");
-  const [journeyQuery, setJourneyQuery] = useState("");
-
-  const [goalEntry, setGoalEntry] = useState(0);
-  const { ref, revealed, enter } = useReveal<HTMLDivElement>();
-
-  useEffect(() => {
-    const id = setTimeout(
-      () => setJourneySearch(journeyQuery),
-      SEARCH_DEBOUNCE_MS,
-    );
-    return () => clearTimeout(id);
-  }, [journeyQuery, setJourneySearch]);
-
-  if (loading) {
-    return (
-      <div className="overflow-hidden rounded-lg border border-foreground/6 bg-card">
-        <div className="h-11 border-b border-foreground/6" />
-        <div className="h-110 animate-pulse bg-foreground/3" />
-      </div>
-    );
-  }
-
-  const onJourney = tab === "journey";
-  const searchValue = onJourney ? journeyQuery : query;
-  const setSearchValue = onJourney ? setJourneyQuery : setQuery;
-  const searchLabel = onJourney ? "Search customers" : "Search goals";
+  const isLoading = useAnalyticsStore((s) => s.goalsLoading);
+  const hasGoals = useAnalyticsStore((s) => s.goals !== null);
+  const [tab, setTab] = useState("goal");
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [goalQuery, setGoalQuery] = useState("");
 
   return (
-    <div
-      ref={ref}
-      className={`${enter} overflow-hidden rounded-lg border border-foreground/6 bg-card`}
+    <section
+      aria-label={TITLE}
+      className={cn(isLoading && hasGoals && "is-stale")}
     >
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-foreground/6 px-2 pt-2">
-        <Tabs
-          name="insights"
-          label="Insights views"
-          items={TABS}
-          value={tab}
-          onChange={(v, d) => {
-            if (v === "goal" && tab !== "goal") setGoalEntry((n) => n + 1);
-            setTab(v as TabId);
-            setDir(d);
-          }}
-        />
-
-        <div className="flex items-center gap-2 justify-end pb-2">
-          {onJourney && <GoalPicker />}
-
-          <TextField
-            size="sm"
-            placeholder={searchLabel}
-            leadingIcon={<MagnifyingGlassIcon size={1} />}
-            clearable
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            htmlProps={{ "aria-label": searchLabel }}
-            type="search"
-            className={cn(tab === "funnel" ? "invisible" : "")}
-          />
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-3 pb-2">
+        <h2 className="head text-title">{TITLE}</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          {tab === "goal" && (
+            <SearchField
+              label="Search goals"
+              value={goalQuery}
+              onChange={setGoalQuery}
+            />
+          )}
+          {tab === "journey" && (
+            <>
+              <GoalPicker />
+              <JourneySearch />
+            </>
+          )}
         </div>
       </div>
-
-      <div className="grid h-110">
-        {revealed && (
-          <div
-            role="tabpanel"
-            id="insights-panel-goal"
-            aria-labelledby="insights-tab-goal"
-            aria-hidden={tab !== "goal"}
-            tabIndex={tab === "goal" ? 0 : -1}
-            className={cn(
-              "[grid-area:1/1]",
-              tab !== "goal" && "pointer-events-none invisible",
-            )}
-          >
-            <GoalsTab query={query} entryKey={goalEntry} />
+      <Tabs
+        name="insights"
+        ariaLabel={TITLE}
+        items={TABS}
+        value={tab}
+        onChange={(value, direction) => {
+          setTab(value);
+          setDir(direction);
+        }}
+      />
+      {isLoading && !hasGoals ? (
+        <Blanks
+          label="Loading goals"
+          className="grid gap-8 pt-6 lg:grid-cols-3"
+        >
+          <div className="h-72 md:h-96 lg:col-span-2">
+            <Blank box h="100%" />
           </div>
-        )}
+          <div>
+            <BlankRows rows={7} />
+          </div>
+        </Blanks>
+      ) : (
+        <TabPanel tab={tab} name="insights" dir={dir}>
+          {tab === "goal" && <GoalsTab query={goalQuery} />}
+          {tab === "funnel" && <FunnelTab />}
+          {tab === "journey" && <JourneyTab />}
+        </TabPanel>
+      )}
+    </section>
+  );
+}
 
-        <div className="[grid-area:1/1]">
-          <TabPanel tab={tab} dir={dir} name="insights">
-            {tab === "funnel" && <FunnelTab />}
-            {tab === "journey" && <JourneyTab />}
-          </TabPanel>
-        </div>
-      </div>
-    </div>
+function JourneySearch() {
+  const setJourneySearch = useAnalyticsStore((s) => s.setJourneySearch);
+  const [query, setQuery] = useState(
+    () => useAnalyticsStore.getState().journeySearch,
+  );
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (query !== useAnalyticsStore.getState().journeySearch)
+        setJourneySearch(query);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(id);
+  }, [query, setJourneySearch]);
+
+  return (
+    <SearchField label="Search customers" value={query} onChange={setQuery} />
+  );
+}
+
+function SearchField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <TextField
+      type="search"
+      size="sm"
+      className="w-52"
+      placeholder={label}
+      leadingIcon={<MagnifyingGlass />}
+      clearable
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      htmlProps={{ "aria-label": label }}
+    />
   );
 }

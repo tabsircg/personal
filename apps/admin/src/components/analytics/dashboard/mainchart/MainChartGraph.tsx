@@ -10,36 +10,28 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import type { MouseHandlerDataParam } from "recharts";
-import type { TimeseriesPoint } from "@/lib/analyticsTypes";
-import { CHART } from "../shared/chartTheme";
+import type { Granularity, TimeseriesPoint } from "@/lib/analyticsTypes";
+import { AXIS, CHART } from "../shared/chartTheme";
 import { AnalyticsTooltip } from "../shared/AnalyticsTooltip";
-import { useReveal } from "../shared/reveal";
-import { formatCurrency, headroomTop, niceStep } from "../shared/chartFormat";
 import {
-  renderSeries,
-  leftAxisFormat,
-  toChartRow,
-  type Selection,
-} from "./series";
+  formatCurrency,
+  formatMetric,
+  formatTimestamp,
+  headroomTop,
+  niceStep,
+} from "../shared/chartFormat";
+import type { ChartMetric } from "./metrics";
+import { renderSeries, toChartRow } from "./series";
 import { ChartDefs } from "./chartDefs";
 import { tooltipSections } from "./tooltipSections";
 
+const CHART_ID = "overview";
+
 interface MainChartProps {
   data: TimeseriesPoint[];
-  granularity: "hourly" | "daily" | "weekly" | "monthly";
-  metric?: Selection;
+  granularity: Granularity;
+  metric: ChartMetric;
   periodLabel: string;
-}
-
-function formatTimestamp(ts: number, granularity: string): string {
-  const d = new Date(ts);
-  if (granularity === "hourly") {
-    return d.toLocaleTimeString(undefined, {
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  }
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
 const BOUNCE_AXIS = {
@@ -62,11 +54,10 @@ function revenueAxis(max: number): {
 export function MainChart({
   data,
   granularity,
-  metric = null,
+  metric,
   periodLabel,
 }: MainChartProps) {
-  const selection: Selection = metric;
-  const isBounce = selection === "bounceRate";
+  const isBounce = metric === "bounceRate";
 
   const rows = useMemo(() => data.map(toChartRow), [data]);
 
@@ -76,16 +67,6 @@ export function MainChart({
   );
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const { ref, revealed, enter } = useReveal<HTMLDivElement>();
-
-  const setRefs = useCallback(
-    (el: HTMLDivElement) => {
-      containerRef.current = el;
-      ref(el);
-    },
-    [ref],
-  );
-
   const front = useMotionValue(data.length - 1);
   const animControlRef = useRef<ReturnType<typeof animate> | null>(null);
 
@@ -122,92 +103,75 @@ export function MainChart({
   }, [data.length, front]);
 
   const tooltipSecs = useMemo(
-    () => tooltipSections(selection, periodLabel),
-    [selection, periodLabel],
+    () => tooltipSections(metric, periodLabel),
+    [metric, periodLabel],
   );
 
-  const axisFormatter = useMemo(() => leftAxisFormat(selection), [selection]);
-
   const series = useMemo(
-    () => renderSeries(selection, front),
-    [selection, front],
+    () => renderSeries(metric, front, CHART_ID),
+    [metric, front],
   );
 
   const xTicks = useMemo(() => rows.map((r) => r.timestamp), [rows]);
 
   return (
-    <div ref={setRefs} className={`${enter} bg-card px-4 pt-2 pb-4`}>
-      <div className="h-96">
-        {revealed && (
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart
-              data={rows}
-              margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
-            >
-              <ChartDefs />
-              <CartesianGrid
-                yAxisId={selection === null ? "revenue" : "left"}
-                strokeDasharray="3 3"
-                stroke={CHART.grid}
-                strokeOpacity={0.6}
-              />
-              <XAxis
-                dataKey="timestamp"
-                type="number"
-                domain={["dataMin", "dataMax"]}
-                ticks={xTicks}
-                tickFormatter={(ts) => formatTimestamp(ts, granularity)}
-                tick={{ fontSize: 11, fill: CHART.muted }}
-                tickLine={false}
-                axisLine={false}
-                interval="preserveStartEnd"
-                minTickGap={50}
-                padding={
-                  selection === null
-                    ? { left: 16, right: 16 }
-                    : { left: 0, right: 0 }
-                }
-              />
-              <YAxis
-                yAxisId="left"
-                domain={isBounce ? BOUNCE_AXIS.domain : [0, headroomTop]}
-                {...(isBounce ? { ticks: BOUNCE_AXIS.ticks } : {})}
-                tickFormatter={axisFormatter}
-                tick={{ fontSize: 11, fill: CHART.muted }}
-                tickLine={false}
-                axisLine={false}
-                width={
-                  selection === "sessionDuration"
-                    ? 48
-                    : selection === "conversionRate"
-                      ? 44
-                      : 36
-                }
-                allowDecimals={
-                  selection === "bounceRate" || selection === "conversionRate"
-                }
-              />
-              {selection === null && (
-                <YAxis
-                  yAxisId="revenue"
-                  orientation="right"
-                  domain={revenueDomain}
-                  ticks={revenueTicks}
-                  tickFormatter={formatCurrency}
-                  tick={{ fontSize: 11, fill: CHART.revenue }}
-                  tickLine={false}
-                  axisLine={false}
-                  width={40}
-                />
-              )}
-              <AnalyticsTooltip sections={tooltipSecs} />
-              {series}
-            </ComposedChart>
-          </ResponsiveContainer>
-        )}
-      </div>
+    <div ref={containerRef} className="h-72 md:h-96">
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart
+          data={rows}
+          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+        >
+          <ChartDefs id={CHART_ID} />
+          <CartesianGrid
+            yAxisId={metric === "revenue" ? "revenue" : "left"}
+            vertical={false}
+            stroke={CHART.grid}
+          />
+          <XAxis
+            dataKey="timestamp"
+            type="number"
+            domain={["dataMin", "dataMax"]}
+            ticks={xTicks}
+            tickFormatter={(ts) => formatTimestamp(ts, granularity)}
+            {...AXIS}
+            interval="preserveStartEnd"
+            minTickGap={50}
+            padding={
+              metric === "revenue"
+                ? { left: 16, right: 16 }
+                : { left: 0, right: 0 }
+            }
+          />
+          <YAxis
+            yAxisId="left"
+            domain={isBounce ? BOUNCE_AXIS.domain : [0, headroomTop]}
+            {...(isBounce ? { ticks: BOUNCE_AXIS.ticks } : {})}
+            tickFormatter={(value) =>
+              formatMetric(metric === "revenue" ? "visitors" : metric, value)
+            }
+            {...AXIS}
+            width={56}
+            allowDecimals={
+              metric === "bounceRate" || metric === "conversionRate"
+            }
+          />
+          {metric === "revenue" && (
+            <YAxis
+              yAxisId="revenue"
+              orientation="right"
+              domain={revenueDomain}
+              ticks={revenueTicks}
+              tickFormatter={formatCurrency}
+              {...AXIS}
+              width={48}
+            />
+          )}
+          <AnalyticsTooltip sections={tooltipSecs} />
+          {series}
+        </ComposedChart>
+      </ResponsiveContainer>
     </div>
   );
 }

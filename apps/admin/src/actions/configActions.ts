@@ -2,7 +2,6 @@
 import { z } from "zod";
 import { db, Collections } from "@/config/firebaseAdmin";
 import { wrap } from "@/lib/appUtils";
-import { sendRevalidateRequest } from "@/lib/blogUtils";
 
 const CONFIG_DOC = "blog";
 const CONFIG_DOC_REF = db.collection(Collections.CONFIG).doc(CONFIG_DOC);
@@ -37,7 +36,6 @@ export const addConfigValue = wrap(
     const values = existing.slice().sort((a, b) => a.localeCompare(b));
 
     await CONFIG_DOC_REF.set({ [field]: values }, { merge: true });
-    await sendRevalidateRequest({ tag: "blog-config" });
 
     return { value: normalized, values };
   },

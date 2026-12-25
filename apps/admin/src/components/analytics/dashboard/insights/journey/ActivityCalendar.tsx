@@ -95,7 +95,7 @@ export function ActivityCalendar({ entries }: { entries: JourneyEntry[] }) {
                 style={
                   cell.type
                     ? { background: DOT_TINT[cell.type] }
-                    : { boxShadow: "inset 0 0 0 1px var(--color-border)" }
+                    : { boxShadow: "inset 0 0 0 1px var(--border-subtle)" }
                 }
               />
             ))}
@@ -103,7 +103,7 @@ export function ActivityCalendar({ entries }: { entries: JourneyEntry[] }) {
         ))}
       </div>
 
-      <div className="relative mt-2 h-4 text-xs text-muted-foreground/70">
+      <div className="relative mt-2 h-5 text-micro text-muted">
         {monthLabels.map((label, index) =>
           label ? (
             <span

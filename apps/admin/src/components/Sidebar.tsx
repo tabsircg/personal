@@ -1,249 +1,178 @@
 "use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  PencilSimple,
+  ChartLineUp,
+  Moon,
+  Notebook,
+  PencilSimpleLine,
+  SidebarSimple,
   SignOut,
-  ChartBar as ChartBarIcon,
-  FileText,
+  Sun,
   type Icon,
-  List,
 } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
-import { Button } from "premium-ds/button";
-import Link from "next/link";
-import Img from "./ui/image";
-import { Kbd } from "./ui/Kbd";
-import { clientEnv } from "@/config/env.client";
+import { GlidePill, useGlide } from "@zyncat/ui/glide";
+import { useTheme } from "@zyncat/ui/theme";
+import { Tooltip } from "@zyncat/ui/tooltip";
 import { logOutAction } from "@/actions/authActions";
 import { matchDeepestSection, routes } from "@/config/routes";
+import { useWebsites } from "@/hooks/useWebsites";
 
-interface NavItem {
-  Icon: Icon;
-  label: string;
-  href: string;
-  section: string;
-}
-
-const NAV_ITEMS: readonly NavItem[] = [
-  {
-    Icon: ChartBarIcon,
-    label: "Analytics",
-    href: routes.analytics,
-    section: routes.analytics,
-  },
-  {
-    Icon: FileText,
-    label: "Posts",
-    href: routes.posts,
-    section: routes.posts,
-  },
-  {
-    Icon: PencilSimple,
-    label: "Drafts",
-    href: routes.postDrafts,
-    section: routes.postDrafts,
-  },
+const NAV_ITEMS: readonly { icon: Icon; label: string; section: string }[] = [
+  { icon: ChartLineUp, label: "Analytics", section: routes.analytics },
+  { icon: Notebook, label: "Posts", section: routes.posts },
+  { icon: PencilSimpleLine, label: "Drafts", section: routes.postDrafts },
 ];
 
-const StudioSidebar = ({
-  defaultExpanded = false,
+export default function StudioSidebar({
+  defaultExpanded,
 }: {
-  defaultExpanded?: boolean;
-}) => {
+  defaultExpanded: boolean;
+}) {
   const pathname = usePathname();
-  const activeItem = matchDeepestSection(pathname, NAV_ITEMS);
   const router = useRouter();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { resolvedPolarity, setPolarity } = useTheme();
+  const railRef = useRef<HTMLElement>(null);
+  const glide = useGlide(railRef);
+  const activeSection = matchDeepestSection(pathname, NAV_ITEMS)?.section;
 
-  const toggleExpanded = (val: boolean) => {
-    setExpanded(val);
-    if (typeof window !== "undefined") {
-      document.cookie = `sidebar-expanded=${val}; path=/; max-age=31536000; SameSite=Lax`;
-    }
-  };
-
-  const handleLogout = async () => {
-    if (isLoggingOut) return;
-    setIsLoggingOut(true);
-    await logOutAction();
-    router.replace("/");
-    router.refresh();
-  };
+  useEffect(() => {
+    document.cookie = `sidebar-expanded=${expanded}; path=/; max-age=31536000; SameSite=Lax`;
+  }, [expanded]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
         e.preventDefault();
-        setExpanded((prev) => {
-          const next = !prev;
-          if (typeof window !== "undefined") {
-            document.cookie = `sidebar-expanded=${next}; path=/; max-age=31536000; SameSite=Lax`;
-          }
-          return next;
-        });
+        setExpanded((prev) => !prev);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const handleSidebarClick = () => {
-    if (!expanded) {
-      toggleExpanded(true);
-    }
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    await logOutAction();
+    router.replace("/");
+    router.refresh();
+  };
+
+  const isDark = resolvedPolarity === "dark";
+  const hover = {
+    onPointerEnter: (e: React.PointerEvent<HTMLElement>) =>
+      glide.enter(e.currentTarget),
   };
 
   return (
     <aside
-      onClick={handleSidebarClick}
-      className={cn(
-        "flex h-screen shrink-0 flex-col overflow-hidden border-r border-border bg-background/95 backdrop-blur-xl transition-[width,box-shadow] duration-200 ease-in",
-        expanded
-          ? "w-56 shadow-card-rest"
-          : "w-18 cursor-pointer hover:bg-foreground/1",
-      )}
+      ref={railRef}
+      onPointerLeave={glide.leave}
+      data-expanded={expanded}
+      className="rail"
       aria-label="Primary navigation"
     >
-      <div
-        className={cn(
-          "flex h-16 shrink-0 items-center border-b border-border transition-[padding] duration-200 ease-out",
-          expanded ? "justify-between px-4" : "justify-start pl-4.5",
-        )}
-      >
-        <div className="flex items-center gap-3">
-          <Img
-            src={`${clientEnv.MEDIA_ORIGIN}/logo.png`}
-            alt="Logo"
-            width={36}
-            height={36}
-            className="shrink-0 rounded-md"
-          />
-          <span
-            className={cn(
-              "text-sm font-semibold tracking-tight whitespace-nowrap text-foreground transition-opacity duration-200 ease-out",
-              expanded ? "opacity-100" : "pointer-events-none opacity-0",
-            )}
-          >
-            Studio
-          </span>
-        </div>
+      <GlidePill glide={glide} className="hover-pill" />
 
-        {expanded && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleExpanded(false);
-            }}
-            aria-label="Collapse sidebar"
-          >
-            <List size={16} />
-          </Button>
-        )}
-      </div>
+      <Link href={routes.analytics} className="rail-brand">
+        <span className="head text-heading">t</span>
+        <span className="rail-label -ml-3 head text-heading">absircg</span>
+      </Link>
 
-      <nav className="flex-1 overflow-y-auto px-2 py-3">
-        <ul className="flex flex-col gap-0.5">
-          {NAV_ITEMS.map((item) => {
-            const isActive = item === activeItem;
-            return (
-              <li key={item.section}>
+      <nav className="rail-nav">
+        {NAV_ITEMS.map(({ icon: ItemIcon, label, section }) => {
+          const isActive = section === activeSection;
+          return (
+            <div key={section} className="contents">
+              <Tooltip content={label} placement="right" disabled={expanded}>
                 <Link
-                  href={item.href}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                  }}
+                  href={section}
+                  aria-label={label}
                   aria-current={isActive ? "page" : undefined}
-                  title={!expanded ? item.label : undefined}
-                  className={cn(
-                    "group relative flex h-10 items-center gap-3 overflow-hidden rounded-md text-sm font-medium transition-[padding,colors] duration-200 ease-out",
-                    expanded ? "px-3" : "pr-3 pl-5",
-                    isActive
-                      ? "bg-primary/6 text-foreground"
-                      : "text-muted-foreground hover:bg-foreground/4 hover:text-foreground",
-                  )}
+                  className="rail-item"
+                  {...hover}
                 >
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      data-active-rail="true"
-                      className="absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-primary"
-                    />
-                  )}
-                  <item.Icon
-                    className={cn(
-                      "size-4 shrink-0 transition-colors",
-                      isActive
-                        ? "text-primary"
-                        : "text-muted-foreground/70 group-hover:text-foreground",
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "text-sm whitespace-nowrap transition-opacity duration-200 ease-out",
-                      expanded
-                        ? "opacity-100"
-                        : "pointer-events-none opacity-0",
-                    )}
-                  >
-                    {item.label}
-                  </span>
+                  <ItemIcon size={20} weight={isActive ? "fill" : "regular"} />
+                  <span className="rail-label">{label}</span>
                 </Link>
-              </li>
-            );
-          })}
-        </ul>
+              </Tooltip>
+              {section === routes.analytics && expanded && (
+                <SiteLinks pathname={pathname} hover={hover} />
+              )}
+            </div>
+          );
+        })}
       </nav>
 
-      <div className="flex shrink-0 flex-col gap-0.5 border-t border-border p-2">
+      <div className="rail-foot">
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleLogout();
-          }}
-          disabled={isLoggingOut}
-          title={!expanded ? "Sign out" : undefined}
-          aria-label="Sign out"
-          className={cn(
-            "flex h-9 items-center gap-3 overflow-hidden rounded-md text-muted-foreground transition-[padding,colors] duration-200 ease-out hover:bg-destructive/8 hover:text-destructive disabled:pointer-events-none disabled:opacity-50",
-            expanded ? "px-3" : "pr-3 pl-5",
-          )}
+          className="rail-item"
+          aria-label={isDark ? "Use the light look" : "Use the dark look"}
+          onClick={() => setPolarity(isDark ? "light" : "dark")}
+          {...hover}
         >
-          <SignOut className="size-4 shrink-0" />
-          <span
-            className={cn(
-              "text-left text-sm font-medium whitespace-nowrap transition-opacity duration-200 ease-out",
-              expanded ? "opacity-100" : "pointer-events-none opacity-0",
-            )}
-          >
-            Sign out
-          </span>
+          {isDark ? <Sun size={20} /> : <Moon size={20} />}
+          <span className="rail-label">{isDark ? "Light" : "Dark"}</span>
         </button>
-
-        <div
-          className={cn(
-            "overflow-hidden transition-all duration-200 ease-in",
-            expanded
-              ? "mt-1 max-h-12 border-t border-border pt-2 pb-1 opacity-100"
-              : "pointer-events-none mt-0 max-h-0 border-t-0 py-0 opacity-0",
-          )}
+        <button
+          type="button"
+          className="rail-item"
+          aria-label="Sign out"
+          disabled={isLoggingOut}
+          onClick={handleLogout}
+          {...hover}
         >
-          <div className="flex items-center justify-between px-3">
-            <span className="font-mono text-xs whitespace-nowrap text-muted-foreground/60">
-              Toggle
-            </span>
-            <Kbd size="sm" className="border-border/60">
-              ⌘\
-            </Kbd>
-          </div>
-        </div>
+          <SignOut size={20} />
+          <span className="rail-label">Sign out</span>
+        </button>
+        <Tooltip
+          content={expanded ? "Fold the menu" : "Open the menu"}
+          shortcut="⌘\"
+          placement="right"
+        >
+          <button
+            type="button"
+            className="rail-item rail-fold"
+            aria-label={expanded ? "Fold the menu" : "Open the menu"}
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+            {...hover}
+          >
+            <SidebarSimple size={20} />
+            <span className="rail-label">Fold</span>
+          </button>
+        </Tooltip>
       </div>
     </aside>
   );
-};
+}
 
-export default StudioSidebar;
+function SiteLinks({
+  pathname,
+  hover,
+}: {
+  pathname: string;
+  hover: Pick<React.HTMLAttributes<HTMLElement>, "onPointerEnter">;
+}) {
+  const { data: websites = [] } = useWebsites();
+
+  return websites.map((site) => {
+    const href = routes.analyticsWebsite(site.id);
+    return (
+      <Link
+        key={site.id}
+        href={href}
+        aria-current={pathname === href ? "page" : undefined}
+        className="rail-item rail-site rise"
+        {...hover}
+      >
+        <span className="truncate">{site.name}</span>
+      </Link>
+    );
+  });
+}

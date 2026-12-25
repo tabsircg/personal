@@ -1,12 +1,11 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useEffect, useState } from "react";
-import { Dialog } from "premium-ds/dialog";
-import { TextField } from "premium-ds/text-field";
-import { Button } from "premium-ds/button";
-import { Tag, TagGroup } from "premium-ds/tag";
-import { toast } from "premium-ds/toast";
+import { useState } from "react";
+import { Dialog } from "@zyncat/ui/dialog";
+import { TextField } from "@zyncat/ui/text-field";
+import { Button } from "@zyncat/ui/button";
+import { Tag, TagGroup } from "@zyncat/ui/tag";
+import { toast } from "@zyncat/ui/toast-store";
 import {
   addAnalyticsWebsite,
   updateAnalyticsWebsite,
@@ -20,57 +19,41 @@ interface WebsiteDialogProps {
   onSuccess: () => void;
 }
 
+function toOrigin(raw: string): string | null {
+  try {
+    return new URL(raw.includes("://") ? raw : `https://${raw}`).origin;
+  } catch {
+    return null;
+  }
+}
+
 export function WebsiteDialog({
   open,
   onOpenChange,
   editing,
   onSuccess,
 }: WebsiteDialogProps) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(editing?.name ?? "");
   const [originInput, setOriginInput] = useState("");
-  const [origins, setOrigins] = useState<string[]>([]);
+  const [origins, setOrigins] = useState<string[]>(editing?.origins ?? []);
   const [saving, setSaving] = useState(false);
   const [originError, setOriginError] = useState<string | null>(null);
   const [restrictedKey, setRestrictedKey] = useState("");
-
-  useEffect(() => {
-    if (open && editing) {
-      setName(editing.name);
-      setOrigins([...editing.origins]);
-    } else if (open && !editing) {
-      setName("");
-      setOrigins([]);
-    }
-    setOriginInput("");
-    setOriginError(null);
-    setRestrictedKey("");
-  }, [open, editing]);
 
   const commitOrigin = () => {
     const raw = originInput.trim();
     if (!raw) return;
 
-    if (raw !== "*") {
-      try {
-        const url = new URL(raw.includes("://") ? raw : `https://${raw}`);
-        const normalized = url.origin;
-        if (origins.includes(normalized)) {
-          setOriginError("Already added");
-          return;
-        }
-        setOrigins((prev) => [...prev, normalized]);
-      } catch {
-        setOriginError("Not a valid URL");
-        return;
-      }
-    } else {
-      if (origins.includes("*")) {
-        setOriginError("Already added");
-        return;
-      }
-      setOrigins((prev) => [...prev, "*"]);
+    const origin = raw === "*" ? raw : toOrigin(raw);
+    if (!origin) {
+      setOriginError("That isn’t an address. Try example.com.");
+      return;
     }
-
+    if (origins.includes(origin)) {
+      setOriginError("Already added");
+      return;
+    }
+    setOrigins([...origins, origin]);
     setOriginInput("");
     setOriginError(null);
   };
@@ -105,106 +88,91 @@ export function WebsiteDialog({
       return;
     }
 
-    toast.success(
-      editing ? `"${name.trim()}" updated` : `"${name.trim()}" added`,
-    );
+    toast.success(editing ? `${name.trim()} saved` : `${name.trim()} added`);
     onOpenChange(false);
     onSuccess();
   };
+
+  const stripeKeyEnd = editing?.stripe?.restrictedKeyLast4;
 
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={editing ? "Edit website" : "Add website"}
-      description={
-        editing
-          ? "Update the display name or allowed origins."
-          : "Register a domain to start collecting analytics."
-      }
+      title={editing ? `Edit ${editing.name}` : "Add a site"}
       size="md"
       footer={(close) => (
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" onClick={close}>
+        <>
+          <Button variant="secondary" onClick={close}>
             Cancel
           </Button>
           <Button onClick={handleSubmit} loading={saving} disabled={!canSubmit}>
-            {editing ? "Save" : "Add website"}
+            {editing ? "Save" : "Add site"}
           </Button>
-        </div>
+        </>
       )}
     >
-      <div className="space-y-5">
+      <div className="flex flex-col gap-5">
         <TextField
           id="ws-name"
-          label="Display name"
-          placeholder="My Portfolio"
+          label="Name"
+          placeholder="My portfolio"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
 
-        <div>
-          <div className="flex items-center gap-2">
-            <TextField
-              id="ws-origin"
-              label="Allowed origins"
-              helper="Domains that can send events. Enter to add."
-              placeholder="https://tabsircg.com"
-              value={originInput}
-              onChange={(e) => {
-                setOriginInput(e.target.value);
-                setOriginError(null);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  commitOrigin();
-                }
-              }}
-              error={originError ?? undefined}
-              className="flex-1"
-            />
+        <div className="flex flex-col gap-3">
+          <TextField
+            id="ws-origin"
+            label="Addresses it runs on"
+            helper="Press Enter to add each one. Use * to allow any site."
+            placeholder="example.com"
+            value={originInput}
+            onChange={(e) => {
+              setOriginInput(e.target.value);
+              setOriginError(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                commitOrigin();
+              }
+            }}
+            error={originError ?? undefined}
+          />
+          {originInput.trim() && (
             <Button
               variant="secondary"
-              size="md"
+              size="sm"
+              className="self-start"
               onClick={commitOrigin}
-              disabled={!originInput.trim()}
-              className="-mt-1.5"
             >
-              Add
+              Add {originInput.trim()}
             </Button>
-          </div>
-
-          <TagGroup label="Origins" className="mt-3">
+          )}
+          <TagGroup ariaLabel="Addresses">
             {origins.map((origin) => (
-              <Tag key={origin} size="md" onRemove={() => removeOrigin(origin)}>
+              <Tag key={origin} onRemove={() => removeOrigin(origin)}>
                 {origin}
               </Tag>
             ))}
           </TagGroup>
         </div>
 
-        <div className="space-y-3">
-          <div className="text-sm font-medium">Stripe (revenue)</div>
-          {editing?.stripe?.configured && (
-            <div className="text-xs opacity-70">
-              Configured
-              {editing.stripe.restrictedKeyLast4
-                ? ` · rk ···· ${editing.stripe.restrictedKeyLast4}`
-                : ""}
-              . Enter a key to re-create the webhook; leave blank to keep.
-            </div>
-          )}
-          <TextField
-            id="ws-stripe-rk"
-            type="password"
-            label="Restricted key"
-            helper="rk_… with Webhook Endpoints write. The webhook is created automatically."
-            placeholder="rk_live_…"
-            value={restrictedKey}
-            onChange={(e) => setRestrictedKey(e.target.value)}
-          />
-        </div>
+        <TextField
+          id="ws-stripe-rk"
+          type="password"
+          label="Stripe restricted key"
+          optional
+          helper={
+            editing?.stripe?.configured
+              ? `Connected${stripeKeyEnd ? ` with the key ending ${stripeKeyEnd}` : ""}. A new key sets the webhook up again. Leave it empty to keep this one.`
+              : "Adds revenue. The key needs write access to webhook endpoints; the webhook is made for you."
+          }
+          placeholder="rk_live_…"
+          value={restrictedKey}
+          onChange={(e) => setRestrictedKey(e.target.value)}
+        />
       </div>
     </Dialog>
   );

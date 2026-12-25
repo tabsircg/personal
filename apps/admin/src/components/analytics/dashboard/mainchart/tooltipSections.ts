@@ -6,7 +6,7 @@ import {
 } from "../shared/chartFormat";
 import { revenueSections } from "../shared/tooltipBuilders";
 import { revenueParts } from "../shared/revenue";
-import type { Selection } from "./series";
+import type { ChartMetric } from "./metrics";
 
 function visitorMeter(nw: number, rt: number): TooltipSection {
   return {
@@ -21,9 +21,9 @@ function visitorMeter(nw: number, rt: number): TooltipSection {
   };
 }
 
-export function tooltipSections(selection: Selection, periodLabel: string) {
+export function tooltipSections(metric: ChartMetric, periodLabel: string) {
   return (p: Point): TooltipSection[] => {
-    switch (selection) {
+    switch (metric) {
       case "visitors": {
         const nw = p.raw("newVisitors");
         const rt = p.raw("returningVisitors");
@@ -63,7 +63,7 @@ export function tooltipSections(selection: Selection, periodLabel: string) {
             value: se > 0 ? (pv / se).toFixed(1) : "0",
             dim: true,
           },
-          "Visits — a session ends after 30 min idle.",
+          "A visit ends after 30 minutes idle.",
         ];
       }
       case "conversionRate": {
@@ -102,9 +102,9 @@ export function tooltipSections(selection: Selection, periodLabel: string) {
             value: formatDuration(p.raw("sessionDuration")),
             color: "series",
           },
-          "Avg time between a session's first and last event.",
+          "Average time from a visit's first event to its last.",
         ];
-      case null: {
+      case "revenue": {
         const vis = p.raw("visitors");
         const nw = p.raw("newVisitors");
         const rt = p.raw("returningVisitors");

@@ -24,7 +24,7 @@ Rules that are easy to get wrong and expensive to get wrong:
    until blog_publish. Do not try to write a published doc directly.
 
 3. Publishing and status changes are public. blog_publish, blog_set_status,
-   blog_feature, and config_add_value all revalidate the live blog. Confirm with
+   and blog_feature all rebuild the live site. Confirm with
    the user before firing them.
 
 4. Featuring is one-way. featuredAt is a timestamp, not a boolean; featuring a

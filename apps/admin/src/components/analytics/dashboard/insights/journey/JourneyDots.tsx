@@ -9,7 +9,7 @@ export function JourneyDots({ entries }: { entries: JourneyEntry[] }) {
       {entries.slice(-VISIBLE_DOTS).map((entry, i) => (
         <span
           key={`${entry.timestamp}-${i}`}
-          className="size-1.5 rounded-full"
+          className="size-2 rounded-full"
           style={dotStyle(entry)}
         />
       ))}

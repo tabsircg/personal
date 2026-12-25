@@ -32,7 +32,7 @@ export function SystemIcon({
     const Fallback = kind === "browser" ? Globe : Monitor;
     return (
       <Fallback
-        className={cn("size-4 text-muted-foreground/60", className)}
+        className={cn("size-4 text-muted", className)}
         aria-label={name}
       />
     );

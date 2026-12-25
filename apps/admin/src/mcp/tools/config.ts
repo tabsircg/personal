@@ -32,7 +32,7 @@ export function registerConfigTools(server: McpServer) {
     {
       title: "Add a blog tag, kind or schema type",
       description:
-        "Append a value to the blog taxonomy and revalidate the portfolio's blog-config cache. Tags are lowercased. Adding a value that already exists is a no-op.",
+        "Append a value to the blog taxonomy. Tags are lowercased. Adding a value that already exists is a no-op.",
       inputSchema: z.object({
         field: z.enum(["tags", "kinds", "schemaTypes"]),
         value: z.string().trim().min(1),

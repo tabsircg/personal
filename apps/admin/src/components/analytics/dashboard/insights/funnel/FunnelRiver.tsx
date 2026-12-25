@@ -6,21 +6,16 @@ import {
   useRef,
   useState,
   type MouseEvent,
+  useCallback,
 } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRightIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import type { FunnelStep, FunnelStepData } from "@/lib/analyticsTypes";
 import { formatCount } from "../../shared/chartFormat";
 import { FunnelStepCard } from "./FunnelStepCard";
+import type { RiverStep } from "./index";
 
-export interface RiverStep extends FunnelStepData {
-  name: string;
-  kind: FunnelStep["type"];
-}
-
-const RIVER_H = 375;
-const FOOT_H = 74;
+const RIVER_H = 300;
+const FOOT_H = 84;
 const CY = RIVER_H / 2;
 const MARGIN = 24;
 const MAX_HALF = CY - MARGIN;
@@ -28,7 +23,7 @@ const MIN_HALF = 8;
 const GROW = 10;
 const STROKE = 10;
 const STROKE_HOVER = 20;
-const STROKE_OP = 0.66;
+const STROKE_OP = 0.4;
 const CARD_W = 288;
 const REVEAL = "d .4s cubic-bezier(.22,1,.36,1), stroke-width .3s";
 
@@ -46,46 +41,35 @@ function useWidth<T extends HTMLElement>() {
 }
 
 function shade(i: number, n: number) {
-  const t = n > 1 ? i / (n - 1) : 0;
-  const l = (0.965 - 0.365 * t).toFixed(3);
-  const c = (0.02 + 0.12 * t).toFixed(3);
-  return `oklch(${l} ${c} 198)`;
+  const depth = n > 1 ? i / (n - 1) : 1;
+  return `color-mix(in oklab, var(--accent) ${Math.round(16 + depth * 84)}%, var(--bg-surface))`;
 }
 
 export function FunnelRiver({ steps }: { steps: RiverStep[] }) {
   const [ref, w] = useWidth<HTMLDivElement>();
   const cardRef = useRef<HTMLDivElement>(null);
-  const lastCursorRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const cursorRef = useRef({ x: 0, y: 0 });
   const [hover, setHover] = useState<number | null>(null);
 
   const n = steps.length;
 
-  const getCardPos = (clientX: number, clientY: number) => {
-    const vw = typeof window !== "undefined" ? window.innerWidth : 0;
-    const vh = typeof window !== "undefined" ? window.innerHeight : 0;
-    const cardH = cardRef.current?.offsetHeight || 280;
-    const cardLeft = Math.max(
+  const placeCard = useCallback(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const { x, y } = cursorRef.current;
+    const left = Math.max(
       8,
-      Math.min(clientX - CARD_W / 2, vw - CARD_W - 8),
+      Math.min(x - CARD_W / 2, window.innerWidth - CARD_W - 8),
     );
-    let cardTop = clientY - cardH - 12;
-    if (cardTop < 8) {
-      cardTop = Math.min(clientY + 18, vh - cardH - 8);
-    }
-    return { x: cardLeft, y: cardTop };
-  };
+    const above = y - card.offsetHeight - 12;
+    const top =
+      above >= 8
+        ? above
+        : Math.min(y + 18, window.innerHeight - card.offsetHeight - 8);
+    card.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+  }, []);
 
-  const updateCardPos = (clientX: number, clientY: number) => {
-    if (!cardRef.current) return;
-    const { x, y } = getCardPos(clientX, clientY);
-    cardRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  };
-
-  useLayoutEffect(() => {
-    if (hover !== null && cardRef.current) {
-      updateCardPos(lastCursorRef.current.x, lastCursorRef.current.y);
-    }
-  }, [hover]);
+  useLayoutEffect(placeCard, [hover, placeCard]);
 
   if (w === 0 || n === 0) {
     return <div ref={ref} className="relative size-full" />;
@@ -124,13 +108,12 @@ export function FunnelRiver({ steps }: { steps: RiverStep[] }) {
 
     if (x >= 0 && x <= w && Math.abs(y - CY) <= halfAt(x) + 3) {
       const nextHover = Math.min(n - 1, Math.max(0, Math.floor(x / colW)));
-      const pos = getCardPos(e.clientX, e.clientY);
-      lastCursorRef.current = pos;
+      cursorRef.current = { x: e.clientX, y: e.clientY };
 
       if (hover !== nextHover) {
         setHover(nextHover);
       }
-      updateCardPos(e.clientX, e.clientY);
+      placeCard();
     } else if (hover !== null) {
       setHover(null);
     }
@@ -139,7 +122,7 @@ export function FunnelRiver({ steps }: { steps: RiverStep[] }) {
   return (
     <div
       ref={ref}
-      className="relative size-full animate-funnel-reveal"
+      className="rise relative size-full"
       onMouseMove={onMove}
       onMouseLeave={() => setHover(null)}
     >
@@ -154,7 +137,7 @@ export function FunnelRiver({ steps }: { steps: RiverStep[] }) {
           const x = i * colW;
           const h = boundHalf(i);
           return (
-            <g key={i} className="stroke-foreground/12">
+            <g key={i} className="stroke-(--border-subtle)">
               <line x1={x} y1={MARGIN} x2={x} y2={CY - h} strokeWidth={1} />
               <line
                 x1={x}
@@ -205,13 +188,12 @@ export function FunnelRiver({ steps }: { steps: RiverStep[] }) {
           >
             <span
               className={cn(
-                "flex items-center gap-0.5 rounded-full bg-card px-2 py-0.5 text-xs font-medium tabular-nums shadow-card-rest ring-1 ring-border",
-                gain ? "text-primary" : "text-muted-foreground",
+                "flex items-center gap-0.5 rounded-full bg-surface px-2.5 py-0.5 text-micro tnum shadow-paper",
+                gain ? "text-success" : "text-secondary",
               )}
             >
-              {gain ? "+" : "-"}
+              {gain ? "+" : "−"}
               {Math.abs(drop).toFixed(1)}%
-              <ArrowRightIcon size={11} weight="bold" />
             </span>
           </div>
         );
@@ -225,15 +207,10 @@ export function FunnelRiver({ steps }: { steps: RiverStep[] }) {
         }}
       >
         {steps.map((s, i) => (
-          <div key={i} className="min-w-0 pt-2.5 pl-3.5">
-            <div className="text-sm">
-              <span className="font-semibold text-foreground">
-                {formatCount(s.value)}
-              </span>{" "}
-              <span className="text-foreground/45">visitors</span>
-            </div>
+          <div key={i} className="min-w-0 pt-3 pr-3">
+            <div className="head text-heading tnum">{formatCount(s.value)}</div>
             <div
-              className="mt-0.5 truncate text-xs text-foreground/70"
+              className="truncate text-caption text-secondary"
               title={s.name}
             >
               {s.name}
@@ -248,9 +225,6 @@ export function FunnelRiver({ steps }: { steps: RiverStep[] }) {
           <div
             ref={cardRef}
             className="pointer-events-none fixed top-0 left-0 z-50"
-            style={{
-              transform: `translate3d(${lastCursorRef.current.x}px, ${lastCursorRef.current.y}px, 0)`,
-            }}
           >
             <FunnelStepCard steps={steps} index={hover} />
           </div>,

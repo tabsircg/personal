@@ -2,52 +2,46 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-
-import { Dialog } from "premium-ds/dialog";
-import { Button } from "premium-ds/button";
-import { Textarea } from "premium-ds/textarea";
-
-import ConfigSingleSelect from "@/components/write-post/writeMetadata/ConfigSingleSelect";
-
+import { Button } from "@zyncat/ui/button";
+import { Dialog } from "@zyncat/ui/dialog";
+import { Textarea } from "@zyncat/ui/textarea";
 import { generateBlogDraft } from "@/actions/aiActions";
-import { useBlogEditorStore } from "@/stores/BlogEditorStore";
-import { callWithToast } from "@/lib/utils";
+import ConfigSelect from "@/components/write-post/writeMetadata/ConfigSelect";
 import { routes } from "@/config/routes";
+import { callWithToast } from "@/lib/utils";
+import { useBlogEditorStore } from "@/stores/BlogEditorStore";
 
-export const AiDraftBlogModal = () => {
+export function AiDraftBlogModal() {
   const router = useRouter();
   const isOpen = useBlogEditorStore((s) => s.isAiDraftDialogOpen);
   const { closeAiDraftDialog, setBlogFormData } = useBlogEditorStore.getState();
-
   const [topic, setTopic] = useState("");
   const [kind, setKind] = useState("essay");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const trimmed = topic.trim();
 
-  const reset = () => {
+  const close = () => {
+    if (isSubmitting) return;
     setTopic("");
     setKind("essay");
-    setIsSubmitting(false);
+    closeAiDraftDialog();
   };
 
-  const handleGenerate = async () => {
-    const trimmed = topic.trim();
-    if (!trimmed || isSubmitting) return;
+  const generate = async () => {
     setIsSubmitting(true);
-
     const result = await callWithToast(
       () => generateBlogDraft(trimmed, kind || undefined),
       {
-        loading: "Researching and drafting…",
+        loading: "Researching and drafting",
         success: "Draft created",
-        err: "Failed to generate draft",
+        err: "The draft wasn’t written. Your topic is still here.",
       },
     );
-
     setIsSubmitting(false);
 
     if (result?.status === "success") {
       setBlogFormData(result.data);
-      reset();
+      setTopic("");
       closeAiDraftDialog();
       router.push(routes.postEditor(result.data.blogId));
     }
@@ -56,61 +50,38 @@ export const AiDraftBlogModal = () => {
   return (
     <Dialog
       open={isOpen}
-      onOpenChange={(open) => {
-        if (!open && !isSubmitting) {
-          reset();
-          closeAiDraftDialog();
-        }
-      }}
+      onOpenChange={(open) => !open && close()}
       title="Draft with AI"
-      description="Web research and a structured outline returned as a working draft."
+      description="It researches the web, then writes a first version you can edit."
       footer={
-        <div className="flex justify-end gap-2.5">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              reset();
-              closeAiDraftDialog();
-            }}
-            disabled={isSubmitting}
-          >
+        <>
+          <Button variant="secondary" onClick={close} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button
-            onClick={handleGenerate}
-            disabled={!topic.trim()}
-            loading={isSubmitting}
-          >
-            Generate draft
+          <Button onClick={generate} disabled={!trimmed} loading={isSubmitting}>
+            Write a draft
           </Button>
-        </div>
+        </>
       }
     >
-      <div className="space-y-4 py-2">
+      <div className="flex flex-col gap-5">
         <Textarea
           id="ai-topic"
-          label="Topic"
-          placeholder="Why static typing won't save your codebase — the false sense of safety across module boundaries."
+          label="What is it about?"
+          helper="Name the angle, the reader and what is at stake."
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           minRows={4}
           max={500}
           disabled={isSubmitting}
-          helper="Be specific — angle, audience, stakes."
         />
-
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-muted-foreground select-none">
-            Kind
-          </label>
-          <ConfigSingleSelect
-            value={kind}
-            onValueChange={setKind}
-            field="kinds"
-            placeholder="Pick or create a kind…"
-          />
-        </div>
+        <ConfigSelect
+          label="Kind"
+          field="kinds"
+          value={kind}
+          onChange={setKind}
+        />
       </div>
     </Dialog>
   );
-};
+}

@@ -2,132 +2,84 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "premium-ds/toast";
-
+import { Button } from "@zyncat/ui/button";
+import { TextField } from "@zyncat/ui/text-field";
 import { logInAction } from "@/actions/authActions";
 import { routes } from "@/config/routes";
-import { Button } from "premium-ds/button";
-import { TextField } from "premium-ds/text-field";
-import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Kbd } from "@/components/ui/Kbd";
-import { Badge } from "premium-ds/badge";
+import { PenMark, PenNote } from "@/components/pen/pen-mark";
+
 export default function LogIn() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
-    const formData = new FormData();
-    formData.set("username", username);
-    formData.set("password", password);
-    const response = await logInAction(formData);
+    setError("");
+    const response = await logInAction(new FormData(e.currentTarget));
     if (response.status === "success") {
       router.push(routes.analytics);
       return;
     }
-    toast.error(response.message);
+    setError(response.message);
     setIsLoading(false);
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] bg-size-[28px_28px] p-4">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-1/4 left-1/2 h-100 w-150 -translate-x-1/2 rounded-full bg-primary/4 blur-[80px]"
-      />
-
-      <div className="relative z-10 w-full max-w-md stagger-cascade">
-        <div
-          className="mb-5 flex items-center justify-between px-0.5"
-          style={{ ["--stagger-index" as string]: 0 }}
-        >
-          <Eyebrow tone="muted" family="mono">
-            sys / admin
-          </Eyebrow>
-          <Badge tone="info" dot live pill>
-            Secure
-          </Badge>
-        </div>
-
-        <div
-          className="relative overflow-hidden rounded-lg border border-border bg-card shadow-dialog"
-          style={{ ["--stagger-index" as string]: 1 }}
-        >
-          <div className="px-8 pt-8 pb-2">
-            <Eyebrow tone="muted" family="mono">
-              Authentication required
-            </Eyebrow>
-            <h1 className="mt-1.5 text-[1.75rem] leading-tight font-semibold tracking-tight text-foreground">
-              Admin Portal
-            </h1>
-            <p className="font-mono text-xs leading-relaxed tracking-wide text-muted-foreground">
-              Restricted access — authenticate to continue.
-            </p>
+    <main className="grid min-h-svh md:grid-cols-2">
+      <section className="flex flex-col justify-between gap-10 bg-panel px-6 py-8 md:px-14 md:py-12">
+        <p className="head text-heading">tabsircg</p>
+        <div className="flex flex-col gap-5">
+          <div className="w-fit">
+            <p className="login-word head">Studio</p>
+            <PenMark shape="under" stretched width="100%" delay={0.25} />
           </div>
-
-          <div className="px-8 pt-2 pb-8">
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-4"
-              autoComplete="off"
-            >
-              <TextField
-                type="text"
-                id="username"
-                label="Username"
-                value={username}
-                placeholder="username"
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                disabled={isLoading}
-              />
-
-              <TextField
-                type="password"
-                id="password"
-                label="Password"
-                value={password}
-                placeholder="••••••••"
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                disabled={isLoading}
-              />
-
-              <Button
-                type="submit"
-                disabled={isLoading || !username || !password}
-                loading={isLoading}
-                size="lg"
-                className="mt-2 h-10 w-full justify-center gap-2"
-                iconRight={
-                  !isLoading ? (
-                    <Kbd
-                      size="sm"
-                      className="border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground"
-                    >
-                      ⌘⏎
-                    </Kbd>
-                  ) : undefined
-                }
-              >
-                {isLoading ? "Authenticating…" : "Sign in"}
-              </Button>
-            </form>
-          </div>
+          <PenNote delay={0.7}>drafts, posts and who reads them</PenNote>
         </div>
+        <p className="hidden text-caption text-muted md:block">tabsircg.com</p>
+      </section>
 
-        <div
-          className="mt-5 text-center"
-          style={{ ["--stagger-index" as string]: 2 }}
+      <section className="flex items-start px-6 py-10 md:items-center md:px-14">
+        <form
+          onSubmit={handleSubmit}
+          className="flex w-full max-w-sm flex-col gap-6"
+          autoComplete="on"
         >
-          <Eyebrow tone="muted" family="mono">
-            All access attempts are logged
-          </Eyebrow>
-        </div>
-      </div>
-    </div>
+          <h1 className="head text-title-lg">Sign in</h1>
+          <TextField
+            id="username"
+            label="Username"
+            size="lg"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            disabled={isLoading}
+            htmlProps={{ name: "username", autoComplete: "username" }}
+          />
+          <TextField
+            type="password"
+            id="password"
+            label="Password"
+            size="lg"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={isLoading}
+            error={error || undefined}
+            htmlProps={{ name: "password", autoComplete: "current-password" }}
+          />
+          <Button
+            type="submit"
+            size="lg"
+            fullWidth
+            disabled={!username || !password}
+            loading={isLoading}
+          >
+            Sign in
+          </Button>
+        </form>
+      </section>
+    </main>
   );
 }

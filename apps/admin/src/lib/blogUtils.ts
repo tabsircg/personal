@@ -7,10 +7,7 @@ import {
 } from "@tabsircg/schemas/blog";
 import { randomUUID } from "crypto";
 import { slugify } from "./appUtils";
-import { fetchPublishedNeighbours } from "./blogQuery";
-import { db, Collections } from "@/config/firebaseAdmin";
 import { env } from "@/config/env.server";
-import { clientEnv } from "@/config/env.client";
 
 export function draftDBToFormData(dbDraft: BlogDraftDB): BlogFormData {
   return {
@@ -162,46 +159,9 @@ export function createNewBlogFormData(title?: string): BlogFormData {
   };
 }
 
-type RevalidateTarget = {
-  path?: string | string[];
-  paths?: string[];
-  tag?: string | string[];
-  tags?: string[];
-};
-
-export async function sendRevalidateRequest(target: RevalidateTarget) {
-  try {
-    const res = await fetch(`${clientEnv.BLOG_ORIGIN}/api/revalidate`, {
-      method: "POST",
-      body: JSON.stringify(target),
-      headers: {
-        "Content-Type": "application/json",
-        acs_tkn: env.SERVER_TOKEN,
-      },
-    });
-    if (process.env.NODE_ENV === "development") {
-      console.info(res.status, res.statusText);
-    }
-  } catch (error) {
-    console.error(error);
+export async function rebuildSite() {
+  const response = await fetch(env.DEPLOY_HOOK_URL, { method: "POST" });
+  if (!response.ok) {
+    throw new Error("Saved, but the site did not start rebuilding.");
   }
-}
-
-// Refresh the lists ("blogs"), the post itself, and its neighbours (whose
-// prev/next now point at it).
-export async function revalidateBlog(slug: string) {
-  const tags = ["blogs", `blog:${slug}`];
-  const snap = await db
-    .collection(Collections.BLOGS)
-    .where("slug", "==", slug)
-    .limit(1)
-    .get();
-  if (!snap.empty) {
-    const { prev, next } = await fetchPublishedNeighbours(
-      snap.docs[0].get("publishedAt"),
-    );
-    if (prev) tags.push(`blog:${prev.slug}`);
-    if (next) tags.push(`blog:${next.slug}`);
-  }
-  await sendRevalidateRequest({ tags });
 }

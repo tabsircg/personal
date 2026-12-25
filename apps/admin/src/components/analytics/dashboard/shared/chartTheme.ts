@@ -5,24 +5,27 @@ export function alpha(color: string, a: number): string {
   return `color-mix(in oklab, ${color} ${Math.round(a * 100)}%, transparent)`;
 }
 
-const teal = "var(--color-primary)";
-const money = "var(--color-destructive)";
+const teal = "var(--accent)";
+const ink = "var(--text-strong)";
+const money = "var(--chart-money)";
 
 export const CHART = {
   series: teal,
   newVisitors: teal,
-  returningVisitors:
-    "color-mix(in oklab, var(--color-primary) 42%, var(--color-card))",
+  returningVisitors: ink,
   revenue: money,
   charged: money,
-  refund:
-    "color-mix(in oklab, var(--color-destructive) 52%, var(--color-card))",
-  dispute:
-    "color-mix(in oklab, var(--color-destructive) 78%, var(--color-card))",
-  warning: "var(--color-warning)",
-  muted: "var(--color-muted-foreground)",
-  grid: "var(--color-border)",
-  surface: "var(--color-card)",
+  refund: alpha(money, 0.52),
+  dispute: alpha(money, 0.78),
+  muted: "var(--text-muted)",
+  grid: "var(--border-subtle)",
+  surface: "var(--bg-surface)",
+} as const;
+
+export const AXIS = {
+  tick: { fontSize: 13, fill: CHART.muted },
+  tickLine: false,
+  axisLine: false,
 } as const;
 
 export type ChartColors = keyof typeof CHART;
@@ -63,25 +66,4 @@ export function swatchStyle(color: ChartColors): CSSProperties {
   if (!isReversalColor(color)) return { background: CHART[color] };
   const { fill, stroke, borderStyle } = REVERSAL[color];
   return { background: fill, border: `1px ${borderStyle} ${stroke}` };
-}
-
-const DONUT_RAMP = {
-  visitors: { hue: 198, chroma: 0.084 },
-  revenue: { hue: 27, chroma: 0.11 },
-} as const;
-
-export function donutBand(
-  rank: number,
-  count: number,
-  metric: keyof typeof DONUT_RAMP,
-) {
-  const { hue, chroma } = DONUT_RAMP[metric];
-  const t =
-    count > 1 ? Math.min(Math.max(rank, 0), count - 1) / (count - 1) : 0.5;
-  const l = 0.955 - t * 0.2;
-  const c = 0.022 + t * chroma;
-  return {
-    fill: `oklch(${l} ${c} ${hue})`,
-    edge: `oklch(${l - 0.055} ${c * 0.94} ${hue})`,
-  };
 }

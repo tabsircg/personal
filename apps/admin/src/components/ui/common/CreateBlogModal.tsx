@@ -2,32 +2,30 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Dialog } from "premium-ds/dialog";
-import { Button } from "premium-ds/button";
-import { TextField } from "premium-ds/text-field";
-import { Kbd } from "@/components/ui/Kbd";
+import { Button } from "@zyncat/ui/button";
+import { Dialog } from "@zyncat/ui/dialog";
+import { TextField } from "@zyncat/ui/text-field";
 import { startBlogWriting } from "@/actions/blogActions";
-import { useBlogEditorStore } from "@/stores/BlogEditorStore";
-import { callWithToast } from "@/lib/utils";
 import { routes } from "@/config/routes";
+import { callWithToast } from "@/lib/utils";
+import { useBlogEditorStore } from "@/stores/BlogEditorStore";
 
-export const CreateBlogModal = () => {
-  const [newBlogTitle, setNewBlogTitle] = useState("");
+export function CreateBlogModal() {
+  const [title, setTitle] = useState("");
   const router = useRouter();
-
   const { closeCreateDialog, setBlogFormData } = useBlogEditorStore.getState();
   const isOpen = useBlogEditorStore((state) => state.isCreateDialogOpen);
+  const trimmed = title.trim();
 
-  const handleCreateBlog = async () => {
-    const trimmed = newBlogTitle.trim();
+  const create = async () => {
     if (!trimmed) return;
-    setNewBlogTitle("");
+    setTitle("");
     closeCreateDialog();
 
     const result = await callWithToast(() => startBlogWriting(trimmed), {
-      loading: "Creating blog…",
-      success: "Blog created",
-      err: "Failed to create blog",
+      loading: "Creating the draft",
+      success: "Draft created",
+      err: "The draft wasn’t created. Try again.",
     });
 
     if (result?.status === "success") {
@@ -40,45 +38,30 @@ export const CreateBlogModal = () => {
     <Dialog
       open={isOpen}
       onOpenChange={closeCreateDialog}
-      title="New blog"
-      description="Start with a working title. You can rename, retag, and SEO it in the metadata panel."
+      title="New draft"
+      description="A working title is enough. You can change it while you write."
       footer={
-        <div className="flex justify-end gap-2.5">
+        <>
           <Button variant="secondary" onClick={closeCreateDialog}>
             Cancel
           </Button>
-          <Button
-            onClick={handleCreateBlog}
-            disabled={newBlogTitle.trim() === ""}
-            iconRight={
-              <Kbd
-                size="sm"
-                className="border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground"
-              >
-                ⏎
-              </Kbd>
-            }
-          >
-            Create & edit
+          <Button onClick={create} disabled={!trimmed}>
+            Start writing
           </Button>
-        </div>
+        </>
       }
     >
-      <div className="py-2">
-        <TextField
-          id="blogTitle"
-          label="Working title"
-          placeholder="Why the dependency boundary matters more than the language"
-          value={newBlogTitle}
-          onChange={(e) => setNewBlogTitle(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && newBlogTitle.trim()) {
-              handleCreateBlog();
-            }
-          }}
-          htmlProps={{ autoFocus: true }}
-        />
-      </div>
+      <TextField
+        id="blogTitle"
+        label="Working title"
+        size="lg"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") create();
+        }}
+        htmlProps={{ autoFocus: true }}
+      />
     </Dialog>
   );
-};
+}

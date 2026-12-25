@@ -1,65 +1,67 @@
-import { publishBlog } from "@/actions/blogActions";
-import { Button } from "premium-ds/button";
-import { Dialog } from "premium-ds/dialog";
-import { callWithToast } from "@/lib/utils";
-import { useRouter } from "next/navigation";
+"use client";
+
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@zyncat/ui/button";
+import { Dialog } from "@zyncat/ui/dialog";
+import { publishBlog } from "@/actions/blogActions";
 import { routes } from "@/config/routes";
+import { callWithToast } from "@/lib/utils";
 
-interface PublishBlogProps {
-  isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
-  blogId: string;
-}
-
-export const PublishBlog = ({
+export function PublishBlog({
   blogId,
   isOpen,
-  setIsOpen,
-}: PublishBlogProps) => {
+  onClose,
+  onSave,
+}: {
+  blogId: string;
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: () => Promise<boolean>;
+}) {
   const [isPublishing, setIsPublishing] = useState(false);
   const router = useRouter();
 
-  const handlePublish = async () => {
+  const publish = async () => {
     setIsPublishing(true);
-    const result = await callWithToast(() => publishBlog(blogId), {
-      loading: "Publishing...",
-      success: "Blog published!",
-      err: "Failed to publish",
-    });
+    const result = await callWithToast(
+      async () => {
+        if (!(await onSave()))
+          throw new Error(
+            "The last changes didn’t save, so nothing went live.",
+          );
+        return publishBlog(blogId);
+      },
+      {
+        loading: "Publishing",
+        success: "Published. The site updates in a minute or two.",
+        err: "It wasn’t published",
+      },
+    );
     if (result?.status === "success") {
       router.push(routes.postDrafts);
-    } else {
-      setIsPublishing(false);
-      setIsOpen(false);
+      return;
     }
+    setIsPublishing(false);
+    onClose();
   };
 
   return (
     <Dialog
       open={isOpen}
-      onOpenChange={setIsOpen}
-      title="Publish Blog"
-      description="This will save your draft and publish the blog. Are you sure you want to continue?"
+      onOpenChange={onClose}
+      title="Publish this post?"
+      description="Your latest changes are saved first, then the post goes live."
       footer={
-        <div className="flex justify-end gap-2">
-          <Button
-            variant="ghost"
-            onClick={() => setIsOpen(false)}
-            disabled={isPublishing}
-          >
-            Cancel
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={isPublishing}>
+            Keep writing
           </Button>
-          <Button
-            variant="primary"
-            onClick={handlePublish}
-            disabled={isPublishing}
-            loading={isPublishing}
-          >
+          <Button onClick={publish} loading={isPublishing}>
             Publish
           </Button>
-        </div>
+        </>
       }
     />
   );
-};
+}

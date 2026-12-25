@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
+import { CaretDown } from "@phosphor-icons/react";
+import { Button } from "@zyncat/ui/button";
 import { useShallow } from "zustand/react/shallow";
-import { Select, type SelectOption } from "premium-ds/select";
+import { Select, type SelectOption } from "@zyncat/ui/select";
 import {
   useAnalyticsStore,
   JOURNEY_EVERY_VISITOR,
@@ -52,17 +54,18 @@ export function GoalPicker() {
 
   return (
     <Select
-      triggerProps={{
-        size: "sm",
-        variant: "secondary",
-      }}
       searchable
-      searchPlaceholder="Filter goals"
+      searchPlaceholder="Search goals"
       options={options}
       value={goal}
       onChange={setGoal}
       ariaLabel="Journey goal"
-      htmlProps={{ className: "w-auto!" }}
+      trigger={({ selected }) => (
+        <Button variant="secondary" size="sm">
+          {selected?.label ?? goal}
+          <CaretDown size={14} />
+        </Button>
+      )}
     />
   );
 }

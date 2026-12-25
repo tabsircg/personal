@@ -1,6 +1,6 @@
 /* eslint-disable tailwindcss/no-custom-classname */
 import { clsx, type ClassValue } from "clsx";
-import { toast } from "premium-ds/toast";
+import { toast } from "@zyncat/ui/toast-store";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {

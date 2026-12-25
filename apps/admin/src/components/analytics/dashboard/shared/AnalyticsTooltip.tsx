@@ -4,9 +4,12 @@ import {
   Fragment,
   isValidElement,
   memo,
-  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
   useRef,
+  useState,
   type ReactNode,
+  type Ref,
 } from "react";
 import { createPortal } from "react-dom";
 import { Tooltip, type TooltipContentProps } from "recharts";
@@ -66,7 +69,7 @@ export function MeterBar({ segments }: { segments: TooltipMeterSegment[] }) {
   const total = segments.reduce((sum, s) => sum + s.value, 0) || 1;
   return (
     <div className="px-3.5 pt-1 pb-3">
-      <div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+      <div className="flex h-1 gap-0.5 overflow-hidden rounded-full">
         {segments.map((s, i) => (
           <span
             key={i}
@@ -78,7 +81,7 @@ export function MeterBar({ segments }: { segments: TooltipMeterSegment[] }) {
           />
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between gap-3 text-xs text-background/55">
+      <div className="mt-1.5 flex justify-between gap-3 text-micro text-secondary">
         {segments.map((s, i) => (
           <span key={i}>{s.label}</span>
         ))}
@@ -101,14 +104,10 @@ export function Row({ row }: { row: TooltipRow }) {
     <div className="flex items-center justify-between gap-8 px-3.5 py-2.5">
       <span className="flex items-center gap-2">
         {row.color && <Swatch color={row.color} />}
-        <span
-          className={`text-sm ${row.dim ? "text-background/45" : "text-background/70"}`}
-        >
-          {row.label}
-        </span>
+        <span className="text-caption text-secondary">{row.label}</span>
       </span>
       <span
-        className={`font-mono text-sm tabular-nums ${row.dim ? "text-background/65" : "font-semibold text-background"}`}
+        className={`text-caption tnum ${row.dim ? "text-secondary" : "font-medium text-strong"}`}
       >
         {row.value}
       </span>
@@ -122,22 +121,20 @@ export function RowGroup({ group }: { group: TooltipGroup }) {
       <div className="flex items-center justify-between gap-8">
         <span className="flex items-center gap-2">
           {group.color && <Swatch color={group.color} />}
-          <span className="text-sm text-background/70">{group.label}</span>
+          <span className="text-caption text-secondary">{group.label}</span>
         </span>
-        <span className="font-mono text-sm font-semibold text-background tabular-nums">
+        <span className="text-caption font-medium text-strong tnum">
           {group.value}
         </span>
       </div>
-      <div className="mt-2 ml-1 flex flex-col gap-2 border-l border-background/12 pl-3">
+      <div className="mt-2 ml-1 flex flex-col gap-2 border-l border-default pl-3">
         {group.parts.map((part, i) => (
           <div key={i} className="flex items-center justify-between gap-8">
             <span className="flex items-center gap-2">
               <Swatch {...(part.color ? { color: part.color } : {})} />
-              <span className="text-xs text-background/45">{part.label}</span>
+              <span className="text-micro text-secondary">{part.label}</span>
             </span>
-            <span className="font-mono text-xs text-background/65 tabular-nums">
-              {part.value}
-            </span>
+            <span className="text-micro text-secondary tnum">{part.value}</span>
           </div>
         ))}
       </div>
@@ -161,7 +158,7 @@ export function AnalyticsTooltipCard({
   return (
     <div
       className={cn(
-        "min-w-52 overflow-hidden rounded-xl bg-foreground text-background shadow-card-hover",
+        "on-ink min-w-52 overflow-hidden rounded-lg shadow-lg",
         className,
       )}
     >
@@ -169,7 +166,7 @@ export function AnalyticsTooltipCard({
         const divider = i > 0 && !isMeter(s);
         return (
           <Fragment key={i}>
-            {divider && <div className="h-px bg-background/10" />}
+            {divider && <div className="h-px bg-(--border-subtle)" />}
             {isMeter(s) ? (
               <MeterBar segments={s.meter} />
             ) : isGroup(s) ? (
@@ -179,13 +176,11 @@ export function AnalyticsTooltipCard({
             ) : isValidElement(s) ? (
               s
             ) : i === 0 ? (
-              <div className="px-3.5 pt-3 pb-2 text-sm font-semibold text-background">
+              <div className="px-3.5 pt-3 pb-2 text-caption font-medium text-strong">
                 {s}
               </div>
             ) : (
-              <div className="px-3.5 py-2.5 text-xs text-background/50">
-                {s}
-              </div>
+              <div className="px-3.5 py-2.5 text-micro text-secondary">{s}</div>
             )}
           </Fragment>
         );
@@ -263,58 +258,60 @@ export const AnalyticsTooltip = memo(function AnalyticsTooltip({
   );
 });
 
-export function FloatingTooltipPortal({
-  sections,
+export interface FloatingTooltipHandle {
+  show: (sections: TooltipSection[], event: React.PointerEvent) => void;
+  hide: () => void;
+}
+
+const CURSOR_GAP = 14;
+const EDGE = 12;
+
+export function FloatingTooltip({
+  ref,
   className,
 }: {
-  sections: TooltipSection[] | null;
+  ref: Ref<FloatingTooltipHandle>;
   className?: string;
 }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const cursor = useRef({ x: 0, y: 0 });
+  const [sections, setSections] = useState<TooltipSection[] | null>(null);
 
-  useEffect(() => {
-    if (!sections || sections.length === 0) return;
+  useImperativeHandle(ref, () => ({
+    show: (next, event) => {
+      cursor.current = { x: event.clientX, y: event.clientY };
+      setSections(next);
+    },
+    hide: () => setSections(null),
+  }));
 
-    const el = containerRef.current;
-    if (!el) return;
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
 
-    const updatePosition = (clientX: number, clientY: number) => {
-      const w = el.offsetWidth || 230;
-      const h = el.offsetHeight || 130;
+    const place = ({ x, y }: { x: number; y: number }) => {
+      const { offsetWidth: w, offsetHeight: h } = box;
       const left =
-        clientX + w + 24 > window.innerWidth
-          ? Math.max(12, clientX - w - 14)
-          : clientX + 14;
+        x + w + CURSOR_GAP + EDGE > innerWidth
+          ? x - w - CURSOR_GAP
+          : x + CURSOR_GAP;
       const top =
-        clientY + h + 24 > window.innerHeight
-          ? Math.max(12, clientY - h - 14)
-          : clientY + 14;
-
-      el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
-      el.style.opacity = "1";
+        y + h + CURSOR_GAP + EDGE > innerHeight
+          ? y - h - CURSOR_GAP
+          : y + CURSOR_GAP;
+      box.style.transform = `translate3d(${Math.max(EDGE, left)}px, ${Math.max(EDGE, top)}px, 0)`;
     };
+    const follow = (e: PointerEvent) => place({ x: e.clientX, y: e.clientY });
 
-    const handlePointerMove = (e: PointerEvent) => {
-      updatePosition(e.clientX, e.clientY);
-    };
-
-    window.addEventListener("pointermove", handlePointerMove, {
-      passive: true,
-    });
-    return () => {
-      window.removeEventListener("pointermove", handlePointerMove);
-    };
+    place(cursor.current);
+    window.addEventListener("pointermove", follow, { passive: true });
+    return () => window.removeEventListener("pointermove", follow);
   }, [sections]);
 
-  if (typeof document === "undefined" || !sections || !sections.length)
-    return null;
+  if (!sections) return null;
 
   return createPortal(
-    <div
-      ref={containerRef}
-      className="pointer-events-none fixed top-0 left-0 z-50 opacity-0 transition-opacity duration-150 ease-out"
-      style={{ transform: "translate3d(-9999px, -9999px, 0)" }}
-    >
+    <div ref={boxRef} className="pointer-events-none fixed top-0 left-0 z-50">
       <AnalyticsTooltipCard sections={sections} className={className} />
     </div>,
     document.body,

@@ -1,28 +1,23 @@
 "use client";
 
 import { useShallow } from "zustand/react/shallow";
-import { useAnalyticsStore } from "../../../stores/analyticsStore";
-import { DataPanel, PANEL_HEIGHT, rankedMetrics } from "./shared/DataPanel";
+import { useAnalyticsStore } from "@/stores/analyticsStore";
+import { Ledger, rankedMetrics } from "./shared/Ledger";
 import { formatCountryName, CountryFlag } from "@/lib/countryUtils";
 
 export function LocationsPanel() {
-  const { locations, loading } = useAnalyticsStore(
+  const { locations, isLoading } = useAnalyticsStore(
     useShallow((s) => ({
       locations: s.locations,
-      loading: s.locationsLoading,
+      isLoading: s.locationsLoading,
     })),
   );
 
-  if (loading) {
-    return (
-      <div
-        className={`${PANEL_HEIGHT} animate-pulse rounded-lg bg-foreground/3`}
-      />
-    );
-  }
-
   return (
-    <DataPanel
+    <Ledger
+      title="Where they are"
+      isEmpty={!locations}
+      isLoading={isLoading}
       tabs={[
         {
           value: "country",

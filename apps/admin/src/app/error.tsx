@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "premium-ds/button";
 import { useEffect } from "react";
+import { Button } from "@zyncat/ui/button";
 
 export default function Error({
   error,
@@ -15,12 +15,14 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
-      <h2 className="text-2xl font-semibold">Something went wrong</h2>
-      <p className="max-w-md text-muted-foreground">
-        {error.message || "An unexpected error occurred."}
+    <div className="flex min-h-svh flex-col items-start justify-center gap-6 px-6 md:px-16">
+      <h1 className="max-w-prose head text-display">This page didn’t load</h1>
+      <p className="max-w-prose text-body-lg text-secondary">
+        Nothing you saved is lost. {error.message}
       </p>
-      <Button onClick={reset}>Try again</Button>
+      <Button size="lg" onClick={reset}>
+        Try again
+      </Button>
     </div>
   );
 }

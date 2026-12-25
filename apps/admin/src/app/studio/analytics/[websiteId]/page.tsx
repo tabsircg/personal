@@ -1,27 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { ArrowsClockwise, CaretDown } from "@phosphor-icons/react";
 import { useShallow } from "zustand/react/shallow";
-import { ArrowLeft, ArrowsClockwise } from "@phosphor-icons/react";
-import { Button } from "premium-ds/button";
-import { Select } from "premium-ds/select";
-import { getAnalyticsWebsites } from "@/actions/analyticsActions";
-import type { AnalyticsWebsite } from "@/actions/analyticsActions";
+import { Button, buttonClass } from "@zyncat/ui/button";
+import { Select } from "@zyncat/ui/select";
+import { Blank, Blanks } from "@/components/blank";
 import {
-  useAnalyticsStore,
-  OverviewCard,
-  InsightsCard,
-  SourcesPanel,
-  LocationsPanel,
-  PagesPanel,
-  SystemPanel,
   BotPanel,
+  InsightsCard,
+  LocationsPanel,
+  OverviewCard,
+  PagesPanel,
+  SourcesPanel,
+  SystemPanel,
+  useAnalyticsStore,
 } from "@/components/analytics/dashboard";
-import type { Period, Granularity } from "@/components/analytics/dashboard";
+import type { Granularity, Period } from "@/components/analytics/dashboard";
+import { PageHeader } from "@/components/ui/common/PageHeader";
 import { routes } from "@/config/routes";
+import { useWebsites } from "@/hooks/useWebsites";
 
-const PERIOD_OPTIONS = [
+const PERIOD_OPTIONS: { value: Period; label: string }[] = [
   { value: "today", label: "Today" },
   { value: "yesterday", label: "Yesterday" },
   { value: "last7d", label: "Last 7 days" },
@@ -29,152 +31,133 @@ const PERIOD_OPTIONS = [
   { value: "last90d", label: "Last 90 days" },
 ];
 
-const GRANULARITY_OPTIONS = [
-  { value: "hourly", label: "Hourly" },
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
+const GRANULARITY_OPTIONS: { value: Granularity; label: string }[] = [
+  { value: "hourly", label: "By hour" },
+  { value: "daily", label: "By day" },
+  { value: "weekly", label: "By week" },
 ];
 
 export default function WebsiteDetailPage() {
-  const params = useParams<{ websiteId: string }>();
-  const router = useRouter();
-  const websiteId = params.websiteId;
-
-  const [website, setWebsite] = useState<AnalyticsWebsite | null>(null);
-  const [siteLoading, setSiteLoading] = useState(true);
-
-  const {
-    period,
-    granularity,
-    setPeriod,
-    setGranularity,
-    fetchAll,
-    refresh,
-    mainLoading,
-  } = useAnalyticsStore(
-    useShallow((s) => ({
-      period: s.period,
-      granularity: s.granularity,
-      setPeriod: s.setPeriod,
-      setGranularity: s.setGranularity,
-      fetchAll: s.fetchAll,
-      refresh: s.refresh,
-      mainLoading: s.mainLoading,
-    })),
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    getAnalyticsWebsites().then((res) => {
-      if (cancelled) return;
-      if (res.status === "success") {
-        setWebsite(res.data.find((w) => w.id === websiteId) ?? null);
-      }
-      setSiteLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [websiteId]);
+  const { websiteId } = useParams<{ websiteId: string }>();
+  const { data: websites, isLoading } = useWebsites();
+  const website = websites?.find((site) => site.id === websiteId);
+  const period = useAnalyticsStore((s) => s.period);
+  const fetchAll = useAnalyticsStore((s) => s.fetchAll);
 
   useEffect(() => {
     fetchAll(websiteId, period);
   }, [websiteId, fetchAll, period]);
 
-  if (!siteLoading && !website) {
+  if (websites && !website) {
     return (
-      <div className="mx-auto max-w-6xl pt-12 text-center">
-        <p className="text-muted-foreground">Website not found</p>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push(routes.analytics)}
-          className="mt-4"
-        >
-          Back to websites
-        </Button>
+      <div className="flex flex-col items-start gap-5 py-10">
+        <h1 className="head text-display">This site isn’t here</h1>
+        <p className="text-secondary">
+          It was deleted, or the address is wrong.
+        </p>
+        <Link href={routes.analytics} className={buttonClass()}>
+          See your sites
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl animate-in duration-300 ease-out fade-in">
-      <header className="flex flex-col gap-6 pb-6 sm:flex-row sm:items-center">
-        <div className="flex h-12 min-w-0 items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => router.push(routes.analytics)}
-            aria-label="Back"
-          >
-            <ArrowLeft size={16} />
-          </Button>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5">
-              {siteLoading ? (
-                <div className="h-5 w-40 animate-pulse rounded-md bg-foreground/5" />
-              ) : (
-                <h1 className="truncate text-lg font-semibold tracking-tight">
-                  {website!.name}
-                </h1>
-              )}
-            </div>
-            {siteLoading ? (
-              <div className="mt-1 h-4 w-56 animate-pulse rounded-md bg-foreground/4" />
-            ) : (
-              <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground/70">
-                {website!.origins.filter((o) => o !== "*").join(", ") ||
-                  website!.id}
-              </p>
-            )}
-          </div>
-        </div>
+    <>
+      <PageHeader
+        title={
+          isLoading ? (
+            <Blanks label="Loading the site">
+              <Blank w="16rem" h="2.5rem" />
+            </Blanks>
+          ) : (
+            website?.name
+          )
+        }
+      >
+        <PeriodControls />
+      </PageHeader>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <Select
-            value={period}
-            onChange={(v) => setPeriod(v as Period)}
-            options={PERIOD_OPTIONS}
-            ariaLabel="Time period"
-            triggerProps={{ variant: "secondary" }}
-          />
-
-          <Select
-            value={granularity}
-            onChange={(v) => setGranularity(v as Granularity)}
-            options={GRANULARITY_OPTIONS}
-            ariaLabel="Granularity"
-            triggerProps={{ variant: "secondary" }}
-          />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={refresh}
-            aria-label="Refresh"
-            className={mainLoading ? "animate-spin" : ""}
-          >
-            <ArrowsClockwise size={16} />
-          </Button>
-        </div>
-      </header>
-
-      <div className="space-y-5">
+      <div className="flex flex-col gap-16">
         <OverviewCard />
-
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="grid gap-x-14 gap-y-16 lg:grid-cols-2">
           <SourcesPanel />
           <LocationsPanel />
         </div>
-
         <InsightsCard />
-
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="grid gap-x-14 gap-y-16 lg:grid-cols-2">
           <PagesPanel />
           <SystemPanel />
         </div>
-
         <BotPanel />
       </div>
-    </div>
+    </>
+  );
+}
+
+function PeriodControls() {
+  const { period, granularity, isLoading } = useAnalyticsStore(
+    useShallow((s) => ({
+      period: s.period,
+      granularity: s.granularity,
+      isLoading: s.mainLoading,
+    })),
+  );
+  const { setPeriod, setGranularity, refresh } = useAnalyticsStore.getState();
+
+  return (
+    <>
+      <Picker
+        label="Period"
+        value={period}
+        options={PERIOD_OPTIONS}
+        onPick={setPeriod}
+      />
+      <Picker
+        label="Detail"
+        value={granularity}
+        options={GRANULARITY_OPTIONS}
+        onPick={setGranularity}
+      />
+      <Button
+        variant="ghost"
+        iconOnly
+        onClick={refresh}
+        loading={isLoading}
+        aria-label="Refresh"
+      >
+        <ArrowsClockwise />
+      </Button>
+    </>
+  );
+}
+
+function Picker<T extends string>({
+  label,
+  value,
+  options,
+  onPick,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onPick: (value: T) => void;
+}) {
+  return (
+    <Select
+      ariaLabel={label}
+      value={value}
+      options={options}
+      onChange={(next) => {
+        const picked = options.find((option) => option.value === next);
+        if (picked) onPick(picked.value);
+      }}
+      trigger={({ selected }) => (
+        <Button variant="secondary">
+          {selected?.label ?? label}
+          <CaretDown size={14} />
+        </Button>
+      )}
+    />
   );
 }

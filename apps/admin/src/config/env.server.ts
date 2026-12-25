@@ -19,6 +19,7 @@ export const env = {
   CLOUDFLARE_R2_ENDPOINT: requireEnv("CLOUDFLARE_R2_ENDPOINT"),
 
   SERVER_TOKEN: requireEnv("SERVER_TOKEN"),
+  DEPLOY_HOOK_URL: requireEnv("DEPLOY_HOOK_URL"),
   ADMIN_ORIGIN: requireEnv("NEXT_PUBLIC_ADMIN_ORIGIN"),
 
   CF_ACCOUNT_ID: requireEnv("CF_ACCOUNT_ID"),

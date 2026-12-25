@@ -14,7 +14,7 @@ import {
   formDataToDraftDB,
   formDataToPublishedDB,
   publishedDBToFormData,
-  revalidateBlog,
+  rebuildSite,
 } from "@/lib/blogUtils";
 import {
   BlogDraftDB,
@@ -152,7 +152,7 @@ export const publishBlog = wrap(async (draftId: string) => {
     });
   }
 
-  await revalidateBlog(publishedBlog.slug);
+  await rebuildSite();
 
   return null;
 });
@@ -184,7 +184,7 @@ export const toggleBlogStatus = wrap(async (blogId: string) => {
     },
   });
 
-  await revalidateBlog(blogDoc.slug);
+  await rebuildSite();
 
   return null;
 });
@@ -209,7 +209,7 @@ export const featureBlog = wrap(async (blogId: string) => {
     },
   });
 
-  await revalidateBlog(blogDoc.slug);
+  await rebuildSite();
   return null;
 });
 
@@ -233,7 +233,7 @@ export const updateBlogCoverImage = wrap(
       },
     });
 
-    await revalidateBlog(blogDoc.slug);
+    await rebuildSite();
 
     return null;
   },
@@ -252,7 +252,7 @@ export const deleteBlog = wrap(async (blogId: string) => {
     docId: blogId,
   });
 
-  await revalidateBlog(blogDoc.slug);
+  await rebuildSite();
 
   return null;
 });
